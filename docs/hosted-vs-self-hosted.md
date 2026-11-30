@@ -24,7 +24,7 @@ This page explains the differences so you can pick the right one.
 | **Cost** | Free software; you pay your own provider bills | One-time prepaid top-ups + a small daily starter allowance |
 | **Runs offline / private** | ✅ 100% local — keys, scripts, videos never leave your machine | Cloud-assisted for AI |
 | **MCP server (Claude Code, Codex, Cursor…)** | ✅ 69 tools, 6 prompts, resources | ✅ larger tool set, plus one-click client install and a live activity log |
-| **Extras** | Core pipeline + 22 Tools | Also: AI Image, AI Thumbnail, AI Video clips, AI Music, voice cloning, the Smart Video Studio editor, Translate-and-Dub, and more Tools |
+| **Extras** | Core pipeline, the scene-by-scene Smart Video Studio + 22 Tools | Also: AI shorts, AI Video clips, music videos from your own song, AI Image, AI Thumbnail, AI Music, on-device voice cloning, Translate-and-Dub, a hosted MCP server, and more Tools |
 | **Best for** | Developers who want full control and their own keys | Creators who want zero setup and one bill |
 
 ## FAQ
@@ -53,8 +53,10 @@ Pexels keys, stored encrypted on your machine. The
 handled for you and billed as prepaid credits.
 
 ### Does ViralMint post to YouTube or TikTok for me?
-No. Both builds hand you the finished `.mp4` plus an AI-drafted title, description
-and tags; you post it yourself.
+The hosted app never uploads: it hands you the finished `.mp4` plus an AI-drafted
+title, description and tags, and you post it yourself. This open-source edition can
+upload a finished video to YouTube or TikTok from its Library after you connect your
+own accounts and confirm each upload; no MCP tool uploads.
 
 ### What can it do without any paid API keys?
 A lot runs 100% locally for free: video downloading from 1000+ sites (yt-dlp),

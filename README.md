@@ -4,10 +4,11 @@
 
 # ViralMint
 
-### The open-source, local-first video pipeline for creators
+### The open-source edition of ViralMint: a local-first AI video editor for creators
 
 **Scout trends → clip long videos → build captioned shorts scene by scene → design motion graphics → polish with 22 local tools.**
-All on your machine. Bring your own API keys. No SaaS in the middle. No telemetry.
+
+ViralMint comes in two editions: the ViralMint app (web and desktop, one account, pay as you go, no API keys) and the open-source edition on GitHub (AGPL-3.0, runs on your own API keys). This repository is the open-source edition: it runs on your machine with your own keys, nothing goes through a ViralMint server, and there is no telemetry. Use it as an open-source alternative to Opus Clip for turning long videos into shorts, with script-to-video, trend scouting and an MCP server in the same app.
 
 <!-- Activity badges (top row) — auto-update from GitHub, so they reflect
      real maintenance signal at a glance for awesome-list reviewers and new
@@ -19,6 +20,7 @@ All on your machine. Bring your own API keys. No SaaS in the middle. No telemetr
 [![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-blue?style=for-the-badge)](LICENSE)
 
 [![openclaw-easy/ViralMint MCP server](https://glama.ai/mcp/servers/openclaw-easy/ViralMint/badges/score.svg)](https://glama.ai/mcp/servers/openclaw-easy/ViralMint)
+<a href="https://alternativeto.net/software/viralmint/about/?utm_source=badge&utm_medium=referral"><img src="https://alternativeto.net/static/badges/badge-compact-color.svg" alt="ViralMint on AlternativeTo" height="40"></a>
 
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
 [![React 18](https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
@@ -391,7 +393,7 @@ ViralMint is licensed under the **GNU Affero General Public License v3.0** ([LIC
 
 ### 🙋 Don't want to self-host?
 
-There's also a hosted build at **[viralmint.net](https://viralmint.net)** — the same scout + analyze + generate engine, signed and notarized, with no API keys to wire up (prepaid credits instead of BYOK). It's closed-source — a different set of trade-offs for people who'd rather not run their own keys and installs. Full comparison + FAQ: **[docs/hosted-vs-self-hosted.md](docs/hosted-vs-self-hosted.md)**. The hosted tools most people arrive through: the [AI video clipper for YouTube](https://viralmint.net/youtube-clip-extractor/), the [YouTube video downloader](https://viralmint.net/tools/video-downloader/youtube/), the [AI caption generator](https://viralmint.net/tools/ai-caption-generator/) and the [AI video generator](https://viralmint.net/tools/ai-video-generator/). Otherwise, everything you need is right here — read on and `python run.py`.
+The other edition is the **[ViralMint app](https://viralmint.net)** (web and desktop, one account, pay as you go, no API keys). It is closed-source and adds AI shorts, AI video clips, music videos from your own song, AI music, on-device voice cloning and a hosted MCP server. Full comparison: **[docs/hosted-vs-self-hosted.md](docs/hosted-vs-self-hosted.md)**. The app pages people use most: the [AI clipper](https://viralmint.net/ai-clipper/), [Video Studio](https://viralmint.net/video-studio/), the [music video generator](https://viralmint.net/ai-music-video-generator/) and the [MCP server](https://viralmint.net/mcp/). Otherwise, everything you need is right here — read on and `python run.py`.
 
 ---
 
