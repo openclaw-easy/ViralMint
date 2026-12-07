@@ -77,7 +77,14 @@ pytrends==4.9.2
 # fix (GHSA-6q48-6c7w-9gw2). yt-dlp 2026.10.26 is the first release whose
 # `pin-curl-cffi` extra locks 0.17 (runtime range <0.18); 2026.10.21 caps it
 # <0.17. The self-update floor in backend/download/health.py moves with it.
-yt-dlp>=2026.10.26
+#
+# Floor raised 2026.10.26 → 2026.11.23 (2026-11-26, latest stable). YouTube changes upstream: `web` is
+# temporarily out of the default clients, `web_embedded` is deprioritized, `tv` is the default
+# player_js_variant, a new `ios_producer` client. They reach us because the app sends no player-client list
+# of its own any more, so yt-dlp's defaults are what runs. No option we pass was renamed or removed; its
+# `pin-curl-cffi` extra still locks curl-cffi 0.17, so the pair is unchanged. Not a fix for a known break:
+# 2026.10.26 still downloaded YouTube that day.
+yt-dlp>=2026.11.23
 curl-cffi>=0.17,<0.18
 
 # certifi — explicit SECURITY floor (GHSA-6q48-6c7w-9gw2: older certifi
@@ -127,7 +134,14 @@ imageio-ffmpeg==0.6.0
 Pillow>=13.0.0,<14
 
 # Multi-TTS providers
-edge-tts>=7.3.1
+# CAPPED below 7.4 (2026-12-02). 7.4.0 to 7.4.2 (2026-11-29/30) rework the library: `edge_tts.util` and
+# `edge_tts.data_classes` are gone, `receive_timeout` now reaches the websocket, a dropped connection is
+# retried INSIDE the library (max_retries=2, 1 s then 2 s) and comes out under new classes
+# (ConnectionClosedBeforeAudio, a subclass of NoAudioReceived; IncompleteAudio). Our own attempts, stall
+# bound and sibling-voice rule (edge_tts_service) were measured against 7.3 on the real service. The
+# retry rule reads the new classes, but how the library's retries stack with ours has not been measured.
+# Lift the cap as its own change, with a real run (tests/test_edge_tts_pin.py).
+edge-tts>=7.3.1,<7.4  # 7.3.0 added the Sec-MS-GEC v2 token (2026-10-13); older builds get 403 on every synth
 
 # TikTok upload (cookie fallback)
 tiktok-uploader>=1.2.0

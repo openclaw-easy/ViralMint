@@ -191,3 +191,91 @@ def test_a_voice_with_no_sibling_keeps_trying_itself(fake_edge, tmp_path):
 def test_every_sibling_is_the_same_speaker_without_multilingual():
     for chosen, plain in ets._PLAIN_SIBLING.items():
         assert "Multilingual" in chosen and plain == chosen.replace("Multilingual", "")
+
+
+# 2026-12-02: edge-tts 7.4.1 (2026-11-29) renamed what a dropped connection raises. A close before any
+# audio is ConnectionClosedBeforeAudio (a SUBCLASS of NoAudioReceived), and a close after some audio is
+# IncompleteAudio (new; 7.3 returned the cut-off audio without a word). The retry rule read the exact
+# class name, so both read as permanent: a hiccup the eight attempts used to absorb failed the voice at
+# once, and the first never counted toward the sibling voice. `edge-tts>=7.3.1` was an open range, so the
+# cloud bundles built that morning already carried 7.4.2. These classes mirror 7.4's own ancestry: the
+# rule must hold whichever version is installed.
+class _EdgeTTSException(Exception):
+    pass
+
+
+class NoAudioReceived(_EdgeTTSException):
+    pass
+
+
+class ConnectionClosedBeforeAudio(NoAudioReceived):
+    pass
+
+
+class IncompleteAudio(_EdgeTTSException):
+    pass
+
+
+class UnexpectedResponse(_EdgeTTSException):
+    pass
+
+
+def test_a_connection_closed_before_any_audio_is_retried(fake_edge, tmp_path):
+    fake_edge.plan = [ConnectionClosedBeforeAudio("closed before audio"), ConnectionClosedBeforeAudio("again")]
+    out = asyncio.run(ets.generate_voice("Hello there.", output_path=tmp_path / "c.mp3"))
+    assert out.stat().st_size > 0
+    assert fake_edge.calls == 3
+
+
+def test_audio_cut_off_mid_stream_is_retried_from_the_start(monkeypatch, tmp_path):
+    # The first stream sends half the audio and is cut; the take must be the second stream's alone.
+    import edge_tts
+    streams = []
+
+    class CutOff:
+        def __init__(self, *a, **k):
+            pass
+
+        async def stream(self):
+            streams.append(1)
+            if len(streams) == 1:
+                yield {"type": "audio", "data": b"ID3half"}
+                raise IncompleteAudio("closed after some audio")
+            yield {"type": "audio", "data": b"ID3wholeaudio"}
+
+    monkeypatch.setattr(edge_tts, "Communicate", CutOff)
+    monkeypatch.setattr(ets, "_RETRY_DELAYS_S", (0,) * 7)
+    out = asyncio.run(ets.generate_voice("Hello there.", output_path=tmp_path / "i.mp3"))
+    assert out.read_bytes() == b"ID3wholeaudio"
+    assert len(streams) == 2
+
+
+def test_a_closed_connection_counts_as_no_audio_for_the_sibling_voice(fake_edge, tmp_path):
+    fake_edge.plan = [ConnectionClosedBeforeAudio("x")] * 3
+    asyncio.run(ets.generate_voice("Hello there.", voice_id=ANDREW_ML, output_path=tmp_path / "cs.mp3"))
+    assert fake_edge.voices == [ANDREW_ML] * 3 + [ANDREW]
+
+
+def test_cut_off_audio_never_changes_the_voice(fake_edge, tmp_path):
+    fake_edge.plan = [IncompleteAudio("x")] * 5
+    asyncio.run(ets.generate_voice("Hello there.", voice_id=ANDREW_ML, output_path=tmp_path / "ic.mp3"))
+    assert set(fake_edge.voices) == {ANDREW_ML}
+
+
+def test_an_answer_the_library_cannot_read_still_fails_at_once(fake_edge, tmp_path):
+    fake_edge.plan = [UnexpectedResponse("bad turn"), UnexpectedResponse("bad turn")]
+    with pytest.raises(VoiceGenerationError):
+        asyncio.run(ets.generate_voice("Hello there.", output_path=tmp_path / "u.mp3"))
+    assert fake_edge.calls == 1
+
+
+def test_the_rule_reads_the_installed_library_s_own_classes():
+    # Whatever edge-tts is installed: every "no audio" class it has is transient and counts for the sibling.
+    import edge_tts.exceptions as ex
+    for name in ("NoAudioReceived", "ConnectionClosedBeforeAudio", "IncompleteAudio", "WebSocketError"):
+        cls = getattr(ex, name, None)
+        if cls is None:          # 7.3 has no ConnectionClosedBeforeAudio / IncompleteAudio
+            continue
+        err = cls("x")
+        assert ets._is_transient(err), name
+        assert ets.is_no_audio(err) == issubclass(cls, ex.NoAudioReceived), name

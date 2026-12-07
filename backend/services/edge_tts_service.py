@@ -100,6 +100,25 @@ def _slots() -> asyncio.Semaphore:
     return sem
 
 
+# What edge-tts calls its own failures that another attempt can cure. Read from the error's whole
+# ancestry, never its exact class: edge-tts 7.4.1 (2026-11-29) raises ConnectionClosedBeforeAudio, a
+# SUBCLASS of NoAudioReceived, for a connection closed before any audio, and IncompleteAudio for one
+# closed after some (7.3 handed back the cut-off audio without a word). Matched by exact name, both
+# read as permanent: a hiccup the eight attempts used to absorb failed the voice at once, and the
+# first never counted toward the sibling voice.
+_EDGE_TRANSIENT = frozenset({"NoAudioReceived", "WebSocketError", "IncompleteAudio"})
+
+
+def _error_names(err: BaseException) -> set[str]:
+    return {cls.__name__ for cls in type(err).__mro__}
+
+
+def is_no_audio(err: BaseException) -> bool:
+    """edge-tts's "no audio" in any of its wordings: the answer that belongs to the VOICE that was
+    asked (see _PLAIN_SIBLING), so it counts toward handing the text to that speaker's other voice."""
+    return "NoAudioReceived" in _error_names(err)
+
+
 def _is_transient(err: Exception) -> bool:
     """Worth another attempt: a refused/throttled handshake, a dropped
     connection, a timeout, or edge-tts's own "no audio" on an empty stream.
@@ -114,7 +133,7 @@ def _is_transient(err: Exception) -> bool:
         pass
     if isinstance(err, (asyncio.TimeoutError, ConnectionError)):
         return True
-    return type(err).__name__ in ("NoAudioReceived", "WebSocketError")
+    return bool(_error_names(err) & _EDGE_TRANSIENT)
 
 
 # A long script used to be one silent, all-or-nothing call: a flat progress
@@ -301,7 +320,7 @@ async def _make_part(text: str, voice_id: str, path: Path, *, clock: dict, shoul
                 if not _is_transient(e) or attempt == _MAX_ATTEMPTS - 1:
                     raise
                 err = str(e)[:80]
-                if type(e).__name__ == "NoAudioReceived":
+                if is_no_audio(e):
                     no_audio += 1
                     other = _other_voice(voice_id, chosen, text)
                     if other and no_audio >= _SIBLING_AFTER:
