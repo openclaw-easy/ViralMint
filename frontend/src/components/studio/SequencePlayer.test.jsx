@@ -15,6 +15,7 @@ vi.mock("./studioApi", () => ({
 }))
 
 import SequencePlayer from "./SequencePlayer"
+import { takeMeta } from "./studioApi"
 
 const timeline = {
   total: 4,
@@ -245,3 +246,21 @@ describe("SequencePlayer — the transport never wraps", () => {
     expect(screen.queryByRole("button", { name: "More player controls" })).toBeNull()
   })
 })
+
+describe("SequencePlayer — My audio captions", () => {
+  it("a My audio scene shows the scene's own (edited) words, not the take's first hearing", async () => {
+    takeMeta.mockResolvedValue({ words: [{ word: "Misheard", start: 0, end: 0.4 }, { word: "words", start: 0.4, end: 0.8 }] })
+    const own = {
+      ...timeline,
+      scenes: [{ ...timeline.scenes[0], line: "Corrected words", voice: {
+        state: "ready", take_key: "k1", provider: "own_audio", duration: 2,
+        words: [["Corrected", 0, 0.4], ["words", 0.4, 0.8]] } }, timeline.scenes[1]],
+    }
+    render(<SequencePlayer {...props({ timeline: own })} />)
+    await act(async () => {})
+    expect(takeMeta).toHaveBeenCalledWith("k1")
+    expect(screen.getByTestId("caption-overlay")).toHaveTextContent("Corrected")
+    expect(screen.getByTestId("caption-overlay")).not.toHaveTextContent("Misheard")
+  })
+})
+

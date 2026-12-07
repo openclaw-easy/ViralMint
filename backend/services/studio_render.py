@@ -494,8 +494,10 @@ async def render(job_id: str, project_id: str, user_id: str = "local") -> Render
                     tried.add(str(bound.get("provider_id")))
                     await warn("stock_clip_replaced",
                                f"Scene {i + 1}'s clip is no longer available — it was replaced with a similar one.")
+            # A one-letter query can't be searched: the render must not fail with the search box's sentence.
+            searchable = sd.FALLBACK_QUERY if studio_media.too_short_to_search(query) else query
             try:
-                found = await studio_media.search_candidates(project_id, query or sd.FALLBACK_QUERY, aspect)
+                found = await studio_media.search_candidates(project_id, searchable, aspect)
             except StudioError as e:              # no stock key — say so instead of a generic failure
                 raise StudioError(f"Scene {i + 1} has no footage yet: {e}") from e
             for candidate in found:
@@ -739,6 +741,10 @@ def after_hook(segments: list[dict], hook_s: float) -> list[dict]:
                 out.append({**seg, "start": kept[0]["start"], "words": kept, "text": text})
         elif seg["start"] >= hook_s:
             out.append(seg)
+        elif seg.get("end", 0) > hook_s + 0.3:
+            # No word timings (a voice without them): the line starts once the title has
+            # cleared. It used to be dropped whole, so the first scene had no caption at all.
+            out.append({**seg, "start": hook_s})
     return out
 
 

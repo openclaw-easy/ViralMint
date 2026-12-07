@@ -273,6 +273,23 @@ def test_a_dead_stock_link_is_replaced_with_a_warning(client, env):
     assert env["search"] and FALLBACK_URL in env["downloads"] and len(generated_for(project["id"])) == 1
 
 
+def test_a_one_letter_footage_query_searches_the_fallback_instead_of_failing_the_render(client, env):
+    """The replacement search used the scene's query as is; a one-letter query is refused by the search
+    ("Type at least two letters"), and the render failed with "Scene 1 has no footage yet"."""
+    from backend.services import studio_doc as sd
+    from backend.services import studio_store as store
+
+    project = make_project(client, captions=False)
+    first = project["doc"]["scenes"][0]
+    visual = {**first["visual"], "query": "a"}
+    asyncio.run(store.write_ops(project["id"], [{"op": "plan_result", "uid": first["uid"], "expect_line": first["line"],
+                                                 "visual": visual}], if_revision=None, internal=True))
+    env["dead"].add(visual["asset"]["download_url"])
+    start_render(client, project)
+    run(env)
+    assert env["search"][0] == sd.FALLBACK_QUERY and len(generated_for(project["id"])) == 1
+
+
 def test_a_failed_output_check_fails_the_job_and_returns_to_draft(client, env, monkeypatch):
     from backend.services import output_validator
 

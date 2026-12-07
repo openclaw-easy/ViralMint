@@ -614,6 +614,13 @@ export default function SequencePlayer({
     if (takeKey) takeMeta(takeKey).then((m) => { if (alive) setWords(m?.words || null) })
     return () => { alive = false }
   }, [takeKey])
+  // A scene in the user's OWN audio keeps its caption timings on the scene (a line edit re-spreads them
+  // there); the take's stored words are what was first heard, so a corrected word never reached the
+  // preview. The render reads the scene's words the same way.
+  const ownWords = useMemo(() => {
+    const own = cur?.voice?.provider === "own_audio" ? cur.voice.words : null
+    return Array.isArray(own) && own.length ? own.map(([word, start, end]) => ({ word, start, end })) : null
+  }, [cur?.voice])
 
   // ── Music bed ────────────────────────────────────────────────
   const music = settings?.music || {}
@@ -648,7 +655,7 @@ export default function SequencePlayer({
             <>
               <FrameLayers
                 clock={clock} projectId={projectId} cur={cur} next={next} playing={playing}
-                filter={filter} captions={settings?.captions} box={box} tailGap={tailGap} words={words}
+                filter={filter} captions={settings?.captions} box={box} tailGap={tailGap} words={ownWords || words}
                 hookText={hookTitle(settings, scenes)}
                 hookAuto={hookIsAuto(settings, scenes)}
                 shots={shots}

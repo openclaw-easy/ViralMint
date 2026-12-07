@@ -80,3 +80,45 @@ def test_media_is_served_only_through_the_index(client):
     p = client.post("/api/studio/projects", json={"start": {"script": "One line only."}}).json()["project"]
     assert client.get(f"/api/studio/media/{p['id']}/as_0000000000000000").status_code == 404
     assert client.get(f"/api/studio/media/{p['id']}/..%2F..%2Fetc").status_code == 404
+
+
+def test_a_preview_whose_connection_drops_is_a_sentence_not_a_500(client, monkeypatch):
+    """An httpx error or a refused disk write is not a StudioMediaError: the preview answered a bare 500."""
+    import httpx
+
+    from backend.services import studio_media
+
+    async def dropped(url, dest, max_bytes=0):
+        raise httpx.ConnectError("connection reset")
+
+    monkeypatch.setattr(studio_media, "download", dropped)
+    p = client.post("/api/studio/projects", json={"start": {"script": "One line only."}}).json()["project"]
+    candidate = {"provider": "pexels", "provider_id": "990011", "download_url": "https://videos.pexels.com/x.mp4",
+                 "preview_url": "https://videos.pexels.com/x-small.mp4"}
+    studio_media.remember(p["id"], [candidate])
+    r = client.post(f"/api/studio/projects/{p['id']}/media/preview", json={"candidate": candidate})
+    assert r.status_code == 502 and r.json()["detail"]["code"] == "media"
+    assert "couldn't be fetched" in r.json()["detail"]["message"]
+
+
+def test_deleting_a_clip_the_player_still_holds_is_not_a_500(client, monkeypatch):
+    """Windows refuses to unlink a file that is open. The record is already gone by then, so the delete
+    succeeds and the bytes stay behind (logged)."""
+    from backend.api import studio as studio_api
+    from backend.services import studio_media
+
+    p = client.post("/api/studio/projects", json={"start": {"script": "One line only."}}).json()["project"]
+    asset_id = studio_media.new_asset_id()
+    asyncio.run(studio_api._add_imports(p["id"], [{"asset_id": asset_id, "media": "video", "file": f"{asset_id}.mp4"}]))
+
+    class Held:
+        name = f"{asset_id}.mp4"
+
+        def unlink(self, missing_ok=False):
+            raise PermissionError("The process cannot access the file because it is being used by another process")
+
+    held = Held()
+    monkeypatch.setattr(studio_media, "asset_file", lambda pid, record, poster=False: held)
+    r = client.delete(f"/api/studio/projects/{p['id']}/media/{asset_id}")
+    assert r.status_code == 200, r.text
+    assert r.json()["project"]["media"] == []

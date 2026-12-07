@@ -22,6 +22,7 @@ import secrets
 from pathlib import Path
 from typing import Literal
 
+import httpx
 from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
 from pydantic import BaseModel, Field
 
@@ -54,6 +55,17 @@ def plain_op_error(e: Exception) -> str:
 
 def _not_found(e: StudioNotFoundError) -> HTTPException:
     return studio_error(404, "not_found", str(e))
+
+
+# A stock clip fetched inside a request (a preview) can time out or lose its
+# connection, and the disk can refuse the write: neither is a StudioMediaError,
+# so both used to answer a bare 500 instead of the Studio's `{detail: {code, message}}`.
+_FETCH_ERRORS = (httpx.HTTPError, OSError)
+
+
+def _fetch_failed(e: Exception) -> HTTPException:
+    logger.warning("studio stock fetch failed: %s: %s", type(e).__name__, e)
+    return studio_error(502, "media", "That clip couldn't be fetched right now. Try again, or pick another one.")
 
 
 class StartBody(BaseModel):
@@ -584,6 +596,8 @@ async def stock_preview(project_id: str, body: PreviewBody):
         raise _not_found(e)
     except StudioMediaError as e:
         raise studio_error(400, "media", str(e))
+    except _FETCH_ERRORS as e:
+        raise _fetch_failed(e)
     return {"url": f"/api/studio/preview/{name}"}
 
 
@@ -753,5 +767,10 @@ async def delete_media(project_id: str, asset_id: str):
     except StudioNotFoundError as e:
         raise _not_found(e)
     for path in {f for f in files if f is not None}:
-        path.unlink(missing_ok=True)
+        try:
+            path.unlink(missing_ok=True)
+        except OSError as e:
+            # Windows refuses a file the player still has open. The record is already gone, so this is
+            # leftover bytes, not a failed delete: never a 500 for it.
+            logger.warning("studio media delete: %s stayed on disk: %s", path.name, e)
     return await store.envelope(row)

@@ -27,8 +27,16 @@ def test_captions_skip_the_words_said_under_an_auto_title():
     assert [w["word"] for w in out[0]["words"]] == ["c", "d"] and out[0]["text"] == "c d" and out[0]["start"] == 2.6
     assert out[1]["text"] == "next line"
     assert after_hook([{"start": 0.0, "end": 2.0, "text": "gone", "words": [{"word": "gone", "start": 0, "end": 1}]}], 2.5) == []
-    # A segment without word timings is kept only when it starts after the title.
+    # A segment without word timings that ends under the title is dropped.
     assert after_hook([{"start": 1.0, "end": 2.0, "text": "early"}], 2.5) == []
+
+
+def test_a_caption_without_word_timings_waits_for_the_title_instead_of_vanishing():
+    """A first line with no word timings was dropped whole, so the first scene had no caption at all; it now
+    starts once the title has cleared (a line that ends within 0.3 s of the title still goes)."""
+    out = after_hook([{"start": 0.0, "end": 6.0, "text": "first line"}, {"start": 0.0, "end": 1.0, "text": "too short"},
+                      {"start": 0.0, "end": 2.7, "text": "a sliver"}], 2.5)
+    assert out == [{"start": 2.5, "end": 6.0, "text": "first line"}]
 
 
 def test_hook_is_auto_only_for_the_first_lines_own_words():
