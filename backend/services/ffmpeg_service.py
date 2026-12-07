@@ -725,7 +725,45 @@ async def normalize_still(src: Path, dst: Path) -> tuple[int, int]:
 _KENBURNS_EFFECTS = ["zoom_in", "zoom_out", "pan_left", "pan_right", "pan_up"]
 
 
-def _kenburns_image_vf(effect: str, frames: int, out_w: int, out_h: int, fps: int) -> str:
+# Grade filters that change each pixel by its own value only: on a STILL they give the same picture whether they run
+# once on the image or again on every frame the move makes of it. Everything else (a vignette is fixed to the frame,
+# not the picture; grain and blur depend on the frame's own pixels) must stay after the move.
+_POINTWISE_FILTERS = frozenset({
+    "normalize", "eq", "curves", "colorbalance", "colorchannelmixer", "colorlevels", "colortemperature", "hue",
+    "lut", "lutrgb", "lutyuv", "lut3d", "exposure", "vibrance",
+})
+
+
+def split_still_grade(grade_filters: list[str] | None) -> tuple[list[str], list[str]]:
+    """A still's colour grade as (once, per_frame): what may run ONCE on the picture before it is animated, and what
+    must run on every frame after. Measured: `normalize` on every frame of a 3 s still was 3.9 s of a 4.5 s scene
+    encode (the move itself 0.4 s).
+
+    Each entry may be a comma-joined chain (a look preset is one string): split on the commas that sit between
+    filters (never inside quotes). A filter this list doesn't know stays per frame: the old, always-correct place."""
+    once: list[str] = []
+    after: list[str] = []
+    for entry in grade_filters or []:
+        parts, cur, quoted = [], "", False
+        for ch in entry:
+            if ch == "'":
+                quoted = not quoted
+            if ch == "," and not quoted:
+                parts.append(cur)
+                cur = ""
+            else:
+                cur += ch
+        parts.append(cur)
+        for f in (x.strip() for x in parts):
+            if not f:
+                continue
+            name = f.split("=", 1)[0].strip().lower()
+            (once if name in _POINTWISE_FILTERS else after).append(f)
+    return once, after
+
+
+def _kenburns_image_vf(effect: str, frames: int, out_w: int, out_h: int, fps: int, *,
+                       grade_once: list[str] | None = None) -> str:
     """Build the FFmpeg -vf chain that turns a still image into a Ken Burns
     clip of exactly (out_w x out_h).
 
@@ -764,8 +802,11 @@ def _kenburns_image_vf(effect: str, frames: int, out_w: int, out_h: int, fps: in
         zp = f"z='1.3':x='iw/2-(iw/zoom/2)':y='(ih-ih/zoom)*(1-on/{frames})'"
 
     pre_w, pre_h = out_w * 2, out_h * 2
+    # The colour-only part of the grade, applied to the one picture before the move turns it into frames
+    # (split_still_grade). Empty = the chain exactly as it was.
+    graded = "".join(f"{f}," for f in (grade_once or []))
     return (
-        f"{cover_vf(pre_w, pre_h, setsar=False)},"
+        f"{cover_vf(pre_w, pre_h, setsar=False)},{graded}"
         f"zoompan={zp}:d={frames}:s={out_w}x{out_h}:fps={fps},"
         f"format=yuv420p"
     )
@@ -996,10 +1037,13 @@ async def generate_single_kenburns_clip(
         frames = max(1, int(duration * fps))
         effect = random.choice(_KENBURNS_EFFECTS)
         base_vf = _kenburns_image_vf(effect, frames, target_w, target_h, fps)
-        vf = base_vf
-        if grade_filters:
+        # The picture is ONE frame: its colour-only grading runs once, before the move; only what belongs to
+        # the frame (the vignette) runs on each of the frames the move makes (split_still_grade).
+        once, per_frame = split_still_grade(grade_filters)
+        vf = _kenburns_image_vf(effect, frames, target_w, target_h, fps, grade_once=once)
+        if per_frame:
             tail = ",format=yuv420p"
-            vf = (vf[:-len(tail)] if vf.endswith(tail) else vf) + "," + ",".join(grade_filters) + tail
+            vf = (vf[:-len(tail)] if vf.endswith(tail) else vf) + "," + ",".join(per_frame) + tail
 
         def run(filtergraph: str):
             return subprocess.run([

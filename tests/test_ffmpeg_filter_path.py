@@ -169,3 +169,32 @@ class TestNoFfmpegErrorIsThrownAway:
             "these log ffmpeg's version banner instead of the error — "
             f"use ffmpeg_error(result.stderr, N): {offenders}"
         )
+
+
+# ── a still's colour grade runs once, before the move ───────────────────────
+
+def test_a_stills_colour_grade_is_split_into_once_and_per_frame():
+    from backend.services.ffmpeg_service import split_still_grade
+    from backend.services.stock_video_service import LUT_PRESETS, _color_grade_filters
+    for name in LUT_PRESETS:
+        once, per_frame = split_still_grade(_color_grade_filters(name))
+        # The vignette belongs to the frame, not the picture: it must stay after the move, or it would zoom and pan.
+        assert per_frame == ["vignette=PI/5"], name
+        assert once[0].startswith("normalize=") and once[1].startswith("eq="), name
+        assert not any(f.startswith("vignette") for f in once)
+    # A look preset is ONE string of several filters; a comma inside quotes is not a separator.
+    once, per_frame = split_still_grade(["curves=r='0/0 0.5/0.56 1/1':b='0/0 0.5/0.45 1/1',eq=saturation=1.05", "noise=alls=8:allf=t", "gblur=sigma=2"])
+    assert once == ["curves=r='0/0 0.5/0.56 1/1':b='0/0 0.5/0.45 1/1'", "eq=saturation=1.05"]
+    assert per_frame == ["noise=alls=8:allf=t", "gblur=sigma=2"]         # grain and blur depend on the frame: unknown = per frame
+    assert split_still_grade(None) == ([], []) and split_still_grade([]) == ([], [])
+    once, per_frame = split_still_grade(["eq=expr='if(gt(a,b),1,2)',vignette"])
+    assert once == ["eq=expr='if(gt(a,b),1,2)'"] and per_frame == ["vignette"]
+
+
+def test_the_once_filters_sit_before_the_move_and_nothing_changes_without_them():
+    from backend.services.ffmpeg_service import _kenburns_image_vf
+    plain = _kenburns_image_vf("zoom_in", 90, 1080, 1920, 30)
+    assert _kenburns_image_vf("zoom_in", 90, 1080, 1920, 30, grade_once=[]) == plain        # byte for byte as before
+    vf = _kenburns_image_vf("zoom_in", 90, 1080, 1920, 30, grade_once=["normalize=blackpt=black", "eq=contrast=1.08"])
+    assert vf.index("normalize=") < vf.index("eq=contrast") < vf.index("zoompan=") and vf.endswith(",format=yuv420p")
+    assert vf.replace("normalize=blackpt=black,eq=contrast=1.08,", "") == plain
