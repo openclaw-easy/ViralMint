@@ -15,6 +15,7 @@
 """
 from __future__ import annotations
 
+import re
 import asyncio
 import shutil
 import subprocess
@@ -243,7 +244,7 @@ def test_a_long_silence_cut_sends_its_filters_in_files(tmp_path, monkeypatch):
     clip.write_bytes(b"x" * 4096)
     asyncio.run(ce._remove_silence_and_fillers(clip, words(440)))
     assert "-/vf" in seen["cmd"] and "-/af" in seen["cmd"] and "-vf" not in seen["cmd"]
-    assert seen["vf_text"].startswith("select='(between(")
+    assert seen["vf_text"].startswith("select='(") and "between(" in seen["vf_text"]
     assert max(len(a) for a in seen["cmd"]) < 1000
     assert not seen["vf_file"].exists()
 
@@ -272,20 +273,23 @@ def test_a_silence_cut_with_more_than_a_hundred_kept_ranges_runs(tmp_path, monke
     assert 40 < probe_duration(out) < 70   # ~150 x 0.36 s kept
 
 
-def test_the_keep_ranges_expression_never_sums_more_than_fifty_terms_at_one_level():
+def test_the_keep_ranges_expression_stays_shallow_for_ffmpegs_parser():
     from backend.services.clip_extractor import _keep_ranges_expr
     assert _keep_ranges_expr([(0, 1), (2, 3)]) == "between(t\\,0.000\\,1.000)+between(t\\,2.000\\,3.000)"
-    expr = _keep_ranges_expr([(i, i + 0.5) for i in range(3000)])
-    stack = [0]   # '+' signs per parenthesis level
-    for ch in expr:
+    # `a+b+c…` nests one level per term, and a parenthesis adds one: the parser's depth on the
+    # deepest path is the sum of both, and ffmpeg gives up at about 100.
+    expr = _keep_ranges_expr([(i, i + 0.5) for i in range(20000)])
+    depth, deepest, chain = 0, 0, [0]
+    for ch in re.sub(r"between\([^)]*\)", "B", expr):
         if ch == "(":
-            stack.append(0)
+            chain.append(0)
         elif ch == ")":
-            stack.pop()
+            chain.pop()
         elif ch == "+":
-            stack[-1] += 1
-            assert stack[-1] < 50
-    assert expr.count("between(") == 3000
+            chain[-1] += 1
+        deepest = max(deepest, sum(chain) + len(chain))
+    assert deepest < 60, deepest
+    assert expr.count("between(") == 20000
 
 
 # ── Cancel + failure, Save clips, deleting a source ─────────────────────────

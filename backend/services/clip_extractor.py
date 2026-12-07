@@ -1561,11 +1561,12 @@ def _has_video_stream(path: Path) -> bool:
         return True
 
 
-# ffmpeg's expression parser refuses a sum of more than 100 terms at one level
-# ("Error while parsing expression", measured on ffmpeg 8.1; the limit is in
-# libavutil/eval.c and older than ffmpeg 6), so a cut with more than 100 kept
-# ranges failed outright. The terms are summed in nested groups instead.
-_SELECT_TERMS_PER_GROUP = 50
+# ffmpeg's expression parser stops at about 100 levels of nesting ("Error while
+# parsing expression", measured on ffmpeg 8.1), and `a+b+c…` nests one level per
+# term, so a cut with more than 100 kept ranges failed outright. The terms are
+# summed in nested groups of 10: each level of grouping adds about 10 to the
+# depth, so even a million ranges stay a few dozen levels deep.
+_SELECT_TERMS_PER_GROUP = 10
 
 
 def _keep_ranges_expr(keep_ranges: list[tuple[float, float]]) -> str:

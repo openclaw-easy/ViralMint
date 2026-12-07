@@ -1414,8 +1414,9 @@ async def run_extract_clips(
             return
         # A cut that fails AFTER the user cancelled stays cancelled, keeps the
         # reason, and sends no job_failed toast: the ffmpeg fan-out can't be
-        # interrupted, so this order is the common one, and a "failed" write
-        # here would overwrite the cancel (terminal→terminal is allowed).
+        # interrupted, so this order is the common one. (update_job_status
+        # already keeps "cancelled" on a failed write; what this adds is that
+        # no job_failed toast goes out.)
         if await _settle_if_cancelled(job_id, e, "extract_clips"):
             return
         logger.error(f"TASK FAIL  extract_clips | job={job_id[:8]}: {e}", exc_info=True)

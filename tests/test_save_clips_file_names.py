@@ -100,3 +100,12 @@ def test_zip_members_never_share_a_name_whatever_the_titles(tmp_path):
     assert len(members) == len(names)
     assert len({m.lower() for m in members}) == len(names)
     assert members[:2] == ["a.mp4", "a_2.mp4"]   # the first repeat is still _2
+
+
+def test_a_long_title_in_a_wide_script_stays_inside_the_file_name_byte_limit():
+    # 80 emoji are 80 characters but 320 bytes: past the 255-byte name limit of macOS and Linux.
+    stem = clip_file_stem("😀" * 80, "id")
+    assert stem and set(stem) == {"😀"}
+    assert len(stem.encode("utf-8")) <= 200
+    cjk = clip_file_stem("信" * 80, "id")
+    assert len(cjk.encode("utf-8")) <= 200 and len(cjk) == 66      # whole characters, 3 bytes each

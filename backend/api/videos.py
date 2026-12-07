@@ -384,9 +384,15 @@ def clip_file_stem(title: str | None, fallback: str, max_len: int = 80) -> str:
     them collapse, letters of any language are kept (the old rule kept only
     A-Z, so a Chinese title was saved as `clip`), no trailing dot or space
     (Windows drops them), never a reserved device name (`CON`, `NUL.mp4`), at
-    most `max_len` characters, and `fallback` when nothing is left."""
+    most `max_len` characters and 200 bytes, and `fallback` when nothing is left."""
     stem = _UNSAFE_NAME_CHARS.sub("_", (title or "").strip())
-    stem = re.sub(r"_{2,}", "_", re.sub(r"\s+", " ", stem))[:max_len].rstrip(" ._").lstrip(" ")
+    stem = re.sub(r"_{2,}", "_", re.sub(r"\s+", " ", stem))[:max_len]
+    # Characters are not bytes: 80 emoji are 320 bytes of UTF-8, past the 255-byte name limit of
+    # macOS and Linux file systems once an extension and a counter are added. Keep whole characters
+    # within 200 bytes.
+    while len(stem.encode("utf-8")) > 200:
+        stem = stem[:-1]
+    stem = stem.rstrip(" ._").lstrip(" ")
     if not stem.strip("_"):
         stem = _UNSAFE_NAME_CHARS.sub("_", fallback)[:max_len] or "clip"
     if stem.split(".")[0].upper() in _WINDOWS_RESERVED:
