@@ -77,9 +77,9 @@ def register(mcp: FastMCP) -> None:
                 1800 (30 min) — long renders and long-video transcription
                 can take well over 10 minutes.
             poll_interval_seconds: Seconds between status checks.
-                Default 2.0. Lower = snappier completion detection at
-                the cost of more requests; 2.0 is the sweet spot for
-                most jobs.
+                Default 2.0, at least 0.5. Lower = snappier completion
+                detection at the cost of more requests; 2.0 is the sweet
+                spot for most jobs.
 
         Returns:
             The final job dict — same shape as get_job_status PLUS two
@@ -106,7 +106,11 @@ def register(mcp: FastMCP) -> None:
                 (re-poll via get_job_status, or cancel via cancel_job).
             This shape lets the LLM distinguish "really failed" from
             "we stopped waiting". Check `status` first; treat anything
-            other than "failed" / "cancelled" as still in progress.
+            other than "failed" / "cancelled" as still in progress. One
+            exception: a snapshot that says "cancelled" AND carries
+            `timed_out_after_seconds` is a cancelled job whose last step is
+            still finishing (`runner_active` true) — wait again before
+            starting a replacement.
         """
         try:
             return await wait_for_job_terminal(
@@ -142,9 +146,13 @@ def register(mcp: FastMCP) -> None:
             status: Filter to "pending", "running", "success", "failed"
                 or "cancelled" — or a comma-separated list of them
                 ("running,pending").
-            job_type: Filter to one job type, e.g. "scout", "download",
-                "analyze", "generate", "clip_extraction", or a single-purpose
-                tool's "tool:<name>" (e.g. "tool:captions").
+            job_type: Filter to one exact type: "scout", "news_scout",
+                "news_save", "download", "analyze", "generate" (videos,
+                Video Studio renders AND Clipper extractions),
+                "batch_generate", "motion_render", "motion_compose",
+                "studio_plan", "studio_voice", "studio_audio", "upload",
+                or a single-purpose tool's "tool:<name>" (e.g.
+                "tool:captions").
             limit: Page size (default 20).
             offset: Pagination offset.
 
@@ -180,9 +188,14 @@ def register(mcp: FastMCP) -> None:
             job_id: Job UUID.
 
         Returns:
-            {"cancelled": bool, "best_effort": bool, "message": str,
-             "detail": str} — or an error envelope carrying the 409 message
-            when the job backs a Library file.
+            {"cancelled": bool, "best_effort": bool, "message": str} plus
+            "detail" for a job that was running — or an error envelope
+            carrying the 409 message when the job backs a Library file, or
+            when a job cancelled earlier is still finishing its last step
+            (remove it once `runner_active` is false).
+            A job that finished in the meantime answers {"cancelled":
+            false, "best_effort": false, "status": <its final status>,
+            "message"}: nothing was cancelled.
             `best_effort` is true when the job was RUNNING: the row is
             cancelled and no further step starts, but work already in flight
             finishes on its own and may still produce a file minutes later.

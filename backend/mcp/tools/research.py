@@ -113,9 +113,9 @@ def register(mcp: FastMCP) -> None:
 
         Args:
             job_id: Limit to results from this scout run. Omit to read the
-                full history. When provided, the response also reports which
-                requested platforms returned data and which returned nothing
-                (usually a missing key or cookie for that platform).
+                full history. For a video scout the response also reports
+                which requested platforms returned data and which returned
+                nothing (usually a missing key or cookie for that platform).
             limit: Page size (default 50).
             offset: Pagination offset.
 
@@ -128,7 +128,8 @@ def register(mcp: FastMCP) -> None:
                 "virality_score": float, "niche": str,
                 "is_downloaded": bool, "is_analyzed": bool, ...
               }, ...],
-              # only when job_id is provided:
+              # only when job_id is a video scout (scout_trending /
+              # find_breakouts), not a news scout:
               "platforms_requested": [str, ...],
               "platforms_used": [str, ...],
               "platforms_missing": [str, ...]
@@ -147,6 +148,10 @@ def register(mcp: FastMCP) -> None:
         # rather than invent them.
         try:
             job_row = await client.get(f"/api/jobs/{job_id}")
+            if job_row.get("job_type") != "scout":
+                # A news scout searches no video platform: reporting
+                # "youtube, tiktok missing" for it was invented.
+                return listing
             job_input = json.loads(job_row.get("input_json") or "{}")
             requested = job_input.get("platforms") or DEFAULT_SCOUT_PLATFORMS
         except Exception:

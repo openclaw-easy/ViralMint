@@ -73,6 +73,8 @@ def register(mcp: FastMCP) -> None:
               "platforms_missing": [str],   // 0 rows — usually no key/cookie
               "results": [<scout result rows above threshold, best first>]
             }
+            A scout that failed or was cancelled returns {"scout_job_id",
+            "status", "error"} instead — that is NOT "no breakouts".
 
         Raises:
             TimeoutError: the scout didn't finish within timeout_seconds (it
@@ -86,7 +88,14 @@ def register(mcp: FastMCP) -> None:
             json={"niche": niche.strip(), "platforms": requested},
         )
         job_id = scout_resp["job_id"]
-        await _wait_for_job_internal(job_id, timeout_seconds=timeout_seconds)
+        final = await _wait_for_job_internal(job_id, timeout_seconds=timeout_seconds)
+        if final.get("status") != "success":
+            # A failed scout used to read as "0 breakouts, every platform missing".
+            return {
+                "scout_job_id": job_id,
+                "status": final.get("status"),
+                "error": final.get("error_message") or "The scout did not finish.",
+            }
 
         listing = await client.get(
             "/api/scout/results", params={"job_id": job_id, "limit": 200}

@@ -253,7 +253,7 @@ Run this workflow:
 
 3. **Save it as a source.**
    `save_news_articles(article_ids=[<its id>])` puts the article in the
-   library so the generator can ground its visuals in the article's facts.
+   library, so the video can record it as its source (source_id).
 
 4. **Write the script.**
    `generate_script_from_topic(topic=<the headline>, user_instructions="35-50
@@ -263,7 +263,9 @@ Run this workflow:
 5. **Generate.**
    Once approved: `generate_smart_video(script=<script>, source_id=<the saved
    id>, aspect_ratio="9:16")`, then `wait_for_job(timeout_seconds=1200)` and
-   report `output_path` with the drafted titles.
+   report `output_path` with the drafted titles. source_id only records
+   where the video came from: the footage is searched from the SCRIPT, so
+   name the article's concrete subjects in it.
 
 Key constraints:
 - Never state a fact the article doesn't support; always cite the URL.

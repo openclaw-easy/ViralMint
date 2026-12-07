@@ -100,12 +100,23 @@ async def test_scout_trending_rejects_unknown_platform(mcp, rec):
 async def test_list_scout_results_with_job_reports_coverage(mcp, rec):
     rec.on("GET", "/api/scout/results",
            {"total": 1, "results": [{"id": "r", "platform": "youtube"}]})
-    rec.on("GET", "/api/jobs/j1", {"input_json": json.dumps({"platforms": ["youtube", "tiktok"]})})
+    rec.on("GET", "/api/jobs/j1", {"job_type": "scout",
+                                    "input_json": json.dumps({"platforms": ["youtube", "tiktok"]})})
     out = await _call(mcp, "list_scout_results", {"job_id": "j1", "limit": 10})
     assert rec.calls[0] == ("GET", "/api/scout/results",
                             {"params": {"limit": 10, "offset": 0, "job_id": "j1"}})
     assert out["platforms_used"] == ["youtube"]
     assert out["platforms_missing"] == ["tiktok"]
+
+
+@pytest.mark.asyncio
+async def test_list_scout_results_for_a_news_scout_invents_no_platform_coverage(mcp, rec):
+    """A news scout searches no video platform: "youtube, tiktok missing" for it was made up."""
+    listing = {"total": 1, "results": [{"id": "a", "platform": "news"}]}
+    rec.on("GET", "/api/scout/results", listing)
+    rec.on("GET", "/api/jobs/jn", {"job_type": "news_scout", "input_json": json.dumps({"query": "ai"})})
+    out = await _call(mcp, "list_scout_results", {"job_id": "jn"})
+    assert out == listing
 
 
 @pytest.mark.asyncio
@@ -273,6 +284,17 @@ async def test_find_breakouts_filters_sorts_and_reports_coverage(mcp, rec):
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("status", ["failed", "cancelled"])
+async def test_find_breakouts_reports_a_scout_that_did_not_succeed(mcp, rec, status):
+    """A failed or cancelled scout used to read as "0 breakouts, every platform missing"."""
+    rec.on("POST", "/api/scout/start", {"job_id": "jx"})
+    rec.on("GET", "/api/jobs/jx", {"id": "jx", "status": status, "error_message": "No platform answered"})
+    out = await _call(mcp, "find_breakouts", {"niche": "ai"})
+    assert out == {"scout_job_id": "jx", "status": status, "error": "No platform answered"}
+    assert not any(path == "/api/scout/results" for _m, path, _kw in rec.calls)
+
+
+@pytest.mark.asyncio
 async def test_recent_activity_summary_counts_window(mcp, rec):
     from datetime import datetime
     now = datetime.utcnow().isoformat()
@@ -376,3 +398,21 @@ async def test_route_table_covers_every_registered_tool(module):
     names = {t.name for t in await m.list_tools()}
     covered = {k.split(":")[0] for k in ROUTES[module.__name__.rsplit(".", 1)[1]]} - {"wait"}
     assert names == covered
+
+
+@pytest.mark.asyncio
+async def test_a_zero_poll_interval_does_not_busy_loop(rec, monkeypatch):
+    """wait_for_job(poll_interval_seconds=0) polled the app's own API as fast as it could answer."""
+    from backend.mcp import wait
+
+    answers = iter([{"status": "running"}, {"status": "running"}, {"status": "success"}])
+    rec.on("GET", "/api/jobs/jw", lambda: next(answers))
+    slept = []
+
+    async def sleep(seconds):
+        slept.append(seconds)
+
+    monkeypatch.setattr(wait.asyncio, "sleep", sleep)
+    out = await wait.wait_for_job_terminal("jw", timeout_seconds=60, poll_interval_seconds=0)
+    assert out["status"] == "success" and slept == [0.5, 0.5]
+

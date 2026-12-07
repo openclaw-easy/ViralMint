@@ -122,4 +122,4 @@ async def wait_for_job_terminal(
                 f"(status: {status.get('status')}, "
                 f"step: {status.get('current_step')})."
             )
-        await asyncio.sleep(poll_interval_seconds)
+        await asyncio.sleep(max(0.5, poll_interval_seconds))   # 0 was a busy loop on the app's own API
