@@ -11,13 +11,18 @@
 //
 // Keep the formula in sync with backend tts_service.estimate_spoken_seconds.
 const CJK_RE = /[぀-ヿ㐀-䶿一-鿿豈-﫿가-힯]/g
+// Thai, Lao, Burmese and Khmer put no space between words either: counted per character at their own pace
+// (measured with the free voice: 11-14.5 characters a second, marks included).
+const UNSPACED_RE = /[\u0e00-\u0eff\u1000-\u109f\u1780-\u17ff]/g
 const LATIN_WORDS_PER_SEC = 2.5
 const CJK_CHARS_PER_SEC = 3.5
+const UNSPACED_CHARS_PER_SEC = 12.5
 
 /**
  * narrationStats(text) → {
  *   words:     Latin word count,
  *   cjkChars:  ideographic character count,
+ *   unspacedChars: Thai / Lao / Burmese / Khmer character count,
  *   units:     what to DISPLAY as the count (words + cjk chars),
  *   unitLabel: "words" | "chars" (chars when the text is CJK-dominant),
  *   seconds:   estimated spoken seconds (rounded up, for display),
@@ -33,13 +38,15 @@ export function narrationStats(text) {
   const t = (text || "").trim()
   if (!t) return { words: 0, cjkChars: 0, units: 0, unitLabel: "words", seconds: 0, secondsExact: 0 }
   const cjkChars = (t.match(CJK_RE) || []).length
-  const words = t.replace(CJK_RE, " ").split(/\s+/).filter(Boolean).length
-  const secondsExact = words / LATIN_WORDS_PER_SEC + cjkChars / CJK_CHARS_PER_SEC
+  const unspacedChars = (t.match(UNSPACED_RE) || []).length
+  const words = t.replace(CJK_RE, " ").replace(UNSPACED_RE, " ").split(/\s+/).filter(Boolean).length
+  const secondsExact = words / LATIN_WORDS_PER_SEC + cjkChars / CJK_CHARS_PER_SEC + unspacedChars / UNSPACED_CHARS_PER_SEC
   return {
     words,
     cjkChars,
-    units: words + cjkChars,
-    unitLabel: cjkChars > words ? "chars" : "words",
+    unspacedChars,
+    units: words + cjkChars + unspacedChars,
+    unitLabel: cjkChars + unspacedChars > words ? "chars" : "words",
     seconds: Math.ceil(secondsExact),
     secondsExact,
   }

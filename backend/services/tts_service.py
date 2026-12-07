@@ -144,21 +144,35 @@ _CJK_CHAR_RANGES = (
 )
 LATIN_WORDS_PER_SEC = 2.5
 CJK_CHARS_PER_SEC = 3.5
+# Thai, Lao, Burmese and Khmer put no space between words, so "words" counted a whole clause as one: a
+# 380-character Thai script measured 0.4 s and scenes packed wrongly. They are counted per character
+# like CJK, at their own pace. Measured with the free voice, every non-space character (marks
+# included): Thai 12.2-14.5 a second, Lao 11.3, Khmer 12.3, Burmese 14.2. Mirror: spokenLength.js.
+_UNSPACED_CHAR_RANGES = (
+    (0x0E00, 0x0E7F),  # Thai
+    (0x0E80, 0x0EFF),  # Lao
+    (0x1000, 0x109F),  # Myanmar
+    (0x1780, 0x17FF),  # Khmer
+)
+UNSPACED_CHARS_PER_SEC = 12.5
 
 
 def estimate_spoken_seconds(text: str) -> float:
-    """Estimated narration seconds for mixed Latin/CJK text (0 for empty)."""
+    """Estimated narration seconds for mixed Latin/CJK/Thai-family text (0 for empty)."""
     text = (text or "").strip()
     if not text:
         return 0.0
-    cjk = 0
+    cjk = unspaced = 0
     cur: list[str] = []
     for ch in text:
         cp = ord(ch)
         if any(lo <= cp <= hi for lo, hi in _CJK_CHAR_RANGES):
             cjk += 1
             cur.append(" ")
+        elif any(lo <= cp <= hi for lo, hi in _UNSPACED_CHAR_RANGES):
+            unspaced += 1
+            cur.append(" ")
         else:
             cur.append(ch)
     words = len("".join(cur).split())
-    return round(words / LATIN_WORDS_PER_SEC + cjk / CJK_CHARS_PER_SEC, 1)
+    return round(words / LATIN_WORDS_PER_SEC + cjk / CJK_CHARS_PER_SEC + unspaced / UNSPACED_CHARS_PER_SEC, 1)
