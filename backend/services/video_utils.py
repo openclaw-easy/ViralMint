@@ -351,6 +351,26 @@ def _ffmpeg_reads_slash_options() -> bool:
     return out.startswith("ffmpeg version N-")   # a git build: current
 
 
+@functools.lru_cache(maxsize=1)
+def ffmpeg_aselect_cuts() -> bool:
+    """False when the installed ffmpeg's `aselect` keeps every audio sample.
+
+    Ubuntu 26.04's ffmpeg 8.0.1 does: even `aselect=0` passes the whole
+    stream, while `select` still cuts the picture, so a silence cut came back
+    as a short picture over the full-length sound with ffmpeg exiting 0
+    (6.1, 7.x and 8.1 cut correctly). Asked once per process: one second of
+    generated tone through `aselect=0` must come out empty. An ffmpeg that
+    can't run says True, so the ordinary error path reports that instead."""
+    try:
+        out = subprocess.run(
+            ["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "sine=duration=1",
+             "-af", "aselect=0", "-f", "s16le", "-"],
+            capture_output=True, timeout=20).stdout or b""
+    except (OSError, subprocess.SubprocessError):
+        return True
+    return len(out) < 4096
+
+
 def filter_graph_args(option: str, graph: str, created: list[Path]) -> list[str]:
     """`[option, graph]` for a graph of ordinary size; past
     FILTER_ARGV_MAX_CHARS the graph is written to a file in the scratch dir

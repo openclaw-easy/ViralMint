@@ -257,7 +257,12 @@ def test_a_long_silence_cut_sends_its_filters_in_files(tmp_path, monkeypatch):
 
 
 @needs_ffmpeg
+@pytest.mark.real_aselect
 def test_a_silence_cut_with_more_than_a_hundred_kept_ranges_runs(tmp_path, monkeypatch):
+    from backend.services.video_utils import ffmpeg_aselect_cuts
+    if not ffmpeg_aselect_cuts():
+        pytest.skip("this ffmpeg's aselect keeps every sample (Ubuntu's 8.0.1); "
+                    "test_a_broken_aselect_keeps_the_clip_and_says_so covers it")
     """ffmpeg's expression parser refuses a sum of more than 100 terms at one
     level, so every cut keeping more than 100 ranges failed, file or not.
     Real ffmpeg, 150 words a second apart."""
@@ -421,3 +426,56 @@ def test_a_poster_another_download_shares_is_kept(_schema, tmp_path):
     assert thumb.exists()
     asyncio.run(delete_downloaded(f"{share}-b"))
     assert not thumb.exists()
+
+
+# ── an ffmpeg whose aselect cuts nothing ────────────────────────────────────
+
+@pytest.mark.real_aselect
+def test_the_aselect_probe_reads_what_comes_out(monkeypatch):
+    from backend.services import video_utils as vu
+
+    def runs(stdout=b"", exc=None):
+        def fake(*a, **k):
+            if exc:
+                raise exc
+            return subprocess.CompletedProcess(a[0], 0, stdout=stdout, stderr=b"")
+        return fake
+
+    for out, want in ((b"", True), (b"\0" * 88200, False)):
+        vu.ffmpeg_aselect_cuts.cache_clear()
+        monkeypatch.setattr(vu.subprocess, "run", runs(out))
+        assert vu.ffmpeg_aselect_cuts() is want
+    vu.ffmpeg_aselect_cuts.cache_clear()
+    monkeypatch.setattr(vu.subprocess, "run", runs(exc=FileNotFoundError("ffmpeg")))
+    assert vu.ffmpeg_aselect_cuts() is True          # no ffmpeg: the ordinary error path says so
+    vu.ffmpeg_aselect_cuts.cache_clear()
+
+
+def test_a_broken_aselect_keeps_the_clip_and_says_so(tmp_path, monkeypatch):
+    """Ubuntu 26.04's ffmpeg 8.0.1 cuts the picture and keeps all the sound: the "cleaned"
+    clip used to come back out of sync with ffmpeg exiting 0."""
+    from backend.services import clip_extractor as ce
+    from backend.services import video_utils as vu
+    monkeypatch.setattr("backend.services.filler_words.find_fillers", AsyncMock(return_value=set()))
+    monkeypatch.setattr(vu, "ffmpeg_aselect_cuts", lambda: False)
+    monkeypatch.setattr(ce, "_ASELECT_WARNED", False)
+    ran = []
+    monkeypatch.setattr("subprocess.run", lambda *a, **k: ran.append(a) or None)
+    warnings = []
+
+    async def warn(**kw):
+        warnings.append(kw)
+    monkeypatch.setattr(ce.ws_manager, "send_constraint_warning", warn)
+    clip = tmp_path / "talk.mp4"
+    clip.write_bytes(b"x")
+    words = [{"word": "w", "start": i * 2.0, "end": i * 2.0 + 0.3} for i in range(5)]
+    seg = [{"start": 0, "end": 10, "text": "w", "words": words}]
+    monkeypatch.setattr(ce, "_has_video_stream", lambda p: True)
+    monkeypatch.setattr("backend.services.video_utils.probe_duration", lambda p, d=0.0: 10.0)
+
+    for _ in range(2):                                   # two clips of one run
+        with pytest.raises(RuntimeError, match="out of sync"):
+            asyncio.run(ce._remove_silence_and_fillers(clip, seg, warn_user_id="u1"))
+    assert ran == []                                     # no encode was started
+    assert clip.exists()                                 # the clip is kept as it was
+    assert [w["constraint"] for w in warnings] == ["ffmpeg_aselect_broken"]   # said once

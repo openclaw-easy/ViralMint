@@ -55,3 +55,24 @@ import pytest as _pytest_for_fixtures  # noqa: E402
 def _isolate_stock_search_cache(tmp_path, monkeypatch):
     from backend.services import stock_search_cache
     monkeypatch.setattr(stock_search_cache, "_db_path", lambda: tmp_path / "stock_search_cache.db")
+
+
+def pytest_configure(config):
+    config.addinivalue_line(
+        "markers", "real_aselect: ask the installed ffmpeg whether its aselect cuts (no stand-in)")
+
+
+@_pytest_for_fixtures.fixture(autouse=True)
+def _assume_a_working_aselect(request, monkeypatch):
+    """Silence removal first asks whether the installed ffmpeg's `aselect` cuts at all
+    (video_utils.ffmpeg_aselect_cuts: Ubuntu's ffmpeg 8.0.1 doesn't). Tests that build or
+    fake the cut must not depend on the machine's ffmpeg, and the cached answer must not
+    leak between tests (a test that fakes subprocess.run would otherwise cache a wrong
+    one). Tests marked `real_aselect` get the real probe, with a fresh cache."""
+    from backend.services import video_utils
+    real = video_utils.ffmpeg_aselect_cuts
+    real.cache_clear()
+    if "real_aselect" not in request.keywords:
+        monkeypatch.setattr(video_utils, "ffmpeg_aselect_cuts", lambda: True)
+    yield
+    real.cache_clear()
