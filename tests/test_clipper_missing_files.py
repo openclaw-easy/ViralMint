@@ -225,8 +225,8 @@ def test_bulk_export_zips_the_clips_and_dedupes_titles(client):
     assert r.status_code == 200
     assert r.headers["content-type"] == "application/zip"
     names = sorted(zipfile.ZipFile(io.BytesIO(r.content)).namelist())
-    # "/" dropped, whitespace collapsed, the collision suffixed — never overwritten.
-    assert names == ["Same title.mp4", "Same title_2.mp4"]
+    # "/" replaced (clip_file_stem), the collision suffixed — never overwritten.
+    assert names == ["Same _ title.mp4", "Same _ title_2.mp4"]
     assert 'viralmint-clips-2.zip' in r.headers["content-disposition"]
 
 

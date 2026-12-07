@@ -370,34 +370,56 @@ def _drop_video_files(video: GeneratedVideo) -> None:
     drop_poster_cache(f"{KEY_GENERATED}:{video.id}")
 
 
+# Characters Windows refuses in a file name, and the ASCII control characters.
+# A clip title is the AI's hook or the source's title, so "What is Faith? || …"
+# is ordinary.
+_UNSAFE_NAME_CHARS = re.compile(r'[<>:"/\\|?*\x00-\x1f]')
+_WINDOWS_RESERVED = {"CON", "PRN", "AUX", "NUL", *(f"COM{i}" for i in range(1, 10)),
+                     *(f"LPT{i}" for i in range(1, 10))}
+
+
+def clip_file_stem(title: str | None, fallback: str, max_len: int = 80) -> str:
+    """The one file-name rule for a video title (Save clips, the clips ZIP):
+    legal on Windows, macOS and Linux. Unsafe characters become `_`, runs of
+    them collapse, letters of any language are kept (the old rule kept only
+    A-Z, so a Chinese title was saved as `clip`), no trailing dot or space
+    (Windows drops them), never a reserved device name (`CON`, `NUL.mp4`), at
+    most `max_len` characters, and `fallback` when nothing is left."""
+    stem = _UNSAFE_NAME_CHARS.sub("_", (title or "").strip())
+    stem = re.sub(r"_{2,}", "_", re.sub(r"\s+", " ", stem))[:max_len].rstrip(" ._").lstrip(" ")
+    if not stem.strip("_"):
+        stem = _UNSAFE_NAME_CHARS.sub("_", fallback)[:max_len] or "clip"
+    if stem.split(".")[0].upper() in _WINDOWS_RESERVED:
+        stem = f"_{stem}"   # "NUL.mp4" is reserved too: change the part before the first dot
+    return stem
+
+
 def _sanitize_filename(name: str, max_len: int = 60) -> str:
-    """A safe archive member name from a video title: drops path separators
-    and filesystem-hostile characters, collapses whitespace, truncates.
-    Returns "clip" when nothing usable is left."""
-    if not name:
-        return "clip"
-    cleaned = re.sub(r"[^A-Za-z0-9 _\-.()]+", "", name).strip()
-    cleaned = re.sub(r"\s+", " ", cleaned)
-    return cleaned[:max_len] or "clip"
+    """An archive member name from a video title (`clip_file_stem`); "clip"
+    when nothing usable is left."""
+    return clip_file_stem(name, "clip", max_len)
 
 
 def _zip_stream(files: list[tuple[str, Path]], bundle_name: str) -> StreamingResponse:
-    """An in-memory ZIP of (arcname, path) pairs as an attachment. Name
-    collisions get _2, _3, … in input order (two clips titled alike must not
-    overwrite each other inside the archive)."""
+    """An in-memory ZIP of (arcname, path) pairs as an attachment.
+
+    No two members ever share a name, compared the way Windows and macOS
+    compare file names (without case): a repeat gets _2, _3, … in input
+    order, and the next free number when a title already ends in one (titles
+    a, a, a_2 used to give two members called a_2, and "Clip" / "clip"
+    overwrote each other when unpacked)."""
     buf = io.BytesIO()
-    used: dict[str, int] = {}
+    used: set[str] = set()
     with zipfile.ZipFile(buf, mode="w", compression=zipfile.ZIP_STORED) as zf:
         for arcname, path in files:
             if not path.exists():
                 continue
-            final = arcname
-            if arcname in used:
-                used[arcname] += 1
-                stem, sep, ext = arcname.rpartition(".")
-                final = f"{stem}_{used[arcname]}.{ext}" if sep else f"{arcname}_{used[arcname]}"
-            else:
-                used[arcname] = 1
+            stem, sep, ext = arcname.rpartition(".")
+            final, n = arcname, 1
+            while final.lower() in used:
+                n += 1
+                final = f"{stem}_{n}.{ext}" if sep else f"{arcname}_{n}"
+            used.add(final.lower())
             zf.write(path, arcname=final)
     buf.seek(0)
     return StreamingResponse(
@@ -596,7 +618,7 @@ async def save_clips(body: dict, db: AsyncSession = Depends(get_db)):
             continue
         if not src.exists():
             continue
-        safe_title = _sanitize_filename(clip.title or f"clip_{clip.id[:8]}")
+        safe_title = clip_file_stem(clip.title, f"clip_{clip.id[:8]}")
         try:
             await asyncio.to_thread(copy_to_free_name, src, dest_dir, safe_title, src.suffix)
         except OSError as e:
