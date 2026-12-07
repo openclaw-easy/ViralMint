@@ -55,7 +55,9 @@ async def test_a_clean_video_download_returns_the_file_and_its_metadata(ytdlp, t
     assert len(ytdlp.calls) == 1 and ytdlp.waits == []
     first = ytdlp.calls[0]
     assert first["cookiefile"].endswith("browser_cookies.txt") and "cookiesfrombrowser" not in first
-    assert first["format"].startswith("bestvideo[height<=1080]") and first["playlist_items"] == "1"
+    # Up to 1080 on the picture's SHORT side: a portrait by its width, the rest by height (2026-12-01).
+    assert first["format"].startswith("bestvideo[aspect_ratio<1][width<=1080]+bestaudio/bestvideo[height<=1080]")
+    assert first["playlist_items"] == "1" and first["format_sort"][:2] == ["lang", "res:1080"]
 
 
 

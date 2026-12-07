@@ -148,8 +148,8 @@ async def run_batch_download_urls(job_id: str, urls: list[dict], user_id: str = 
     try:
         total = len(urls)
         downloaded_ids = []
-        # Per-video delivery summaries ({id, title, height, requested_quality,
-        # ext, subtitle_files, extras_dropped}) — persisted in the job's
+        # Per-video delivery summaries ({id, title, width, height, short_side,
+        # requested_quality, ext, subtitle_files, extras_dropped}) — persisted in the job's
         # output_data so the Video Download page can report what was DELIVERED
         # vs what the options asked for.
         video_summaries = []
@@ -507,12 +507,15 @@ async def _download_single_video_to_db(job_id: str, url: str, title: str, user_i
 
     Returns a delivery summary:
         {"id": DownloadedVideo.id, "title": str,
-         "height": int|None, "requested_quality": str|None, "ext": str|None,
+         "width": int|None, "height": int|None, "short_side": int|None,
+         "requested_quality": str|None, "ext": str|None,
          "subtitle_files": [str], "extras_dropped": bool}
 
     `id` is what chaining callers need; the rest is what the user actually GOT
-    vs what the per-download `options` asked for (a quality cap degrades to
-    the closest available height, and a container request degrades to mkv when
+    vs what the per-download `options` asked for (a quality names the SHORT
+    side, so `short_side` is the delivered quality's number: 1080 for
+    1080x1920; a quality cap degrades to the closest available size, and a
+    container request degrades to mkv when
     codecs demand it; `ext` always comes from the file actually written).
     Callers that surface results to a human or an LLM should pass the summary
     through so "asked for 4K" is never silently presented as "got 4K".
@@ -627,10 +630,13 @@ async def _download_single_video_to_db(job_id: str, url: str, title: str, user_i
         db.add(dv)
         await db.commit()
         await db.refresh(dv)
+        from backend.services.download_options import short_side
         return {
             "id": dv.id,
             "title": dv.title,
+            "width": dl_result.get("width"),
             "height": dl_result.get("height"),
+            "short_side": short_side(dl_result.get("width"), dl_result.get("height")),
             "requested_quality": dl_result.get("requested_quality"),
             "ext": (Path(dl_result["video_path"]).suffix.lstrip(".").lower() or None)
                    if dl_result.get("video_path") else None,

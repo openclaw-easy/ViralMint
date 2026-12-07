@@ -16,6 +16,7 @@ from pathlib import Path
 
 from backend.core.exceptions import VideoUnavailableError
 from backend.core.http_utils import get_user_agent
+from backend.services import download_options
 
 logger = logging.getLogger(__name__)
 
@@ -96,10 +97,11 @@ def base_opts() -> dict:
     exponential backoff per retry-pool. Replaces the previous static
     `sleep_interval=3-8` which wasted retry budget on rate-limited downloads.
 
-    `format_sort` declares preference order for the picked format:
-    prefer 1080p, then high fps, then h264+aac (max compatibility), then
-    smaller file, then higher bitrate. Falls through gracefully when the
-    preferred quality isn't available.
+    `format_sort` declares preference order for the picked format: the
+    original audio language, then the largest picture up to 1080 on its
+    SHORT side, then high fps, then h264+aac, then size and bitrate
+    (download_options.format_sort says why; a capped quality replaces it for
+    its download). Falls through gracefully when the preferred size isn't there.
 
     `impersonate` enables curl-cffi browser fingerprinting when the lib
     is importable; otherwise omitted (no-op fallback to urllib).
@@ -109,17 +111,7 @@ def base_opts() -> dict:
         "no_warnings": True,
         "noprogress": True,
         "logger": _YtDlpLogger(),
-        # Format preference (gracefully degrades when 1080p isn't there).
-        # `lang` is FIRST so that on YouTube multi-language videos we pick the
-        # ORIGINAL audio track — yt-dlp's `lang` sort key prefers formats whose
-        # language matches the video page's default language (the original).
-        # Without `lang`, plain `bestaudio` sorted by bitrate alone, which on
-        # multi-language videos commonly picked a dub (Portuguese, German,
-        # Spanish, etc.). Bug observed 2026-04-30 with a Tesla Semi YouTube
-        # video that downloaded as Portuguese audio instead of English.
-        # No-op for non-YouTube sources (formats lack `lang` → sort key has
-        # no effect, the rest of the sort chain wins).
-        "format_sort": ["lang", "res:1080", "fps", "codec:avc:m4a", "size", "br"],
+        "format_sort": download_options.format_sort(),
         # Retry sleep — exponential per-pool. `n` is the retry attempt number.
         "retry_sleep_functions": {
             "http":        lambda n: min(60, 2 ** n),         # 1, 2, 4, 8, 16, 32, 60, 60...
@@ -304,24 +296,22 @@ def single_video_info(info: dict | None) -> dict | None:
     raise VideoUnavailableError("This link is a playlist with no playable video.")
 
 
-# Format fallback chain — progressively simpler format selections.
-# Some videos have limited formats (e.g. live streams, premieres, shorts).
-# Original-audio preference is handled by `format_sort: ["lang", ...]` in
-# `base_opts()` rather than baked into the format selector — that
-# way `lang` priority applies uniformly across every fallback step.
+# Format fallback chain — progressively simpler format selections, tried in
+# turn when an attempt fails in a way another format might fix (policy.decide's
+# NEXT_FORMAT). Original-audio preference is handled by `format_sort: ["lang",
+# ...]` in `base_opts()` rather than baked into the format selector — that way
+# `lang` priority applies uniformly across every fallback step.
 #
-# Primary cap raised to 1080p on 2026-05-04 to match the `res:1080` sort
-# preference declared in `base_opts`. The previous 720p cap forced
-# a downgrade even when the format_sort preferred 1080p, because format
-# SELECTORS (this list) gate eligibility before format SORT picks the best
-# of the eligible set. Users were getting 720p output despite our sort
-# preference saying otherwise. 1080p is the contemporary baseline for
-# YouTube/TikTok creator content.
-FORMAT_CHAIN = [
-    "bestvideo[height<=1080]+bestaudio/best[height<=1080]/best",  # Primary: 1080p merged
-    "bestvideo+bestaudio/best",                                    # Any quality merged
-    "best",                                                         # Single best stream
-]
+#   1. up to 1080 on the picture's SHORT side, merged (else a single file)
+#   2. any size, merged (the sort still prefers up to 1080)
+#   3. the single best stream: YouTube has refused a video's separate streams
+#      (403) and served its single HLS stream (policy.decide, 2026-11-20)
+#
+# Built by download_options.ladder, the same as an explicit quality's chain. The
+# 1080 cap of step 1 dates from 2026-05-04 (it was 720, which forced 720p output
+# against the sort's 1080 preference). Until 2026-12-01 it measured `height`,
+# the LONG side of a vertical video, and every Short came down at 608x1080.
+FORMAT_CHAIN = download_options.ladder(download_options.DEFAULT_MAX_RES)
 
 
 # Sites whose video CDN refuses a GET without a Range header. Measured 2026-11-29: Bilibili's overseas mirror

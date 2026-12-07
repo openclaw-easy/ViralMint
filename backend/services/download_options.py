@@ -13,17 +13,17 @@ every caller takes the same road.
 
 THE SAFETY PROPERTY THAT SHAPES EVERYTHING BELOW
 `normalize(None)` and `normalize({})` return {}, and `format_chain(None)`
-returns None, which callers MUST treat as "use the existing
-FORMAT_FALLBACK_CHAIN unchanged". A caller that passes no options gets a
-byte-identical download to what shipped before this module existed. Options
-are strictly opt-in; nothing here can regress the default path.
+returns None, which callers MUST treat as "use opts.FORMAT_CHAIN", the
+standard download (`ladder(DEFAULT_MAX_RES)` under the shared `format_sort`).
+Options are strictly opt-in.
 
 The second property: a quality request must never turn a download that would
 have worked into a failure. Every capped ladder therefore ENDS in the same
-unconstrained rungs the default chain uses. If a source has nothing at or
-below the requested cap, the user gets a larger file rather than an error —
-and `download_video` reports the height it actually delivered so the UI can
-say so instead of quietly implying the cap was honoured.
+unconstrained steps the default chain uses. If a source has nothing at or
+below the requested size, the user gets the closest larger file rather than
+an error — and the download reports what it delivered (`width`, `height`, and
+`short_side`, the delivered quality's number) so the UI can say so instead of
+quietly implying the cap was honoured.
 
 NOT HANDLED HERE, ON PURPOSE
 There is no "audio only" or "subtitles only" quality. `download_video`
@@ -38,27 +38,100 @@ from __future__ import annotations
 
 import re
 
-# Requested max height → the ladder of yt-dlp format selectors to try.
+# WHAT A QUALITY MEANS
+# A quality names the SHORT side of the picture, as it does everywhere else:
+# "1080p" is 1920x1080, 1080x1920 and 1080x1080 alike. A cap of N is said in
+# the two places yt-dlp chooses a format, both built here from the same N:
 #
-# Each ladder is capped rungs first, then the unconstrained tail so a cap can
-# never cause an outright failure (see module docstring). "best" has no capped
-# rung at all — it IS the uncapped tail.
+#   * the first step of the format chain (`first_step`) admits only formats N or
+#     smaller on their short side: format SELECTORS gate eligibility;
+#   * the sort (`format_sort`) carries `res:N`: yt-dlp's `res` IS the short side
+#     ("calculated as the smallest dimension"), and `res:N` prefers the largest
+#     format at most N, else the smallest above. Format SORT picks the best of
+#     what's eligible, at every step of the chain.
 #
-# Note these deliberately do NOT restate `format_sort`: that lives in
-# `_yt_dlp_base_opts()` and applies uniformly. Format SELECTORS gate
-# eligibility; format SORT picks the best of what's eligible. Both are needed.
-_UNCAPPED_TAIL = ["bestvideo+bestaudio/best", "best"]
+# Until 2026-12-01 the gate was `bestvideo[height<=N]`, and height is the LONG
+# side of a vertical video: it threw away a Short's 1080x1920 and 720x1280
+# streams before the sort could choose. Every YouTube Short downloaded with
+# defaults came down at 608x1080 (a VP9 in an MKV), a 1080x1920 TikTok at
+# 576x1024, a Short asked at 720p at 360x640 (measured 2026-12-01; the 1080 gate
+# is from 2026-05-04). And no quality changed the sort, whose fixed `res:1080`
+# beat every larger ask: "4K" and "1440p" came down at 1080p.
 
-QUALITY_LADDERS: dict[str, list[str]] = {
-    "best": list(_UNCAPPED_TAIL),
-    "2160p": ["bestvideo[height<=2160]+bestaudio/best[height<=2160]", *_UNCAPPED_TAIL],
-    "1440p": ["bestvideo[height<=1440]+bestaudio/best[height<=1440]", *_UNCAPPED_TAIL],
-    "1080p": ["bestvideo[height<=1080]+bestaudio/best[height<=1080]", *_UNCAPPED_TAIL],
-    "720p":  ["bestvideo[height<=720]+bestaudio/best[height<=720]",   *_UNCAPPED_TAIL],
-    "480p":  ["bestvideo[height<=480]+bestaudio/best[height<=480]",   *_UNCAPPED_TAIL],
+#: The standard ceiling: what a download that names no quality gets.
+DEFAULT_MAX_RES = 1080
+
+#: Quality id → the largest short side it asks for.
+#: "best" asks for none: no gate and no sort of its own, so it keeps the shared
+#: sort's 1080 preference it has always had (since the Video Download page
+#: shipped it as its default, 2026-08-15). Lifting that is a product decision,
+#: not this fix: YouTube serves 1440p and 4K only as VP9 or AV1, the sort then
+#: takes VP9, and VP9 merges into an MKV QuickTime can't open, at about four
+#: times the bytes of 1080p. An explicit "2160p" or "1440p" is a person asking
+#: for exactly that, so those now get it.
+QUALITY_MAX_RES: dict[str, int | None] = {
+    "best": None,
+    "2160p": 2160,
+    "1440p": 1440,
+    "1080p": 1080,
+    "720p": 720,
+    "480p": 480,
 }
 
-QUALITY_CHOICES = tuple(QUALITY_LADDERS)
+QUALITY_CHOICES = tuple(QUALITY_MAX_RES)
+
+# The unconstrained steps every ladder ends with: the best video merged with the
+# best audio, then the single best stream.
+_UNCAPPED_TAIL = ["bestvideo+bestaudio/best", "best"]
+
+
+def first_step(max_res: int) -> str:
+    """The format chain's first step for a cap of `max_res` on the SHORT side:
+    the best video stream that small merged with the best audio, else the best
+    single file that small, else the best single file (the sort then takes the
+    closest size above).
+
+    A selector can't name the short side (yt-dlp's `res` exists only in the
+    sort), so the cap is said per shape, portrait first: `width` for a picture
+    narrower than it is tall (`aspect_ratio` < 1, which yt-dlp works out from
+    width and height), `height` for everything else, including a format that
+    reports no width. The portrait alternative matches nothing on a landscape or
+    square source, where this is the old `[height<=N]` step. (An explicit
+    quality's old step had no closing `/best`, so a source with nothing that
+    small failed it: one attempt lost, and with cookies the policy dropped them.)
+    """
+    n = int(max_res)
+    return (f"bestvideo[aspect_ratio<1][width<={n}]+bestaudio/bestvideo[height<={n}]+bestaudio"
+            f"/best[aspect_ratio<1][width<={n}]/best[height<={n}]/best")
+
+
+def ladder(max_res: int | None) -> list[str]:
+    """The format chain for a cap of `max_res` on the short side (None: no cap):
+    three different selections for a cap, as policy.decide's NEXT_FORMAT expects."""
+    return [first_step(max_res), *_UNCAPPED_TAIL] if max_res else list(_UNCAPPED_TAIL)
+
+
+def format_sort(max_res: int = DEFAULT_MAX_RES) -> list[str]:
+    """yt-dlp's `format_sort` for a video capped at `max_res` on the short side.
+
+    `lang` is FIRST so that on YouTube multi-language videos the ORIGINAL audio
+    track wins: yt-dlp's `lang` key prefers the formats whose language is the
+    video page's own. Without it, plain `bestaudio` sorted by bitrate alone and
+    commonly picked a dub (a Tesla Semi video came down in Portuguese,
+    2026-04-30). No-op where formats carry no language. Then the size
+    (`res:N`, above), then high fps, then h264+aac (plays everywhere), then the
+    smaller file, then the higher bitrate.
+    """
+    return ["lang", f"res:{int(max_res)}", "fps", "codec:avc:m4a", "size", "br"]
+
+
+def short_side(width, height) -> int | None:
+    """The delivered quality's number: the shorter edge of the picture (1080
+    for 1920x1080 and for 1080x1920). With one edge known it is that edge,
+    as yt-dlp's `res` does; None when neither is known (Enhanced Download)."""
+    sides = [int(s) for s in (width, height) if isinstance(s, (int, float)) and s > 0]
+    return min(sides) if sides else None
+
 
 #: How subtitles are attached. "off" = untouched (today's behaviour — note the
 #: downloader ALREADY writes sidecar subs for its own transcript pipeline, so
@@ -103,7 +176,7 @@ def normalize(raw: dict | None) -> dict:
     q = {"4k": "2160p", "2k": "1440p", "2160": "2160p", "1440": "1440p",
          "1080": "1080p", "720": "720p", "480": "480p",
          "highest": "best", "max": "best"}.get(q, q)
-    if q in QUALITY_LADDERS:
+    if q in QUALITY_MAX_RES:
         out["quality"] = q
 
     subs = str(raw.get("subtitles") or "").strip().lower()
@@ -138,18 +211,17 @@ def normalize(raw: dict | None) -> dict:
 def format_chain(options: dict | None) -> list[str] | None:
     """Format-selector ladder for these options, or None for the default.
 
-    None is meaningful: it tells `download_video` to use its module-level
-    FORMAT_FALLBACK_CHAIN untouched, which is what every pre-existing caller
-    gets. Do not "helpfully" return the 720p ladder here — that ladder is
-    similar to the default but not identical, and silently swapping it would
-    change behaviour for callers that asked for nothing.
+    None is meaningful: it tells the engine to use opts.FORMAT_CHAIN, which is
+    what every caller that asks for nothing gets. (It is `ladder(1080)`, the
+    same as "1080p", but the shared sort, not a quality's, ranks it.)
     """
-    opts = options or {}
-    return QUALITY_LADDERS.get(opts.get("quality")) if opts.get("quality") else None
+    quality = (options or {}).get("quality")
+    return ladder(QUALITY_MAX_RES[quality]) if quality in QUALITY_MAX_RES else None
 
 
 def ydl_overrides(options: dict | None) -> dict:
-    """yt-dlp option overrides for everything that is not format selection.
+    """yt-dlp option overrides for these options: a capped quality's sort
+    order, subtitles, embeds, container.
 
     Returns {} for empty options. Postprocessors are appended by the caller so
     they compose with whatever the download path already installed, rather
@@ -163,6 +235,12 @@ def ydl_overrides(options: dict | None) -> dict:
 
     over: dict = {}
     post: list[dict] = []
+
+    # A capped quality's size in the sort too, so every step of its ladder
+    # prefers it ("best" names none and keeps the shared sort).
+    max_res = QUALITY_MAX_RES.get(opts.get("quality"))
+    if max_res:
+        over["format_sort"] = format_sort(max_res)
 
     subs = opts.get("subtitles")
     if subs:

@@ -71,7 +71,7 @@ def downloader(monkeypatch, tmp_path):
         return {"video_path": str(vid), "audio_path": None, "duration": 120,
                 "file_size_mb": 1.0, "subtitles": None, "chapters": None,
                 "tags": None, "category": None, "title": "A video",
-                "height": 1080, "requested_quality": (options or {}).get("quality"),
+                "width": 1920, "height": 1080, "requested_quality": (options or {}).get("quality"),
                 "kept_subtitle_paths": [], "option_postprocessors_dropped": False}
 
     monkeypatch.setattr("backend.download.fetch.fetch_video", fake_download)
@@ -199,6 +199,8 @@ class TestBatchDownload:
         got = out["videos"][0]
         assert got["requested_quality"] == "2160p" and got["height"] == 1080
         assert got["ext"] == "mp4" and got["id"] in out["downloaded_ids"]
+        # A quality names the SHORT side: the receipt says which number that is.
+        assert got["width"] == 1920 and got["short_side"] == 1080
 
     def test_analyze_false_skips_the_analyzer(self, downloader, monkeypatch):
         """The tool page asked for files, not transcripts — Whisper over every

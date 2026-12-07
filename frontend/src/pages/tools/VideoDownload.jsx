@@ -107,11 +107,10 @@ export default function VideoDownload() {
     setFinalStep(null)
     try {
       // Quality AND container are ALWAYS sent, including their defaults. The
-      // service treats a missing quality as "use the legacy 720p-capped
-      // chain" and a missing container as "whatever yt-dlp's merge produces"
-      // (often .webm/.mkv) — neither is what the picker SHOWS, so being
-      // explicit is what makes both pickers honest rather than no-ops at
-      // their default setting. Server-side, a container is a preference:
+      // service treats a missing container as "whatever yt-dlp's merge
+      // produces" (often .webm/.mkv), which is not what the picker SHOWS.
+      // (A missing quality is the standard 1080 ceiling, the same as Best.)
+      // Server-side, a container is a preference:
       // codecs that can't be stream-copied into mp4 come out as mkv, and the
       // receipt below reports the delivered extension.
       const options = { quality, container }
@@ -180,16 +179,21 @@ export default function VideoDownload() {
     return () => { cancelled = true }
   }, [done, jobId])
 
+  // The delivered quality's number. A quality names the SHORT side (a vertical
+  // 1080x1920 video is 1080p, not "1920p"): the backend reports it as
+  // `short_side`; receipts saved before it existed carry only `height`.
+  const deliveredP = (v) => v.short_side ?? v.height
+
   // What a receipt row says about the quality request. `requested_quality` is
   // echoed by the downloader itself, so its absence means the download never
   // went through the option-aware path.
   const qualityNote = (v) => {
     if (!v.requested_quality) return null
-    // Source didn't report a height (direct files, some extractors) — nothing
+    // Source didn't report a size (direct files, some extractors) — nothing
     // honest to compare the cap against, so say nothing.
-    if (v.height == null) return null
+    if (deliveredP(v) == null) return null
     const cap = v.requested_quality !== "best" ? parseInt(v.requested_quality, 10) : null
-    if (cap && v.height > cap) {
+    if (cap && deliveredP(v) > cap) {
       return `nothing at ≤${cap}p — downloaded the closest available`
     }
     return null
@@ -389,8 +393,8 @@ export default function VideoDownload() {
                     <Typography variant="body2" noWrap sx={{ maxWidth: 340 }}>
                       {v.title || v.id}
                     </Typography>
-                    {v.height != null && (
-                      <Chip size="small" variant="outlined" label={`${v.height}p`} />
+                    {deliveredP(v) != null && (
+                      <Chip size="small" variant="outlined" label={`${deliveredP(v)}p`} />
                     )}
                     {v.ext && (
                       <Chip size="small" variant="outlined" label={v.ext.toUpperCase()} />

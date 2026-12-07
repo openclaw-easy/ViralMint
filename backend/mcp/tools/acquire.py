@@ -79,9 +79,12 @@ def register(mcp: FastMCP) -> None:
             urls: Full http(s) video URLs to download directly. Max 20.
             scout_result_ids: Scout result ids from list_scout_results.
                 Max 20. Always downloads + analyzes.
-            quality: Max resolution — "best", "2160p", "1440p", "1080p",
-                "720p" or "480p". A cap DEGRADES to the closest available
-                rather than failing. Omit for the default ladder.
+            quality: Max resolution — "best", "2160p" (4K), "1440p",
+                "1080p", "720p" or "480p", measured on the SHORT side
+                (1080p is 1920x1080 and also a vertical 1080x1920). A cap
+                DEGRADES to the closest available rather than failing, so
+                the delivered size can differ from the ask. Omit for the
+                default (up to 1080p); "best" is that same default ceiling.
             subtitles: "embed" muxes subtitles into the video as a selectable
                 track; "file" keeps a sidecar .srt beside it. Omit for neither.
             sub_langs: Up to 5 language codes, e.g. ["en", "es"]. Defaults to
@@ -104,8 +107,11 @@ def register(mcp: FastMCP) -> None:
             for. scout path: {"job_id": str, "count": int}. Poll with
             wait_for_job(job_id); the finished job's `output.downloaded_ids`
             lists the new Library rows, and for the urls path
-            `output.videos` carries per-video delivery receipts (delivered
-            height / ext) — report what was DELIVERED.
+            `output.videos` carries per-video delivery receipts {id, title,
+            width, height, short_side, requested_quality, ext,
+            subtitle_files, extras_dropped} — report the DELIVERED quality
+            (`short_side`, e.g. 1080 = 1080p) and ext, which can differ
+            from the request.
         """
         if (urls is None) == (scout_result_ids is None):
             raise ValueError("Provide exactly one of: urls, scout_result_ids")

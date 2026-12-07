@@ -7,12 +7,14 @@ now reachable from several surfaces — the Video Download tool page, the batch
 endpoint, and every internal caller that passes nothing. The tests below encode
 the two properties that make that safe:
 
-  1. NO OPTIONS == THE OLD PATH. Anything that makes `normalize(None)` return
-     a non-empty dict, or `format_chain(None)` return a list, silently changes
-     what every pre-existing caller downloads.
+  1. NO OPTIONS == THE STANDARD DOWNLOAD. Anything that makes `normalize(None)`
+     return a non-empty dict, or `format_chain(None)` return a list, silently
+     changes what every caller that asks for nothing downloads.
   2. A QUALITY CAP CANNOT CAUSE A HARD FAILURE. Every ladder ends in the
-     unconstrained rungs, so a source with nothing at the requested height
-     yields a bigger file rather than an error.
+     unconstrained steps, so a source with nothing at the requested size
+     yields the closest larger file rather than an error (what yt-dlp then
+     picks is pinned in tests/test_download_quality_short_side.py).
+
 """
 
 import pytest
@@ -29,19 +31,19 @@ class TestDefaultPathUntouched:
 
     @pytest.mark.parametrize("empty", [None, {}])
     def test_format_chain_of_nothing_is_none(self, empty):
-        # None is the sentinel download_video reads as "keep
-        # FORMAT_FALLBACK_CHAIN". A list here would silently swap the ladder.
+        # None is the sentinel the engine reads as "keep opts.FORMAT_CHAIN".
         assert dlo.format_chain(empty) is None
-
-    def test_format_chain_none_is_not_a_quality_ladder(self):
-        # The default chain and the built ladders are similar but NOT
-        # identical; returning one for an unspecified quality would be a
-        # behaviour change disguised as a no-op.
-        assert dlo.format_chain({}) is not dlo.QUALITY_LADDERS["720p"]
 
     @pytest.mark.parametrize("empty", [None, {}])
     def test_ydl_overrides_of_nothing_is_empty(self, empty):
+        # No quality: the shared sort in opts.base_opts decides.
         assert dlo.ydl_overrides(empty) == {}
+
+    def test_the_standard_download_is_the_1080_ladder_under_the_shared_sort(self):
+        from backend.download import opts
+        assert opts.FORMAT_CHAIN == dlo.ladder(dlo.DEFAULT_MAX_RES) == dlo.format_chain({"quality": "1080p"})
+        assert opts.base_opts()["format_sort"] == dlo.format_sort(dlo.DEFAULT_MAX_RES) == dlo.format_sort()
+        assert dlo.DEFAULT_MAX_RES == 1080
 
     def test_unknown_keys_and_values_are_dropped_not_raised(self):
         # These dicts can arrive from an LLM. Failing a download because a
@@ -52,22 +54,56 @@ class TestDefaultPathUntouched:
         assert dlo.normalize({"container": "avi"}) == {}
 
 
-class TestQualityLadders:
+class TestQualityIsTheShortSide:
+    """A quality names the picture's SHORT side (1080p = 1920x1080 = 1080x1920).
+    2026-12-01: the ladders' `[height<=N]` gate measured the long side of a
+    vertical video, so every Short came down at half the size asked for, and no
+    quality changed the sort, whose `res:1080` beat every larger ask."""
+
+    CAPPED = (("2160p", 2160), ("1440p", 1440), ("1080p", 1080), ("720p", 720), ("480p", 480))
+
+    def test_the_choices_and_their_order_are_unchanged(self):
+        # The chat schema, MCP and the Video Download page all offer these.
+        assert dlo.QUALITY_CHOICES == ("best", "2160p", "1440p", "1080p", "720p", "480p")
+
     def test_every_ladder_ends_unconstrained(self):
         # The safety property: a cap degrades, never fails.
-        for name, ladder in dlo.QUALITY_LADDERS.items():
-            assert ladder[-1] == "best", f"{name} ladder must end uncapped"
-            assert len(ladder) >= 2, f"{name} needs a fallback rung"
+        for quality in dlo.QUALITY_CHOICES:
+            ladder = dlo.format_chain({"quality": quality})
+            assert ladder[-2:] == ["bestvideo+bestaudio/best", "best"], quality
 
-    def test_capped_ladders_lead_with_their_cap(self):
-        for name, ladder in dlo.QUALITY_LADDERS.items():
-            if name == "best":
-                continue
-            height = name.removesuffix("p")
-            assert f"height<={height}" in ladder[0], f"{name} must lead with its own cap"
+    @pytest.mark.parametrize("quality,res", CAPPED)
+    def test_a_capped_ladder_is_three_different_steps(self, quality, res):
+        # policy.decide's NEXT_FORMAT moves to a DIFFERENT selection; its budget is measured on three.
+        ladder = dlo.format_chain({"quality": quality})
+        assert len(ladder) == 3 and len(set(ladder)) == 3
 
-    def test_best_has_no_cap_anywhere(self):
-        assert not any("height<=" in rung for rung in dlo.QUALITY_LADDERS["best"])
+    @pytest.mark.parametrize("quality,res", CAPPED)
+    def test_a_capped_ladder_leads_with_its_cap_on_the_short_side(self, quality, res):
+        first = dlo.format_chain({"quality": quality})[0]
+        assert first == dlo.first_step(res)
+        # portrait first (its width is the short side), then everything else by height
+        assert first.index(f"[aspect_ratio<1][width<={res}]") < first.index(f"[height<={res}]")
+        assert first.endswith("/best")         # never a miss on the first step when a single file exists
+
+    @pytest.mark.parametrize("quality,res", CAPPED)
+    def test_a_capped_quality_is_its_own_res_limit_in_the_sort(self, quality, res):
+        sort = dlo.ydl_overrides({"quality": quality})["format_sort"]
+        assert sort == dlo.format_sort(res)
+        # `lang` stays first (original audio), the size right behind it.
+        assert sort[:2] == ["lang", f"res:{res}"]
+
+    def test_best_has_no_cap_anywhere_and_keeps_the_shared_sort(self):
+        # Unchanged: two uncapped steps, and the shared sort's 1080 preference
+        # (lifting that is a product decision; see QUALITY_MAX_RES).
+        assert dlo.format_chain({"quality": "best"}) == ["bestvideo+bestaudio/best", "best"]
+        assert "format_sort" not in dlo.ydl_overrides({"quality": "best"})
+
+    @pytest.mark.parametrize("w,h,side", [
+        (1080, 1920, 1080), (1920, 1080, 1080), (720, 720, 720), (2048, 872, 872),
+        (None, 1080, 1080), (608, None, 608), (None, None, None), (0, 0, None), (1080.0, 1920.0, 1080)])
+    def test_short_side_is_the_delivered_quality(self, w, h, side):
+        assert dlo.short_side(w, h) == side
 
     @pytest.mark.parametrize(
         "raw,expected",

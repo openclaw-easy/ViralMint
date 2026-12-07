@@ -61,13 +61,13 @@ async def fetch_video(
     Returns {"video_path", "audio_path", "duration", "file_size_mb", "title",
     "views", "likes", "comments", "upload_date", "uploader", "uploader_url",
     "thumbnail", "description", "subtitles", "chapters", "tags", "category",
-    "height", "requested_quality", "kept_subtitle_paths",
+    "width", "height", "requested_quality", "kept_subtitle_paths",
     "option_postprocessors_dropped", "url"}.
 
     `options` are per-download choices from backend.services.download_options
     (quality, subtitles, container, thumbnail, metadata); None means the
-    standard download. `height` is what was delivered, which a quality cap
-    does not guarantee.
+    standard download. `width` x `height` is what was delivered, which a
+    quality (a cap on the SHORT side) does not guarantee.
 
     `job_id`: a cancel of that job stops the ladder between attempts and a
     moving transfer within a couple of seconds.

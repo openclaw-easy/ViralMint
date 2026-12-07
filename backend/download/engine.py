@@ -504,7 +504,9 @@ class _Attempts:
             "tags": info.get("tags") or [],
             "category": categories[0] if categories else info.get("category"),
             # What was delivered against what was asked: a quality cap degrades
-            # instead of failing, so the two can differ and the UI says so.
+            # instead of failing, so the two can differ and the UI says so. A
+            # quality is the SHORT side, so both edges are reported.
+            "width": info.get("width"),
             "height": info.get("height"),
             "requested_quality": self.req.options.get("quality"),
             "kept_subtitle_paths": kept_subtitle_paths,
