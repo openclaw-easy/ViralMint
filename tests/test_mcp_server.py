@@ -354,6 +354,29 @@ def test_install_refuses_a_config_it_cannot_parse(app_client, fake_home):
     assert cfg.read_text() == "{not json", "a broken config is left for the user, never replaced"
 
 
+def test_install_reads_a_config_saved_with_a_byte_order_mark(app_client, fake_home):
+    """Windows PowerShell 5's `Set-Content -Encoding UTF8` writes a BOM. The
+    client's own app reads such a file, so the installer must too (it was
+    refused as invalid JSON)."""
+    cfg = fake_home / ".cursor" / "mcp.json"
+    cfg.parent.mkdir(parents=True)
+    cfg.write_bytes(b"\xef\xbb\xbf" + b'{"mcpServers": {"other": {"url": "http://x"}}}')
+    r = app_client.post("/api/settings/mcp/install/cursor")
+    assert r.status_code == 200, r.text
+    assert set(json.loads(cfg.read_text("utf-8"))["mcpServers"]) == {"other", "viralmint"}
+
+
+def test_install_refuses_a_config_that_is_not_utf8_in_words(app_client, fake_home):
+    """PowerShell 5's `>` writes UTF-16: that escaped as a bare 500."""
+    cfg = fake_home / ".cursor" / "mcp.json"
+    cfg.parent.mkdir(parents=True)
+    raw = '{"mcpServers": {}}'.encode("utf-16")
+    cfg.write_bytes(raw)
+    r = app_client.post("/api/settings/mcp/install/cursor")
+    assert r.status_code == 409 and "left untouched" in r.json()["detail"]
+    assert cfg.read_bytes() == raw
+
+
 def test_install_codex_keeps_the_rest_of_config_toml(app_client, fake_home):
     import tomllib
     cfg = fake_home / ".codex" / "config.toml"

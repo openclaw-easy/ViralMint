@@ -738,7 +738,18 @@ async def mcp_install_client(client: str):
     backed_up = None
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
-        existing = path.read_text("utf-8") if path.exists() else ""
+        try:
+            # utf-8-sig: a byte-order mark (Windows PowerShell 5's UTF8) is not
+            # part of the JSON. The client's own app reads such a file, and
+            # refusing it for the mark alone made the one-click install fail.
+            existing = path.read_text("utf-8-sig") if path.exists() else ""
+        except UnicodeDecodeError:
+            # UTF-16 (PowerShell 5's `>`) used to escape as a bare 500.
+            raise HTTPException(
+                409,
+                f"{path} isn't saved as UTF-8 text, so it was left untouched. "
+                "Add ViralMint by hand with the snippet on the Setup tab.",
+            )
         if spec["method"] == "toml_merge":
             merged = _upsert_toml_block(existing, CODEX_TOML_HEADER, spec["toml_block"])
             # Refuse to write a file Codex can't parse; if it was already
