@@ -18,6 +18,69 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   in about a second instead of after a long wait.
 
 ### Fixed
+- **YouTube downloads work again.** A recent YouTube change made our
+  hand-picked player list fail on many videos ("the page needs to be
+  reloaded"); downloads now use yt-dlp's own, current choice, and a refusal
+  that only happens with your cookies is retried without them. yt-dlp's
+  floor is raised to 2026.11.23.
+- **Bilibili downloads work.** Every download sent a made-up google.com
+  Referer, which Bilibili's API answers with a refusal (HTTP 403); a Referer
+  is now added only for X, whose video host checks it. And one of
+  Bilibili's mirrors refuses a download that isn't requested in pieces, so
+  its videos now download in 10 MB pieces.
+- **Shorts and TikToks download at full size.** A quality cap was read as
+  the picture's height, which is the long side of a vertical video: a
+  1080x1920 Short came down at 608x1080, and "4K" or "1440p" came down at
+  1080p. The cap now applies to the short side, for portrait, landscape and
+  square alike, and the result reports the size you got.
+- **The free voice retries a dropped connection again.** edge-tts 7.4
+  renamed the error a dropped connection raises, so a voice-over failed
+  where it used to retry. Errors are now recognised by family, and edge-tts
+  is held below 7.4 until a release is checked against it.
+- **"First" no longer burns a keycap emoji into captions,** which the
+  bundled emoji font draws as a digit in a box. And "1 2 3" spoken as
+  separate numbers no longer shows as "123": pieces are joined only where
+  Whisper's text runs them together.
+- **A cancelled analysis or scout stops.** It used to go on transcribing
+  every video and running AI calls on your key after the cancel, and then
+  announce itself complete. It now stops at the next step, keeps what was
+  saved before the cancel, and says nothing more.
+- **Thai, Lao, Khmer and Burmese scripts get a real speaking length.**
+  These scripts write without spaces, so a whole sentence was measured as
+  one word: a sentence spoken in about 10 seconds was estimated at 1. They
+  are now measured per character.
+- **Scout shows its best results first.** A scout's results came back
+  worst-first, and the views-per-hour and outlier chips never showed. Now
+  the best result leads, the chips render, and outlier baselines are read
+  for the channels of the top results instead of 15 random ones. A
+  platform that can't be searched for want of a key now says which key to
+  add in Settings, instead of reading as "nothing is trending".
+- **Photo scenes render several times faster.** A still's colour grade ran
+  on every frame of its slow zoom; it now runs once on the picture (about
+  7x less encode time per scene, frames the same to the eye).
+- **Activity's failed jobs open the page that runs them.** The "Retry"
+  button did nothing when clicked; a failed job now offers "Open tool",
+  "Open Clipper", "Open Video Studio" and so on, or no button where no page
+  starts it again.
+- **Save to folder waits for a slow drive.** Saving a large tool result to
+  a USB or network drive said "Save failed" after 30 seconds while the copy
+  went on and finished.
+- **A stock clip that isn't a video is refused.** An error page saved as a
+  clip used to reach the render and fail there with a message nobody could
+  act on; it is now refused at download and deleted.
+- **Video Studio's AI edit keeps to plain values and retries once.** An
+  edit in words could store a list or an object where a number or a word
+  belongs, and a reply that wasn't a plan failed the edit outright; it now
+  asks again once. A one-character footage search in Chinese or Japanese
+  works, in the editor's search box too.
+- **Video Studio renders through more edge cases.** A first caption without
+  word timings, a one-letter footage query, a stock preview the site drops,
+  and deleting media a render still holds no longer break the render or
+  answer with a server error.
+- **MCP: honest answers for failed scouts.** `find_breakouts` and the news
+  scout say a scout failed instead of returning an empty success, a poll
+  interval of 0 no longer spins, and the job tools describe what the API
+  really returns.
 - **Word-by-word captions show numbers whole.** Whisper hears "60,000" and
   "$9.99" as two pieces each, and captions showed them as two words: "60
   ,000", "$9 .99". They now read as one word, highlighted together.
