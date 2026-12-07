@@ -212,7 +212,9 @@ def test_a_missing_key_is_said_not_only_logged(platform, bus, refine, monkeypatc
 
     assert [w["constraint"] for w in bus["warnings"]] == [f"{platform}_scout"]
     assert bus["warnings"][0]["message"] == search_problem_message(platform, "no_key")
-    assert "Settings" in bus["warnings"][0]["message"]
+    msg = bus["warnings"][0]["message"]
+    # it says where the key goes: Settings for YouTube; the chat wizard or .env for TikTok / Douyin
+    assert ("Settings" in msg) if platform == "youtube" else ("chat" in msg and "TIKHUB_API_KEY" in msg)
     assert refine == []                         # other keywords can't fix a missing key
     assert status == "success"                  # the scout still ends
 

@@ -64,9 +64,10 @@ def search_problem_message(platform: str, reason: str) -> str:
         if platform == "youtube":
             return ("YouTube search needs a YouTube Data API key, so this scout has no "
                     "YouTube results. Add one in Settings, then scout again.")
-        # The cookie is the one a person can add in Settings; the TikHub key is set in .env.
-        return (f"{name} search needs your {name} session cookie (Settings) or a TikHub API key "
-                f"(TIKHUB_API_KEY in .env), so this scout has no {name} results. Add one, then scout again.")
+        # The cookie is set through the chat's setup wizard (setup_wizard.py); the TikHub key in .env.
+        return (f"{name} search needs your {name} session cookie (ask the chat to set it up) or a "
+                f"TikHub API key (TIKHUB_API_KEY in .env), so this scout has no {name} results. "
+                f"Add one, then scout again.")
     return (f"{name} search didn't answer, so this scout has no {name} results. "
             f"Try again in a few minutes.")
 

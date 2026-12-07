@@ -86,7 +86,7 @@ class Settings(BaseSettings):
     # ── Service keys (BYOK) ───────────────────────────
     # All optional — features gracefully degrade when keys are missing.
     YOUTUBE_API_KEY: str = ""           # YouTube scout, channel reader, comments
-    TIKHUB_API_KEY: str = ""            # TikTok / Douyin scout (alternative: cookies in Settings)
+    TIKHUB_API_KEY: str = ""            # TikTok / Douyin scout (alternative: session cookies, set up from chat)
     # ── Stock footage ──
     # Any one of these is enough for stock-video mode. Pexels is tried first
     # when both are set, so an existing install keeps the footage it had.

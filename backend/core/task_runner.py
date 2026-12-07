@@ -1401,8 +1401,8 @@ async def run_extract_clips(
 
     except Exception as e:
         # User-initiated cancel is a quiet stop, not a failure: the row is
-        # already "cancelled" (and must stay that way — a "failed" write here
-        # would overwrite it, terminal→terminal is allowed), and the user gets
+        # already "cancelled" (and stays that way: update_job_status keeps it
+        # on a later "failed" write), and the user gets
         # no job_failed toast for something they did on purpose. The import is
         # local because the happy path above already imported it; re-importing
         # is free.
