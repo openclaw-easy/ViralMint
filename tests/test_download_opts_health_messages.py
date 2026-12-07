@@ -37,11 +37,30 @@ def test_drop_cookies_reports_whether_anything_was_set(tmp_path):
 
 def test_x_links_get_the_referer_their_cdn_checks():
     assert opts.http_headers("https://x.com/a/status/1")["Referer"] == "https://x.com/"
-    assert opts.http_headers(URL)["Referer"] == "https://www.google.com/"
     assert opts.http_headers("https://video.twimg.com/v.mp4")["Referer"] == "https://x.com/"
-    # A host that merely ENDS in "x.com" is not X.
-    for other in ("https://www.dropbox.com/s/a.mp4", "https://box.com/f/1"):
-        assert opts.http_headers(other)["Referer"] == "https://www.google.com/"
+
+
+def test_no_other_site_gets_a_referer_we_made_up():
+    # 2026-11-29: Bilibili's API answered HTTP 403 to every request carrying the google.com Referer this module sent
+    # to all sites (3 of 3, against 3 of 3 working with no Referer or bilibili's own, in the same minutes), so every
+    # Bilibili download failed at the probe. yt-dlp's extractors send the Referer each site needs; we add one only
+    # where a site's CDN is known to check it (X).
+    for other in (URL, "https://www.bilibili.com/video/BV1KW1HzKENK", "https://upos-sz-mirrorcosov.bilivideo.com/x.m4s",
+                  "https://www.dropbox.com/s/a.mp4", "https://box.com/f/1", None):   # a host merely ENDING in "x.com" is not X
+        headers = opts.http_headers(other)
+        assert "Referer" not in headers, other
+        assert headers["User-Agent"]
+
+
+def test_bilibili_downloads_in_ranged_chunks():
+    # 2026-11-29: Bilibili's overseas CDN mirror (upos-sz-mirrorcosov.bilivideo.com) answers HTTP 567 to a GET
+    # without a Range header and 206 to a ranged one; the same signed address failed plain and downloaded in chunks.
+    for url in ("https://www.bilibili.com/video/BV1KW1HzKENK", "https://m.bilibili.com/video/BV1x", "https://b23.tv/abc123"):
+        assert opts.build(url, jar=None)["http_chunk_size"] == 10 * 1024 * 1024, url
+    for url in (URL, "https://www.tiktok.com/@a/video/1", "https://notbilibili.com/v", None):
+        assert "http_chunk_size" not in opts.build(url, jar=None), url
+    # a caller's own choice still wins over the site default
+    assert opts.build("https://www.bilibili.com/video/BV1", jar=None, http_chunk_size=1)["http_chunk_size"] == 1
 
 
 

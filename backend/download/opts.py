@@ -21,25 +21,26 @@ logger = logging.getLogger(__name__)
 
 
 def http_headers(url: str | None = None) -> dict:
-    """Browser-like headers for yt-dlp requests — rotated UA + per-host Referer.
+    """Browser-like headers for yt-dlp requests: a rotated User-Agent, and a Referer
+    only where a site's CDN is known to check it.
 
-    Referer is site-specific because CDNs validate it. `video.twimg.com` returns
-    HTTP 403 when the Referer is `google.com` — the tweet page URL works instead.
-    For unknown hosts, we fall back to the Google referer (helps with YouTube).
+    No made-up Referer anywhere else: yt-dlp's extractors send the Referer each site
+    needs on the requests that need it, and a foreign one is refused by some. This
+    module used to send `https://www.google.com/` to every site (added 2026-04-06,
+    never measured); on 2026-11-29 Bilibili's API answered HTTP 403 to every request
+    carrying it (3 of 3, against 3 of 3 working with none or with bilibili's own, in
+    the same minutes), so the probe failed every Bilibili download.
+    `video.twimg.com` checks it the other way: it answers 403 without the X Referer.
     """
     from urllib.parse import urlparse
     host = (urlparse(url).netloc or "").lower().split(":", 1)[0] if url else ""
 
-    referer = "https://www.google.com/"
+    headers = {"User-Agent": get_user_agent()}
     # The domain itself or a subdomain of it: a bare `endswith("x.com")` also
     # matched box.com and dropbox.com and sent them an x.com Referer.
     if any(host == d or host.endswith("." + d) for d in ("twitter.com", "x.com", "twimg.com")):
-        referer = "https://x.com/"
-
-    return {
-        "User-Agent": get_user_agent(),
-        "Referer": referer,
-    }
+        headers["Referer"] = "https://x.com/"
+    return headers
 
 
 class _YtDlpLogger:
@@ -323,13 +324,31 @@ FORMAT_CHAIN = [
 ]
 
 
+# Sites whose video CDN refuses a GET without a Range header. Measured 2026-11-29: Bilibili's overseas mirror
+# (upos-sz-mirrorcosov.bilivideo.com) answers HTTP 567 to a plain GET and 206 to a ranged one, and the same signed
+# address failed plain and downloaded with `http_chunk_size` (yt-dlp sends plain GETs unless it is set). Bilibili
+# picks the mirror per request, so its downloads failed some of the time, retried as a "network problem" for minutes.
+RANGED_HOSTS = ("bilibili.com", "b23.tv", "bilibili.tv")
+CHUNK_BYTES = 10 * 1024 * 1024
+
+
+def site_opts(url: str | None) -> dict:
+    """Per-site download options a site's CDN is known to need (keyed by the page's host)."""
+    from urllib.parse import urlparse
+    host = (urlparse(url).netloc or "").lower().split(":", 1)[0] if url else ""
+    if any(host == d or host.endswith("." + d) for d in RANGED_HOSTS):
+        return {"http_chunk_size": CHUNK_BYTES}
+    return {}
+
+
 def build(url: str | None, *, jar: Path | None, **overrides) -> dict:
-    """Options for one yt-dlp call: the standard layers, then `overrides`,
-    then the cookie jar (or no cookie key at all when `jar` is None)."""
+    """Options for one yt-dlp call: the standard layers, the site's own needs,
+    then `overrides`, then the cookie jar (or no cookie key at all when `jar` is None)."""
     opts = {
         **base_opts(),
         **js_opts(),
         "http_headers": http_headers(url),
+        **site_opts(url),
         **overrides,
     }
     drop_cookies(opts)
