@@ -344,6 +344,10 @@ export default function Layout() {
           closeActivity()
           navigate(`/videos?open=${encodeURIComponent(key)}`)
         }}
+        onOpenPage={(to) => {
+          closeActivity()
+          navigate(to)
+        }}
         onCancel={async (jobId) => {
           try {
             const { data } = await http.delete(`/api/jobs/${jobId}`)

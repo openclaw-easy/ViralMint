@@ -222,7 +222,9 @@ export default function ToolRunner({
         if (pick?.error) showSnackbar(`Couldn't open the folder picker: ${pick.error}`, "error")
         return
       }
-      const { data } = await http.post(`/api/tools/save/${jobId}`, { destination: pick.path })
+      // A large result copied to a USB or network drive outlasts the client's 30 s default: it read "Save failed"
+      // while the copy finished, and a retry wrote a second file.
+      const { data } = await http.post(`/api/tools/save/${jobId}`, { destination: pick.path }, { timeout: 0 })
       showSnackbar(`Saved to ${data.path}`, "success")
     } catch (e) {
       showSnackbar(`Save failed: ${errorDetailText(e)}`, "error")

@@ -11,7 +11,7 @@
  * So it becomes an app-wide panel, opened from the sidebar's running-jobs pill
  * (which already exists) from any route, with three sections in priority order:
  *
- *   Needs attention — failed, with the error and a Retry
+ *   Needs attention — failed, with the error and a way to the page that runs it
  *   Running         — live progress, cancellable
  *   Recent          — finished, with a link to what it produced
  *
@@ -49,7 +49,7 @@ function elapsed(job) {
 const MAX_PER_SECTION = { failed: 20, running: 20, done: 15 }
 
 export default function ActivityPanel({
-  open, onClose, jobs, total = 0, onOpenResult, onCancel, onDelete, onClearSection, onToast,
+  open, onClose, jobs, total = 0, onOpenResult, onOpenPage, onCancel, onDelete, onClearSection,
 }) {
   const theme = useTheme()
   // "Show all" per section — the caps keep the first paint cheap, but the old
@@ -90,7 +90,7 @@ export default function ActivityPanel({
             onClear={() => onClearSection?.(allFailed.map((j) => j.id), "failed")}
             clearLabel={`Clear ${allFailed.length}`}>
             {failed.map((j) => (
-              <JobRow key={j.id} job={j} onToast={onToast} onCancel={onCancel} onDelete={onDelete} />
+              <JobRow key={j.id} job={j} onOpenPage={onOpenPage} onCancel={onCancel} onDelete={onDelete} />
             ))}
           </Section>
         )}
@@ -100,7 +100,7 @@ export default function ActivityPanel({
           <Section label="Running" more={allRunning.length - running.length}
             onShowAll={() => setShowAll((s) => ({ ...s, running: true }))}>
             {running.map((j) => (
-              <JobRow key={j.id} job={j} onToast={onToast} onCancel={onCancel} onDelete={onDelete} />
+              <JobRow key={j.id} job={j} onOpenPage={onOpenPage} onCancel={onCancel} onDelete={onDelete} />
             ))}
           </Section>
         )}
@@ -110,7 +110,7 @@ export default function ActivityPanel({
             onClear={() => onClearSection?.(allDone.map((j) => j.id), "finished")}
             clearLabel={`Clear ${allDone.length}`}>
             {done.map((j) => (
-              <JobRow key={j.id} job={j} onToast={onToast} onOpenResult={onOpenResult}
+              <JobRow key={j.id} job={j} onOpenPage={onOpenPage} onOpenResult={onOpenResult}
                 onDelete={onDelete} />
             ))}
           </Section>
@@ -168,7 +168,7 @@ function Section({ label, tone, more = 0, onShowAll, onClear, clearLabel, childr
   )
 }
 
-function JobRow({ job, onToast, onOpenResult, onCancel, onDelete }) {
+function JobRow({ job, onOpenPage, onOpenResult, onCancel, onDelete }) {
   const theme = useTheme()
   const isDark = theme.palette.mode === "dark"
   const tone = job.state === "failed" ? theme.palette.error.main
@@ -202,11 +202,13 @@ function JobRow({ job, onToast, onOpenResult, onCancel, onDelete }) {
             Cancel
           </Button>
         )}
-        {job.state === "failed" && (
+        {/* A failed run offers the page that runs it, never a re-run from the log (assetModel.pageForJob).
+            No page starts it again → no button. */}
+        {job.state === "failed" && job.open && (
           <Button size="small" startIcon={<ReplayRoundedIcon sx={{ fontSize: 15 }} />}
             sx={{ fontSize: "0.7rem" }}
-            onClick={() => onToast?.("Open the tool that started it to run it again")}>
-            Retry
+            onClick={() => onOpenPage?.(job.open.to)}>
+            Open {job.open.name}
           </Button>
         )}
         {job.state === "done" && job.result_key && (

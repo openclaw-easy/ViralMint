@@ -32,7 +32,8 @@ describe("Save to folder… on a finished tool result", () => {
       ? { ok: true, path: "/Users/me/Clips" } : { ok: true, path: "/Users/me/Clips/viralmint_tool_audio_enhance.mp3" } }))
     page(); await finished()
     fireEvent.click(await screen.findByRole("button", { name: /save to folder/i }))
-    await waitFor(() => expect(http.post).toHaveBeenCalledWith(`/api/tools/save/${JOB}`, { destination: "/Users/me/Clips" }))
+    await waitFor(() => expect(http.post).toHaveBeenCalledWith(`/api/tools/save/${JOB}`, { destination: "/Users/me/Clips" },
+      { timeout: 0 }))   // a big copy to a slow drive outlasts the 30 s default
     expect(http.post.mock.calls[0]).toEqual(["/api/videos/pick-folder", null, { timeout: 0 }])
     await waitFor(() => expect(useAppStore.getState().snackbar.message).toBe("Saved to /Users/me/Clips/viralmint_tool_audio_enhance.mp3"))
   })

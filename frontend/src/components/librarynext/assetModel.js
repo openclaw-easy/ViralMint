@@ -384,6 +384,62 @@ export function jobDetail(job, input) {
  *  the grid's pending tiles filter on it, because a running scout or hook
  *  analysis never becomes a tile no matter how long you wait.
  */
+// The page that runs a job, for Activity's "Open …" on a failed run. Never a re-run from the log: a
+// re-run needs the page's own inputs and choices, and the page shows them. A `tool:<slug>` job opens
+// `/tools/<slug>`; these tables hold the rest, as a route, or null where no page starts the job again.
+// The button names the PAGE (PAGE_NAMES, by route), never the row's label, which names what the job
+// makes ("Silence cut"); any tool page is just "tool". activityOpenPage.test.js checks every route
+// against App.jsx, for every job type the backend creates.
+const TOOL_PAGES = {
+  "tool:subtitle_export": "/tools/subtitles",
+}
+const JOB_PAGES = {
+  download: "/tools/video-download",
+  scout: "/scout",
+  news_scout: "/scout",
+  news_save: "/scout",
+  motion_render: "/motion",
+  motion_compose: "/motion",
+  analyze: "/videos",
+  batch_generate: "/videos",
+  upload: "/videos",                               // the uploader is opened from a video's drawer
+}
+// What the button calls a page, by its route; first match wins.
+const PAGE_NAMES = [
+  ["/tools/", "tool"], ["/clips", "Clipper"], ["/stock", "Video Studio"], ["/scout", "Scout"],
+  ["/motion", "Motion Graphics"], ["/videos", "Library"],
+]
+const own = (table, key) => (Object.hasOwn(table, key) ? table[key] : undefined)
+const at = (to) => (to ? { to, name: PAGE_NAMES.find(([prefix]) => to.startsWith(prefix))?.[1] || "page" } : null)
+const libraryItem = (id) => `/videos?open=${encodeURIComponent(`dl:${id}`)}`
+
+export function pageForJob(job) {
+  const type = normalizeProducerKey(job?.job_type)
+  if (!type) return null
+  const tool = own(TOOL_PAGES, type)
+  if (tool !== undefined) return at(tool)
+  if (type.startsWith("tool:")) {
+    // Only a type the taxonomy knows: an unknown slug may have no page at all.
+    const known = Object.hasOwn(PRODUCERS, type) || Object.hasOwn(JOB_ONLY_LABELS, type)
+    return known ? at(`/tools/${type.slice(5).replace(/_/g, "-")}`) : null
+  }
+  let input = null
+  try { input = job.input_json ? JSON.parse(job.input_json) : null } catch { /* no input: the plain page */ }
+  if (!input || typeof input !== "object") input = {}
+  if (type === "generate" || type.startsWith("studio_")) {
+    if (input.type === "clip_extraction" || input.type === "clip_suggestion") return at("/clips")
+    if (input.project_id) return at(`/stock/p/${encodeURIComponent(input.project_id)}`)
+    // The Library's quick video, and each video of a batch, starts from its source's drawer.
+    if (input.downloaded_video_id) return at(libraryItem(input.downloaded_video_id))
+    return at("/stock")
+  }
+  // An analysis is started from its video's drawer: open that one when the job names a single video.
+  const ids = Array.isArray(input.video_ids) ? input.video_ids : []
+  const one = input.downloaded_video_id || input.video_id || (ids.length === 1 ? ids[0] : null)
+  if (type === "analyze" && one) return at(libraryItem(one))
+  return at(own(JOB_PAGES, type) ?? null)
+}
+
 export function activityFromJob(job) {
   const norm = normalizeProducerKey(job.job_type)
   let p = classify(job.job_type)
@@ -437,6 +493,7 @@ export function activityFromJob(job) {
     producer: label,
     result_key: resultKey,
     libraryBound: bound,
+    open: pageForJob(job),
   }
 }
 
