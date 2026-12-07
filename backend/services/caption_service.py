@@ -42,7 +42,7 @@ EMOJI_KEYWORDS = {
     # Concepts
     "time": "⏰", "secret": "🤫", "warning": "⚠️", "tip": "💡",
     "fire": "🔥", "growth": "📈", "success": "🏆", "fail": "❌",
-    "number": "🔢", "first": "1️⃣", "new": "✨", "free": "🆓",
+    "number": "🔢", "first": "🥇", "new": "✨", "free": "🆓",
     "important": "‼️", "question": "❓", "idea": "💡", "goal": "🎯",
     "world": "🌍", "power": "⚡", "king": "👑", "game": "🎮",
     "mistake": "❌", "wrong": "❌", "right": "✅", "yes": "✅",
@@ -1021,7 +1021,12 @@ def _extract_word_timestamps(segments: list[dict]) -> list[dict]:
             continue
 
         if "words" in seg and seg["words"]:
-            # Whisper provided word-level timestamps
+            # Whisper provided word-level timestamps. Tokens are glued (" 60" + ",000") only where the
+            # segment keeps Whisper's own leading spaces: a producer that strips them (the Studio's voice
+            # takes, caption_timing.flat_words) would otherwise read every separate number or quote as the
+            # rest of the word before it ("1 2 3" -> "123").
+            spaced = any(isinstance(w, dict) and isinstance(w.get("word") or w.get("text"), str)
+                         and (w.get("word") or w.get("text"))[:1].isspace() for w in seg["words"])
             for w in seg["words"]:
                 if not isinstance(w, dict):
                     continue
@@ -1047,7 +1052,7 @@ def _extract_word_timestamps(segments: list[dict]) -> list[dict]:
                 if end <= start:
                     end = start + 0.1
                 last_end = end
-                if words and _continues_word(words[-1]["text"], raw):
+                if spaced and words and _continues_word(words[-1]["text"], raw):
                     # The rest of the word before it: " 60" + ",000", " $9" + ".99" (Whisper's own
                     # tokens). One caption word, the first token's start, the last token's end.
                     words[-1]["text"] += text

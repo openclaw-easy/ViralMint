@@ -29,4 +29,18 @@ def test_a_word_with_its_own_space_is_never_glued_on():
 def test_letters_without_a_space_stay_separate_words():
     """A producer that drops every leading space (or a CJK token) can't glue two words together."""
     out = _extract_word_timestamps(_seg(["hello", "world", "你好", "世界", "'s"]))
-    assert [w["text"] for w in out] == ["hello", "world", "你好", "世界's"]
+    assert [w["text"] for w in out] == ["hello", "world", "你好", "世界", "'s"]
+
+
+def test_words_with_no_spaces_at_all_are_never_glued():
+    """The Studio's voice-take words come with their spaces stripped
+    (caption_timing.flat_words), so "no leading space" says nothing there: separate numbers and
+    opening quotes stayed separate before the number-token glue and must stay so."""
+    for words, want in [
+        (["1", "2", "3", "go"], ["1", "2", "3", "go"]),
+        (["Count:", "3", "2", "1"], ["Count:", "3", "2", "1"]),
+        (["He", "said", '"stop"'], ["He", "said", '"stop"']),
+        (["call", "911", "555", "0100"], ["call", "911", "555", "0100"]),
+        (["pick", "-", "or"], ["pick", "-", "or"]),
+    ]:
+        assert [w["text"] for w in _extract_word_timestamps(_seg(words))] == want
