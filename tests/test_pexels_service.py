@@ -134,15 +134,35 @@ class _FakeStream:
             yield c
 
 
+_MP4 = b"\0\0\0\x18ftypmp42" + b"\0" * 8     # an ISO base media header
+
+
 class TestDownloadClip:
     async def test_writes_bytes(self, tmp_path):
         out = tmp_path / "sub" / "clip.mp4"
         mock_http = MagicMock()
-        mock_http.stream = MagicMock(return_value=_FakeStream([b"aaa", b"bbb"]))
+        mock_http.stream = MagicMock(return_value=_FakeStream([_MP4, b"rest"]))
         with patch.object(px, "_http", mock_http):
             res = await px.download_clip("http://x/v.mp4", out)
         assert res == out
-        assert out.read_bytes() == b"aaabbb"
+        assert out.read_bytes() == _MP4 + b"rest"
+
+    @pytest.mark.parametrize("head", [_MP4, b"\x1a\x45\xdf\xa3" + b"\0" * 12])
+    async def test_mp4_and_webm_pass(self, tmp_path, head):
+        out = tmp_path / "clip.bin"
+        mock_http = MagicMock()
+        mock_http.stream = MagicMock(return_value=_FakeStream([head]))
+        with patch.object(px, "_http", mock_http):
+            assert await px.download_clip("http://x/v", out) == out
+
+    async def test_an_error_page_saved_as_a_clip_is_refused_and_deleted(self, tmp_path):
+        out = tmp_path / "clip.mp4"
+        mock_http = MagicMock()
+        mock_http.stream = MagicMock(return_value=_FakeStream([b"<html>Rate limit exceeded</html>"]))
+        with patch.object(px, "_http", mock_http):
+            with pytest.raises(VideoGenerationError, match="isn't a video file"):
+                await px.download_clip("http://x/v.mp4", out)
+        assert not out.exists()
 
     async def test_empty_download_raises(self, tmp_path):
         out = tmp_path / "clip.mp4"
@@ -151,6 +171,7 @@ class TestDownloadClip:
         with patch.object(px, "_http", mock_http):
             with pytest.raises(VideoGenerationError):
                 await px.download_clip("http://x/v.mp4", out)
+        assert not out.exists()          # an empty file is not left behind for a later run to pick up
 
 
 class TestExtractVisualScenes:

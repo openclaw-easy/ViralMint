@@ -65,8 +65,24 @@ async def download_clip(url: str, output_path: Path) -> Path:
             async for chunk in resp.aiter_bytes(chunk_size=65536):
                 f.write(chunk)
     if not output_path.exists() or output_path.stat().st_size == 0:
+        output_path.unlink(missing_ok=True)
         raise VideoGenerationError(f"Downloaded stock clip is empty: {url}")
+    # Its bytes, not just its size: an error page or a JSON refusal saved as clip.mp4 used to reach ffmpeg
+    # and fail there in words nobody could act on.
+    if not _is_video_container(output_path):
+        output_path.unlink(missing_ok=True)
+        raise VideoGenerationError("A downloaded stock clip isn't a video file — the stock site sent something else.")
     return output_path
+
+
+def _is_video_container(path: Path) -> bool:
+    """MP4 / MOV (ISO base media: `ftyp` at byte 4) or WebM / Matroska (the EBML header): what the stock sites serve."""
+    try:
+        with open(path, "rb") as f:
+            head = f.read(16)
+    except OSError:
+        return False
+    return head[4:8] == b"ftyp" or head.startswith(b"\x1a\x45\xdf\xa3")
 
 
 async def trim_and_normalize_clip(
