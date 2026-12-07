@@ -12,7 +12,7 @@ from uuid import uuid4
 from fastapi import APIRouter, HTTPException, Query, Request, UploadFile, File, Form
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 from backend.config import settings
 from backend.database import AsyncSessionLocal
@@ -275,12 +275,28 @@ async def delete_downloaded(video_id: str):
         if not video:
             raise HTTPException(status_code=404, detail="Downloaded video not found")
 
-        # Delete files from disk
-        for path_str in [video.video_path, video.audio_path]:
+        # Delete files from disk, each on its own: on Windows a file that is
+        # still open (the player's range stream, an ffmpeg pass) refuses to
+        # go, and that used to answer 500 with the video already deleted and
+        # the row left pointing at it. The row goes regardless; a file that
+        # stayed is said, not hidden.
+        left_behind: list[str] = []
+        # The poster is this row's file too (nothing else swept
+        # `dl_*_thumb.jpg`), unless another row shares it. Only a file in the
+        # thumbnails folder: an article's poster is a remote URL.
+        thumb = video.thumbnail_path
+        if thumb and not Path(thumb).resolve().is_relative_to(settings.THUMBNAILS_DIR.resolve()):
+            thumb = None
+        if thumb and (await db.execute(select(func.count()).select_from(DownloadedVideo).where(
+                DownloadedVideo.thumbnail_path == thumb, DownloadedVideo.id != video_id))).scalar():
+            thumb = None
+        for path_str in [video.video_path, video.audio_path, thumb]:
             if path_str:
-                p = Path(path_str)
-                if p.exists():
-                    p.unlink()
+                try:
+                    Path(path_str).unlink(missing_ok=True)
+                except OSError as e:
+                    logger.warning("delete_downloaded %s: could not remove %s: %s", video_id[:8], path_str, e)
+                    left_behind.append(Path(path_str).name)
 
         # Sidecar subtitles kept by the `subtitles: "file"` download option
         # live next to the video (`<stem>.<lang>.srt/.vtt`) with no DB column
@@ -325,6 +341,9 @@ async def delete_downloaded(video_id: str):
         await db.delete(video)
         await db.commit()
 
+    if left_behind:
+        return {"ok": True, "message": "Removed from your Library. A file was in use and is still on disk: "
+                                       + ", ".join(left_behind), "left_behind": left_behind}
     return {"ok": True, "message": "Deleted"}
 
 

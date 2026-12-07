@@ -603,6 +603,10 @@ async def save_clips(body: dict, db: AsyncSession = Depends(get_db)):
             raise HTTPException(400, f"Couldn't write to that folder: {e.strerror or e}")
         copied += 1
 
+    if not copied:
+        # Every row's file is gone (deleted outside the app): "Saved 0 clips"
+        # read as a success.
+        raise HTTPException(status_code=404, detail="Those clips' files are no longer on disk, so nothing was saved.")
     return {"ok": True, "count": copied, "destination": str(dest_dir)}
 
 

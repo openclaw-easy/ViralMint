@@ -70,6 +70,12 @@ def _filter_and_offset_segments(segments: list[dict], clip_start: float, clip_en
                     for w in adjusted["words"]
                     if w.get("end", 0) > clip_start and w.get("start", 0) < clip_end
                 ]
+                # A cue that only TOUCHES the clip (its last word ended before
+                # the cut) has no word left. Keeping it with `words: []` made
+                # the caption builder spread the cue's whole text over the
+                # sliver, flashing a sentence spoken before the clip began.
+                if s.get("words") and not adjusted["words"]:
+                    continue
             filtered.append(adjusted)
     return filtered
 

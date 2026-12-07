@@ -9,8 +9,9 @@ from pathlib import Path
 from uuid import uuid4
 from backend.config import settings
 from backend.core.exceptions import VideoGenerationError
-from backend.services.video_utils import (cover_vf, encode_preset, ff_filter_path, intermediate_x264, probe_dimensions,
-                                          probe_duration)
+from backend.services.video_utils import (  # noqa: F401 — EVEN_SIZE_FILTER is re-exported for callers
+    EVEN_SIZE_FILTER, cover_vf, encode_preset, ff_filter_path, intermediate_x264, probe_dimensions, probe_duration,
+)
 
 
 def _tmp(name: str) -> Path:
@@ -418,6 +419,7 @@ async def extract_clip(
     def _run():
         # Probe source dimensions
         is_landscape = False
+        odd_size = False
         try:
             probe = subprocess.run(
                 ["ffprobe", "-v", "quiet", "-select_streams", "v:0",
@@ -425,8 +427,9 @@ async def extract_clip(
                  "-of", "csv=p=0", str(video_path)],
                 capture_output=True, text=True, timeout=10,
             )
-            w, h = map(int, probe.stdout.strip().split(","))
+            w, h = map(int, probe.stdout.strip().split(",")[:2])
             is_landscape = w > h
+            odd_size = bool(w % 2 or h % 2)
         except Exception as e:
             logger.debug(f"Could not probe video dimensions: {e}")
 
@@ -455,6 +458,11 @@ async def extract_clip(
                 "-ss", str(start),
                 "-i", str(video_path),
                 "-t", str(duration),
+                # libx264 + yuv420p refuses an odd width or height (nothing is
+                # written): a region screen recording or a VP9/AV1 download can
+                # be 853x479, and every cut of it failed. Drop the odd pixel;
+                # an even source is left untouched.
+                *(["-vf", EVEN_SIZE_FILTER] if odd_size else []),
                 "-c:v", "libx264", "-preset", encode_preset(), "-crf", "20",
                 "-pix_fmt", "yuv420p",
                 "-c:a", "aac", "-b:a", "128k",

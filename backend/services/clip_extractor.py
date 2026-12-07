@@ -1004,7 +1004,7 @@ async def _chunked_clip_selection(
     deduped = _dedupe_clips_by_topic(deduped)
 
     # Return top clips by virality
-    result = deduped[:max_clips]
+    result = deduped[:int(max_clips)]
     logger.info(f"Chunked extraction: {len(all_windows)} raw → {len(deduped)} deduped → {len(result)} final")
     return result
 
@@ -1150,6 +1150,14 @@ async def _select_clip_windows(
     # Validate and clean windows
     valid = []
     for w in windows:
+        if not isinstance(w, dict):
+            continue   # a bare string or number in the array: not a clip
+        # The text fields are read with str methods and bound to String
+        # columns later, AFTER every clip is cut: a number or a list there
+        # failed the whole job at the save. Make them text here, once.
+        for key in ("title", "hook", "reason"):
+            if w.get(key) is not None and not isinstance(w[key], str):
+                w[key] = "" if isinstance(w[key], (dict, list)) else str(w[key])
         try:
             start = float(w.get("start", 0))
             end = float(w.get("end", 0))
@@ -1214,7 +1222,8 @@ async def _select_clip_windows(
         # Validate hook_type against the closed set we advertise in the prompt.
         # Anything unrecognized (or missing) collapses to "general" so we never
         # store noisy free-form strings the UI doesn't know how to color.
-        ht = (w.get("hook_type") or "").strip().lower().replace(" ", "_").replace("-", "_")
+        ht = w.get("hook_type")   # the model's types are not trusted: a list or number must not reach .strip()
+        ht = (ht if isinstance(ht, str) else "").strip().lower().replace(" ", "_").replace("-", "_")
         if ht not in _ALLOWED_HOOK_TYPES:
             ht = "general"
         w["hook_type"] = ht
@@ -1228,7 +1237,7 @@ async def _select_clip_windows(
 
     # Sort by virality score descending
     valid.sort(key=lambda w: w.get("virality_score", 0), reverse=True)
-    return valid[:max_clips]
+    return valid[:int(max_clips)]
 
 
 async def _process_clips_parallel(
@@ -1552,6 +1561,22 @@ def _has_video_stream(path: Path) -> bool:
         return True
 
 
+# ffmpeg's expression parser refuses a sum of more than 100 terms at one level
+# ("Error while parsing expression", measured on ffmpeg 8.1; the limit is in
+# libavutil/eval.c and older than ffmpeg 6), so a cut with more than 100 kept
+# ranges failed outright. The terms are summed in nested groups instead.
+_SELECT_TERMS_PER_GROUP = 50
+
+
+def _keep_ranges_expr(keep_ranges: list[tuple[float, float]]) -> str:
+    """The `select`/`aselect` expression that is true inside any kept range."""
+    terms = [f"between(t\\,{s:.3f}\\,{e:.3f})" for s, e in keep_ranges]
+    g = _SELECT_TERMS_PER_GROUP
+    while len(terms) > g:
+        terms = ["(" + "+".join(terms[i:i + g]) + ")" for i in range(0, len(terms), g)]
+    return "+".join(terms)
+
+
 async def _remove_silence_and_fillers(
     clip_path: Path, segments: list[dict], warn_user_id: str | None = None,
     user_settings=None,
@@ -1661,8 +1686,7 @@ async def _remove_silence_and_fillers(
         return clip_path, segments
 
     # Step 4: Build FFmpeg select filter expression
-    select_parts = [f"between(t\\,{s:.3f}\\,{e:.3f})" for s, e in keep_ranges]
-    select_expr = "+".join(select_parts)
+    select_expr = _keep_ranges_expr(keep_ranges)
 
     has_video = await asyncio.to_thread(_has_video_stream, clip_path)
     # Output container is chosen by what we ENCODE, not by what came in: a
@@ -1679,12 +1703,21 @@ async def _remove_silence_and_fillers(
     source_duration = await asyncio.to_thread(probe_duration, clip_path, 0.0)
     timeout_s = _silence_removal_timeout(max(original_duration, source_duration))
 
+    # A long recording has hundreds of kept ranges (~30 characters each, in
+    # BOTH graphs), and Windows refuses a command line over 32,767 characters.
+    # Past a safe size the graphs go to ffmpeg in files; a clip's few ranges
+    # stay on the command line as before.
+    from backend.services.video_utils import filter_graph_args
+    script_files: list[Path] = []
+
     def _run():
+        vf = f"select='{select_expr}',setpts=N/FRAME_RATE/TB"
+        af = f"aselect='{select_expr}',asetpts=N/SR/TB"
         cmd = ["ffmpeg", "-y", "-i", str(clip_path)]
         if has_video:
             cmd += [
-                "-vf", f"select='{select_expr}',setpts=N/FRAME_RATE/TB",
-                "-af", f"aselect='{select_expr}',asetpts=N/SR/TB",
+                *filter_graph_args("-vf", vf, script_files),
+                *filter_graph_args("-af", af, script_files),
                 "-c:v", "libx264", "-preset", "fast", "-crf", "20",
                 "-pix_fmt", "yuv420p",
                 "-c:a", "aac", "-b:a", "128k",
@@ -1692,7 +1725,7 @@ async def _remove_silence_and_fillers(
             ]
         else:
             cmd += [
-                "-af", f"aselect='{select_expr}',asetpts=N/SR/TB",
+                *filter_graph_args("-af", af, script_files),
                 "-c:a", "libmp3lame", "-q:a", "2",
             ]
         cmd.append(str(output_path))
@@ -1709,7 +1742,14 @@ async def _remove_silence_and_fillers(
         if result.returncode != 0:
             raise RuntimeError(f"FFmpeg silence removal failed: {result.stderr[-500:]}")
 
-    await asyncio.to_thread(_run)
+    try:
+        await asyncio.to_thread(_run)
+    finally:
+        for path in script_files:
+            try:
+                path.unlink(missing_ok=True)
+            except OSError:
+                pass
 
     # Step 5: Re-time segments to match the cleaned video
     adjusted_segments = _retime_segments_after_removal(segments, keep_ranges)
@@ -1805,7 +1845,7 @@ async def _burn_clip_captions(
                      "-of", "csv=p=0", str(clip_path)],
                     capture_output=True, text=True, timeout=10,
                 )
-                w, h = map(int, probe.stdout.strip().split(","))
+                w, h = map(int, probe.stdout.strip().split(",")[:2])
                 return "16:9" if w > h else "9:16"
             except Exception:
                 return "9:16"

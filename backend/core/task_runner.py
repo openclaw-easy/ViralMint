@@ -1405,6 +1405,12 @@ async def run_extract_clips(
             from backend.agents.job_helper import update_job_status as _update
             await _update(job_id, "cancelled", current_step="Cancelled")
             return
+        # A cut that fails AFTER the user cancelled stays cancelled, keeps the
+        # reason, and sends no job_failed toast: the ffmpeg fan-out can't be
+        # interrupted, so this order is the common one, and a "failed" write
+        # here would overwrite the cancel (terminal→terminal is allowed).
+        if await _settle_if_cancelled(job_id, e, "extract_clips"):
+            return
         logger.error(f"TASK FAIL  extract_clips | job={job_id[:8]}: {e}", exc_info=True)
         from backend.agents.job_helper import update_job_status as _update
         await _update(job_id, "failed", error_message=str(e))

@@ -191,7 +191,11 @@ def _estimate_realistic_clip_count(
     content_based_max = max(1, speech_units // units_per_min_clip)
 
     # Duration floor — how many minimum-length non-overlapping clips fit.
-    duration_based_max = max(1, duration // min_clip_floor)
+    # int(): `duration_seconds` holds a FLOAT for many sources (X, Bilibili:
+    # yt-dlp reports 23.333), and a float count reached `valid[:max_clips]`
+    # as `[:6.0]` — a TypeError that failed every Auto-cut whose binding
+    # limit was the video's length.
+    duration_based_max = max(1, int(duration // min_clip_floor))
 
     # Use the more restrictive estimate.
     realistic = min(content_based_max, duration_based_max, requested_max)
@@ -204,7 +208,7 @@ def _estimate_realistic_clip_count(
         f"requested={requested_max}, final={realistic}"
     )
 
-    return max(1, realistic)
+    return max(1, int(realistic))
 
 
 def _find_silent_gaps(

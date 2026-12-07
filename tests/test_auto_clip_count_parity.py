@@ -83,4 +83,4 @@ def test_the_min_length_floor_matches_the_extractor():
     assert f"Math.max({m.group(1)}, minDurationSeconds)" in js, (
         f"backend floors a named minimum at {m.group(1)}s; autoClipCount.js does not"
     )
-    assert "duration_based_max = max(1, duration // min_clip_floor)" in backend
+    assert "duration_based_max = max(1, int(duration // min_clip_floor))" in backend

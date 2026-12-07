@@ -1,11 +1,13 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (c) 2025-2026 ViralMint Contributors
 """Shared video utility functions — used across multiple services."""
+import functools
 import logging
 import math
 import re
 import subprocess
 from pathlib import Path
+from uuid import uuid4
 
 logger = logging.getLogger(__name__)
 
@@ -310,3 +312,61 @@ def ff_filter_path(p) -> str:
     s = s.replace(":", "\\:").replace("=", "\\=")
     s = s.replace("'", "'\\\\\\''")
     return f"'{s}'"
+
+
+# An H.264 4:2:0 encode needs an even width and height; libx264 refuses
+# anything else ("width not divisible by 2", nothing written). This drops the
+# odd pixel of a source that has one (a region screen recording, some VP9/AV1
+# downloads) and passes an even source through untouched.
+EVEN_SIZE_FILTER = "scale=trunc(iw/2)*2:trunc(ih/2)*2"
+
+
+# Longest filter graph kept on the ffmpeg command line. A long recording's
+# silence cut has hundreds of kept ranges, and Windows refuses a command line
+# over 32,767 characters, so past this size a graph goes to ffmpeg in a file.
+FILTER_ARGV_MAX_CHARS = 8000
+
+# The file-reading spelling of each filter option on ffmpeg 6 (still accepted,
+# deprecated, by 7 and 8). ffmpeg 7 added the generic `-/<option> <file>`.
+_GRAPH_FILE_OPTION = {
+    "-vf": "-filter_script:v",
+    "-af": "-filter_script:a",
+    "-filter_complex": "-filter_complex_script",
+}
+
+
+@functools.lru_cache(maxsize=1)
+def _ffmpeg_reads_slash_options() -> bool:
+    """True when the installed ffmpeg understands `-/<option> <file>` (7+).
+    Anything unreadable falls back to the older spelling, which 6 through 8
+    all accept."""
+    try:
+        out = subprocess.run(["ffmpeg", "-version"], capture_output=True,
+                             text=True, timeout=10).stdout or ""
+    except (OSError, subprocess.SubprocessError):
+        return False
+    m = re.match(r"ffmpeg version n?(\d+)\.", out)
+    if m:
+        return int(m.group(1)) >= 7
+    return out.startswith("ffmpeg version N-")   # a git build: current
+
+
+def filter_graph_args(option: str, graph: str, created: list[Path]) -> list[str]:
+    """`[option, graph]` for a graph of ordinary size; past
+    FILTER_ARGV_MAX_CHARS the graph is written to a file in the scratch dir
+    and the file-reading option is returned instead. Every file written is
+    appended to `created` — the caller removes them when ffmpeg is done.
+
+    `option` is one of "-vf", "-af", "-filter_complex". The file holds exactly
+    the text the command line would have, so quoting and escaping are the same.
+    """
+    if len(graph) <= FILTER_ARGV_MAX_CHARS:
+        return [option, graph]
+    from backend.config import settings
+    script_dir = Path(settings.TMP_DIR)
+    script_dir.mkdir(parents=True, exist_ok=True)
+    path = script_dir / f"filtergraph_{uuid4().hex[:10]}.txt"
+    path.write_text(graph, encoding="utf-8")
+    created.append(path)
+    flag = f"-/{option.lstrip('-')}" if _ffmpeg_reads_slash_options() else _GRAPH_FILE_OPTION[option]
+    return [flag, str(path)]

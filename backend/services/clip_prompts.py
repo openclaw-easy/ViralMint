@@ -388,7 +388,22 @@ def _metadata_only(metadata) -> dict:
     """
     if not isinstance(metadata, dict):
         return {}
-    return {k: metadata[k] for k in _METADATA_KEYS if k in metadata}
+    out = {}
+    for k in _METADATA_KEYS:
+        if k not in metadata:
+            continue
+        v = metadata[k]
+        # Types too, not just keys: the titles are bound to String columns and
+        # read with str methods after every clip is cut, so a list or a number
+        # there failed the whole job at the save.
+        if k == "youtube_tags":
+            v = [str(t) for t in v if isinstance(t, (str, int, float))] if isinstance(v, list) else []
+        elif not isinstance(v, str):
+            if v is None or isinstance(v, (dict, list)):
+                continue   # the caller's default stands
+            v = str(v)
+        out[k] = v
+    return out
 
 
 def _default_metadata(title: str, transcript_text: str) -> dict:

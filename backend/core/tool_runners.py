@@ -35,6 +35,7 @@ from pathlib import Path
 # string and throws the diagnosis away. Module-level because ~10 runners here
 # need it and ffmpeg_service imports only config + video_utils — no cycle.
 from backend.services.ffmpeg_service import ffmpeg_error
+from backend.services.video_utils import EVEN_SIZE_FILTER, filter_graph_args
 
 logger = logging.getLogger(__name__)
 
@@ -542,7 +543,10 @@ async def run_tool_audio_enhance(job_id: str, in_path: Path, user_id: str = "loc
             # The re-encode pass works for any source we accept.
             attempts = (
                 ("copy", ["-c:v", "copy"]),
-                ("re-encode", ["-c:v", "libx264", "-preset", "veryfast",
+                # The re-encode keeps the source's size, which may be odd
+                # (VP9 downloads, region screen recordings): x264 refuses that.
+                ("re-encode", ["-vf", EVEN_SIZE_FILTER,
+                               "-c:v", "libx264", "-preset", "veryfast",
                                "-crf", "20", "-pix_fmt", "yuv420p"]),
             )
             tail = ["-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart",
@@ -616,7 +620,9 @@ async def run_tool_watermark(
             fc = (
                 f"[1:v][0:v]scale2ref=w=iw*{size_pct/100.0:.4f}:h=ow/mdar[wm][base];"
                 f"[wm]format=rgba,colorchannelmixer=aa={opacity:.3f}[wmo];"
-                f"[base][wmo]overlay={overlay_xy}:format=auto"
+                f"[base][wmo]overlay={overlay_xy}:format=auto,"
+                # The output keeps the source's size; x264 refuses an odd one.
+                f"{EVEN_SIZE_FILTER}"
             )
             cmd = [
                 "ffmpeg", "-y",
@@ -746,7 +752,9 @@ async def run_tool_remove_silence(job_id: str, in_path: Path, user_id: str = "lo
                 concat_inputs = "".join(f"[v{i}][a{i}]" for i in range(n))
                 fc = (
                     "".join(v_parts) + "".join(a_parts)
-                    + f"{concat_inputs}concat=n={n}:v=1:a=1[vout][aout]"
+                    + f"{concat_inputs}concat=n={n}:v=1:a=1[vcat][aout];"
+                    # Source-sized output: drop an odd pixel x264 would refuse.
+                    + f"[vcat]{EVEN_SIZE_FILTER}[vout]"
                 )
                 codec_args = [
                     "-map", "[vout]", "-map", "[aout]",
@@ -758,9 +766,13 @@ async def run_tool_remove_silence(job_id: str, in_path: Path, user_id: str = "lo
                 fc = ("".join(a_parts)
                       + f"{concat_inputs}concat=n={n}:v=0:a=1[aout]")
                 codec_args = ["-map", "[aout]", "-c:a", "libmp3lame", "-q:a", "2"]
+            # Hundreds of kept ranges on a long recording make this graph
+            # longer than Windows' 32,767-character command line; past a safe
+            # size it goes to ffmpeg in a file.
             cmd = [
                 "ffmpeg", "-y", "-i", str(in_path),
-                "-filter_complex", fc, *codec_args,
+                *filter_graph_args("-filter_complex", fc, script_files),
+                *codec_args,
                 str(out_path),
             ]
             try:
@@ -775,7 +787,15 @@ async def run_tool_remove_silence(job_id: str, in_path: Path, user_id: str = "lo
                 ) from e
             if res.returncode != 0:
                 raise RuntimeError(f"Silence cut failed: {ffmpeg_error(res.stderr, 400)}")
-        await asyncio.to_thread(_cut)
+        script_files: list[Path] = []
+        try:
+            await asyncio.to_thread(_cut)
+        finally:
+            for path in script_files:
+                try:
+                    path.unlink(missing_ok=True)
+                except OSError:
+                    pass
 
         await _tool_success(job_id, out_path, cleanup, user_id)
         logger.info("TASK DONE  tool:remove_silence | job=%s", job_id[:8])
@@ -1364,7 +1384,8 @@ async def run_tool_transform(
                 }.get(operation)
                 if not vf:
                     raise RuntimeError(f"Unknown transform operation: {operation}")
-                cmd = base + ["-i", str(in_path), "-vf", vf,
+                # The output keeps the source's size; x264 refuses an odd one.
+                cmd = base + ["-i", str(in_path), "-vf", f"{vf},{EVEN_SIZE_FILTER}",
                               "-c:v", "libx264", "-preset", "fast", "-crf", "20",
                               "-pix_fmt", "yuv420p", "-c:a", "copy", str(out_path)]
             res = subprocess.run(cmd, capture_output=True, text=True, timeout=600)
@@ -1546,7 +1567,8 @@ async def run_tool_speed(
         def _encode():
             cmd = [
                 "ffmpeg", "-y", "-i", str(in_path),
-                "-filter:v", v_filter,
+                # Source-sized output: drop an odd pixel x264 would refuse.
+                "-filter:v", f"{v_filter},{EVEN_SIZE_FILTER}",
                 "-filter:a", a_filter,
                 "-c:v", "libx264", "-preset", "fast", "-crf", "20",
                 "-c:a", "aac", "-b:a", "128k",
@@ -2179,9 +2201,10 @@ async def run_tool_compress(
         out_path = tool_out_path(job_id, ".mp4")
 
         def _encode():
-            cmd = ["ffmpeg", "-y", "-i", str(in_path)]
-            if vf:
-                cmd += ["-vf", vf]
+            # "Original" size keeps the source's, which may be odd: x264
+            # refuses that, so drop the odd pixel. A downscale is even already
+            # (`scale=-2:<even height>`).
+            cmd = ["ffmpeg", "-y", "-i", str(in_path), "-vf", vf or EVEN_SIZE_FILTER]
             cmd += [
                 "-c:v", "libx264", "-preset", "veryfast", "-crf", str(crf),
                 "-pix_fmt", "yuv420p",

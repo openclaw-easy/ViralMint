@@ -563,10 +563,12 @@ export default function ClipStudio() {
         if (pick.error) showSnackbar(`Couldn't open the folder picker: ${pick.error}`, "error")
         return
       }
+      // No client timeout: copying many clips to a USB or network drive outlasts the 30 s default, and the
+      // abort read as "Save failed" while the backend went on copying.
       const { data } = await http.post("/api/videos/save-clips", {
         clip_ids: [...checkedClips],
         destination: pick.path,
-      })
+      }, { timeout: 0 })
       showSnackbar(`Saved ${data.count} clip${data.count !== 1 ? "s" : ""} to ${pick.path}`, "success")
       setCheckedClips(new Set())
     } catch (e) {
@@ -586,7 +588,7 @@ export default function ClipStudio() {
     try {
       const res = await http.post("/api/videos/bulk-export", {
         video_ids: [...checkedClips],
-      }, { responseType: "blob" })
+      }, { responseType: "blob", timeout: 0 })   // up to 50 clips: longer than the 30 s default
       const url = URL.createObjectURL(res.data)
       const a = document.createElement("a")
       a.href = url
