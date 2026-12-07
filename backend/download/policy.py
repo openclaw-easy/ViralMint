@@ -200,6 +200,12 @@ def decide(c: E, st: LadderState) -> Step:
         return _final(c)
 
     if c is E.NO_FORMATS:
+        # With cookies first try WITHOUT them. Measured 2026-11-26: with a signed-in browser's cookies YouTube
+        # answered "No video formats found" / "The page needs to be reloaded" for every video tried, and the same
+        # videos downloaded at once with no cookies (a cookie rules out the player clients that need no token).
+        # Once: dropping cookies clears `has_cookies`.
+        if st.has_cookies:
+            return _retry(c, st, do=(DROP_COOKIES,))
         return _next_format(c, st)
 
     if c is E.TRANSIENT_NETWORK:

@@ -143,8 +143,16 @@ def test_no_extractor_escalates_at_once(cls):
 
 
 def test_no_formats_walks_the_chain_then_escalates():
-    steps = run(video(formats_left=2), [E.NO_FORMATS])
+    steps = run(video(formats_left=2, has_cookies=False, can_refresh_cookies=False), [E.NO_FORMATS])
     assert [s.kind for s in steps] == [StepKind.NEXT_FORMAT, StepKind.NEXT_FORMAT, StepKind.ESCALATE]
+
+
+def test_no_formats_with_cookies_tries_once_without_them_before_the_chain():
+    # 2026-11-26: with a signed-in browser's cookies YouTube answered "no formats" for every video; the same videos
+    # downloaded with none. One try without cookies, no wait, on the same format; then the chain as before.
+    steps = run(video(formats_left=2), [E.NO_FORMATS])
+    assert kinds(steps)[0] == ("retry", 0.0, ("drop_cookies",))
+    assert [s.kind for s in steps[1:]] == [StepKind.NEXT_FORMAT, StepKind.NEXT_FORMAT, StepKind.ESCALATE]
 
 
 def test_network_error_waits_8_20_45_on_the_same_format_then_stops():

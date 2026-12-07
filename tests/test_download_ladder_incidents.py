@@ -225,8 +225,11 @@ async def test_no_formats_on_every_rung_asks_for_a_browser_without_waiting(ytdlp
     with pytest.raises(ExtractorMissingError) as err:
         await engine.run(video(tmp_path))
     assert err.value.error_class is E.NO_FORMATS
-    assert len(ytdlp.calls) == 3 and ytdlp.waits == []
+    # one try without cookies on the first format (2026-11-26), then the other two formats; never a wait
+    assert len(ytdlp.calls) == 4 and ytdlp.waits == []
     assert len({c["format"] for c in ytdlp.calls}) == 3
+    assert ytdlp.calls[0]["format"] == ytdlp.calls[1]["format"]
+    assert ytdlp.calls[0].get("cookiefile") and not ytdlp.calls[1].get("cookiefile")
 
 
 @pytest.mark.asyncio

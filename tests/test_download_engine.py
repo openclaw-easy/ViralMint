@@ -207,9 +207,11 @@ async def test_network_error_waits_8_20_45_then_says_network(ytdlp, tmp_path):
 
 
 async def test_missing_format_walks_the_chain_and_a_later_format_downloads(ytdlp, tmp_path):
-    ytdlp.script = ["ERROR: [youtube] abc: Requested format is not available.", "ok"]
+    # the first refusal is retried once without cookies (2026-11-26); a second one moves down the chain
+    ytdlp.script = ["ERROR: [youtube] abc: Requested format is not available."] * 2 + ["ok"]
     await engine.run(video(tmp_path))
-    assert ytdlp.calls[1]["format"] == "bestvideo+bestaudio/best" and ytdlp.waits == []
+    assert ytdlp.calls[1]["format"] == ytdlp.calls[0]["format"]
+    assert ytdlp.calls[2]["format"] == "bestvideo+bestaudio/best" and ytdlp.waits == []
 
 
 async def test_unknown_error_on_a_supported_site_feeds_the_update_streak_once(ytdlp, tmp_path):
