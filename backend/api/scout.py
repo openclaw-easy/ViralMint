@@ -34,23 +34,62 @@ async def get_scout_results(
     job_id: Optional[str] = None,
     limit: int = 50,
     offset: int = 0,
+    sort: Optional[str] = None,
 ):
-    """Get scout results, optionally filtered by job_id."""
+    """Get scout results, optionally filtered by job_id.
+
+    `sort` (optional): `best` (the default) or `newest`.
+      - `best` with a job_id: that scout's results by virality score, highest
+        first.
+      - `best` without one: the newest scout first, and inside each scout the
+        highest score first.
+      - `newest`: by stored time, newest first (the order this used to have,
+        which showed every scout WORST-first: a scout stores its rows best
+        first, so its best row is its oldest).
+    An unknown value reads as `best`.
+    """
+    from sqlalchemy import func
+
+    newest = (sort or "").strip().lower() == "newest"
+    score = func.coalesce(ScoutResult.virality_score, 0.0)
     async with AsyncSessionLocal() as db:
-        query = (
-            select(ScoutResult)
-            .where(ScoutResult.user_id == "local")
-            .order_by(ScoutResult.created_at.desc())
-        )
+        query = select(ScoutResult).where(ScoutResult.user_id == "local")
         if job_id:
             query = query.where(ScoutResult.job_id == job_id)
+        if newest:
+            query = query.order_by(ScoutResult.created_at.desc(), ScoutResult.id.asc())
+        elif job_id:
+            # created_at ASC is the scout's own insertion order (best first),
+            # so equal scores keep the order the scout gave them.
+            query = query.order_by(
+                score.desc(), ScoutResult.created_at.asc(), ScoutResult.id.asc())
+        else:
+            scout_time = (
+                select(
+                    ScoutResult.job_id.label("job_id"),
+                    func.max(ScoutResult.created_at).label("at"),
+                )
+                .where(ScoutResult.user_id == "local")
+                .where(ScoutResult.job_id.isnot(None))
+                .group_by(ScoutResult.job_id)
+                .subquery()
+            )
+            query = (
+                query.outerjoin(scout_time, ScoutResult.job_id == scout_time.c.job_id)
+                .order_by(
+                    func.coalesce(scout_time.c.at, ScoutResult.created_at).desc(),
+                    ScoutResult.job_id.desc(),
+                    score.desc(),
+                    ScoutResult.created_at.asc(),
+                    ScoutResult.id.asc(),
+                )
+            )
         query = query.offset(offset).limit(limit)
 
         result = await db.execute(query)
         results = result.scalars().all()
 
         # Count total
-        from sqlalchemy import func
         count_query = select(func.count(ScoutResult.id)).where(ScoutResult.user_id == "local")
         if job_id:
             count_query = count_query.where(ScoutResult.job_id == job_id)
@@ -77,6 +116,8 @@ async def get_scout_results(
                 "duration_seconds": r.duration_seconds,
                 "upload_date": r.upload_date.isoformat() if r.upload_date else None,
                 "virality_score": r.virality_score,
+                "views_per_hour": r.views_per_hour,
+                "outlier_score": r.outlier_score,
                 "niche": r.niche,
                 "is_downloaded": r.is_downloaded,
                 "is_analyzed": r.is_analyzed,

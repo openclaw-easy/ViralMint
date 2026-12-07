@@ -47,6 +47,37 @@ FALLBACK_SEARCH_PREFIX = "ytsearch"
 # AI retry). Six covers every legitimate combination in the UI.
 MAX_PLATFORMS_PER_SCOUT = 6
 
+# Channel baselines cost YouTube quota, so one scout reads at most this many.
+MAX_BASELINE_CHANNELS = 15
+
+_PLATFORM_LABELS = {"youtube": "YouTube", "tiktok": "TikTok", "douyin": "Douyin"}
+
+
+def search_problem_message(platform: str, reason: str) -> str:
+    """The sentence for "this platform's search did not run".
+
+    `reason` is a closed code (`no_key`, or `failed` for an exception): the
+    provider's own error text goes to the log, never here.
+    """
+    name = _PLATFORM_LABELS.get(platform, str(platform)[:30])
+    if reason == "no_key":
+        if platform == "youtube":
+            return ("YouTube search needs a YouTube Data API key, so this scout has no "
+                    "YouTube results. Add one in Settings, then scout again.")
+        return (f"{name} search needs a TikHub API key or your {name} session cookie, so "
+                f"this scout has no {name} results. Add one in Settings, then scout again.")
+    return (f"{name} search didn't answer, so this scout has no {name} results. "
+            f"Try again in a few minutes.")
+
+
+def _ranking_score(result: dict) -> float:
+    """The virality score a raw result WILL get, without writing to it
+    (`compute_virality_score` stores side data on the dict it is given)."""
+    try:
+        return compute_virality_score(dict(result))
+    except Exception:  # noqa: BLE001 — ranking is a preference, never a failure
+        return 0.0
+
 
 def compute_virality_score(video: dict) -> float:
     """
@@ -125,6 +156,12 @@ class ScoutAgent:
     # the per-platform warning in _scout_via_ytdlp_search then stays quiet.
     _suppress_fallback_warning = False
 
+    def __init__(self):
+        # platform → closed reason code, for a search that did not RUN (no
+        # key). Set and cleared by _scout_platform; run() reads it to tell
+        # "nothing found" from "nothing asked".
+        self._search_problems: dict[str, str] = {}
+
     async def run(
         self,
         job_id: str,
@@ -200,9 +237,11 @@ class ScoutAgent:
             platform = platforms[i]
             if isinstance(result, Exception):
                 logger.warning(f"Scout failed for {platform}: {result}")
+                # The exception's own text stays in the log above: a provider's
+                # raw error is not a sentence for the user.
                 await ws_manager.send_constraint_warning(
                     constraint=f"{platform}_scout",
-                    message=f"Scout failed for {platform}: {result}",
+                    message=search_problem_message(platform, "failed"),
                     severity="warning",
                     user_id=user_id,
                 )
@@ -218,8 +257,10 @@ class ScoutAgent:
                     logger.debug(f"AI raw search fallback failed for {platform}: {fb_err}")
                     continue
 
-            # AI-assisted retry: if platform returned 0 results, refine search terms
-            if result is not None and len(result) == 0:
+            # AI-assisted retry: if platform returned 0 results, refine search terms.
+            # Not when the search never ran (no key): other keywords can't fix that.
+            if (result is not None and len(result) == 0
+                    and platform not in self._search_problems):
                 try:
                     from backend.core.ai_retry import ai_refine_search
                     refined_niche = await ai_refine_search(platform, niche, user_settings)
@@ -235,6 +276,19 @@ class ScoutAgent:
 
             if result:
                 all_results.extend(result)
+            elif platform in self._search_problems:
+                # An empty platform whose search did not run used to be a log
+                # line only: the scout looked like "nothing is trending".
+                try:
+                    await ws_manager.send_constraint_warning(
+                        constraint=f"{platform}_scout",
+                        message=search_problem_message(
+                            platform, self._search_problems[platform]),
+                        severity="warning",
+                        user_id=user_id,
+                    )
+                except Exception as ws_err:  # noqa: BLE001 — one warning never stops a scout
+                    logger.debug(f"constraint_warning emit failed (non-fatal): {ws_err}")
 
             pct = ((i + 1) / len(platforms)) * 80
             await ws_manager.send_progress(job_id, pct, f"Scouted {platform}", user_id)
@@ -337,12 +391,15 @@ class ScoutAgent:
             youtube_key = get_youtube_api_key(user_settings)
             if not youtube_key:
                 logger.warning("YouTube API key not configured — skipping YouTube scout")
+                self._search_problems[platform] = "no_key"
                 return []
+            self._search_problems.pop(platform, None)
             from backend.services.youtube_scout import search_youtube
             return await search_youtube(niche, youtube_key, PLATFORM_LIMITS["youtube"])
 
         elif platform == "tiktok":
             # Try TikHub API first (env key)
+            self._search_problems.pop(platform, None)
             if settings.TIKHUB_API_KEY:
                 from backend.services.tikhub_client import search_tiktok
                 return await search_tiktok(niche, settings.TIKHUB_API_KEY, PLATFORM_LIMITS["tiktok"])
@@ -355,9 +412,11 @@ class ScoutAgent:
                 from backend.services.tiktok_downloader_svc import scout_tiktok_trending
                 return await scout_tiktok_trending(cookie, niche, PLATFORM_LIMITS["tiktok"])
             logger.warning("TikTok: no API key or cookie configured")
+            self._search_problems[platform] = "no_key"
             return []
 
         elif platform == "douyin":
+            self._search_problems.pop(platform, None)
             if settings.TIKHUB_API_KEY:
                 from backend.services.tikhub_client import search_douyin
                 return await search_douyin(niche, settings.TIKHUB_API_KEY, PLATFORM_LIMITS["douyin"])
@@ -369,6 +428,7 @@ class ScoutAgent:
                 from backend.services.tiktok_downloader_svc import scout_douyin_trending
                 return await scout_douyin_trending(cookie, niche, PLATFORM_LIMITS["douyin"])
             logger.warning("Douyin: no API key or cookie configured")
+            self._search_problems[platform] = "no_key"
             return []
 
         else:
@@ -473,22 +533,30 @@ class ScoutAgent:
         if not api_key:
             return
 
-        # Extract unique channel IDs from author_url
+        # Unique channel IDs from author_url, the channels of the TOP-SCORED
+        # results first. This was a set cut to 15, so which channels got a
+        # baseline (and so which videos could show an outlier chip) was
+        # arbitrary: the best result of the scout could go without one.
+        # Ties keep the search's own order, so the choice is deterministic.
         import re
-        channel_ids = set()
-        for r in youtube_results:
+        ranked = sorted(
+            enumerate(youtube_results),
+            key=lambda pair: (-_ranking_score(pair[1]), pair[0]),
+        )
+        channel_ids: list[str] = []
+        for _, r in ranked:
             # `.get(key, "")` doesn't protect against an EXPLICIT None value —
             # ytdlp-fallback rows carry author_url=None and crashed the whole
             # scout here (2026-07-19), crashing the whole scout.
             match = re.search(r'/channel/(UC[\w-]+)', r.get("author_url") or "")
-            if match:
-                channel_ids.add(match.group(1))
+            if match and match.group(1) not in channel_ids:
+                channel_ids.append(match.group(1))
 
         if not channel_ids:
             return
 
         # Limit to 15 unique channels to avoid excessive API calls
-        channel_ids = list(channel_ids)[:15]
+        channel_ids = channel_ids[:MAX_BASELINE_CHANNELS]
 
         try:
             from backend.services.outlier_detection_service import (
