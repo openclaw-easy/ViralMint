@@ -305,12 +305,14 @@ def _drop_poster_cache(job_id: str) -> None:
     library_index.drop_poster_cache(f"{library_index.KEY_JOB}:{job_id}")
 
 
-def _unlink_job_output(job: Job) -> None:
+def _unlink_job_output(job: Job, left_behind: list[str]) -> None:
     """Best-effort removal of the file a job wrote.
 
     Traversal-rejected or already-missing paths are skipped rather than raised:
     the ROW still has to disappear, or the Library keeps a tile for a file the
-    user asked to be rid of.
+    user asked to be rid of. A file that is in use (Windows) stays on disk and
+    is named in `left_behind`; it used to be a 500 with the row kept, and a
+    bulk delete committed nothing.
     """
     if not job.output_json:
         return
@@ -328,7 +330,8 @@ def _unlink_job_output(job: Job) -> None:
         logger.warning("Skipped unsafe file delete for job %s", job.id)
         return
     if path.is_file():
-        path.unlink(missing_ok=True)
+        from backend.core.file_removal import remove_file
+        remove_file(path, left_behind, f"delete asset {job.id[:8]}")
 
 
 @router.delete("/asset/{job_id}")
@@ -341,11 +344,13 @@ async def delete_asset(job_id: str, db: AsyncSession = Depends(get_db)):
     job = await db.get(Job, job_id)
     if not job or classify(job.job_type) is None:
         raise HTTPException(status_code=404, detail="Asset not found")
-    _unlink_job_output(job)
+    from backend.core.file_removal import with_left_behind
+    left_behind: list[str] = []
+    _unlink_job_output(job, left_behind)
     _drop_poster_cache(job_id)
     await db.delete(job)
     await db.commit()
-    return {"ok": True}
+    return with_left_behind({"ok": True}, left_behind)
 
 
 @router.post("/bulk-delete")
@@ -367,11 +372,13 @@ async def bulk_delete_assets(body: dict, db: AsyncSession = Depends(get_db)):
     if not rows:
         raise HTTPException(status_code=404, detail="No matching assets found")
 
+    from backend.core.file_removal import with_left_behind
     deleted = 0
+    left_behind: list[str] = []
     for job in rows:
-        _unlink_job_output(job)
+        _unlink_job_output(job, left_behind)
         _drop_poster_cache(job.id)
         await db.delete(job)
         deleted += 1
     await db.commit()
-    return {"ok": True, "deleted": deleted}
+    return with_left_behind({"ok": True, "deleted": deleted}, left_behind)

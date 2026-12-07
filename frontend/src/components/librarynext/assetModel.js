@@ -524,3 +524,12 @@ export function toLibraryPick(item) {
     createdAt: item.created_at || null,
   }
 }
+
+/** What to say after a delete answered: the server's own sentence when it removed the item but a file stayed on
+ *  disk (on Windows a file a player or an ffmpeg pass still holds can't be removed: `left_behind`), else null. */
+export const leftBehindNote = (data) =>
+  (Array.isArray(data?.left_behind) && data.left_behind.length && typeof data.message === "string" ? data.message : null)
+
+/** How many FILES a delete answer says are still on disk. A bulk route lists every one across its items, so a
+ *  selection's count adds the stores' answers up. */
+export const leftBehindCount = (data) => (Array.isArray(data?.left_behind) ? data.left_behind.length : 0)

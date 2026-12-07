@@ -45,7 +45,7 @@ import AssetTile from "../components/librarynext/AssetTile"
 import SourceTree from "../components/librarynext/SourceTree"
 import AssetDrawer from "../components/librarynext/AssetDrawer"
 import PendingTile from "../components/librarynext/PendingTile"
-import { MEDIA, ORIGINS, originTextColor, activityFromJob } from "../components/librarynext/assetModel"
+import { MEDIA, ORIGINS, originTextColor, activityFromJob, leftBehindCount, leftBehindNote } from "../components/librarynext/assetModel"
 import { cancelNotice } from "../utils/cancelJob"
 
 // NOTE: there is no "Use in…" hand-off here. Every tool page takes an UPLOAD —
@@ -409,10 +409,11 @@ export default function Library() {
       return
     }
     try {
-      await del(item)
+      // A file still in use (Windows) stays on disk: the server's answer names it, and that is what we say.
+      const left = leftBehindNote((await del(item))?.data)
       removeLocal(item.key)
       refresh()  // facet counts and pageCount come from the server
-      showSnackbar("Deleted", "success")
+      showSnackbar(left || "Deleted", left ? "warning" : "success")
     } catch (e) {
       showSnackbar(e.response?.data?.detail || "Could not delete that item", "error")
     }
@@ -442,22 +443,31 @@ export default function Library() {
       music: chosen.filter((i) => i.source === "music"),
     }
     let ok = 0
+    // Files still on disk because something held them (Windows): every answer
+    // names its own (`left_behind`), so they are added up across the stores.
+    let inUse = 0
     const failures = []
     const succeeded = []
     // Per-group failure handling: one failing route must not skip the other
     // stores' deletions, and only what actually deleted leaves the grid.
     for (const it of byStore.generated) {
-      try { await http.delete(`/api/videos/${it.id}`); ok++; succeeded.push(it) } catch { failures.push(it.title) }
+      try {
+        inUse += leftBehindCount((await http.delete(`/api/videos/${it.id}`))?.data)
+        ok++; succeeded.push(it)
+      } catch { failures.push(it.title) }
     }
     if (byStore.job.length) {
       try {
-        await http.post("/api/library/bulk-delete", { job_ids: byStore.job.map((i) => i.id) })
+        inUse += leftBehindCount((await http.post("/api/library/bulk-delete", { job_ids: byStore.job.map((i) => i.id) }))?.data)
         ok += byStore.job.length
         succeeded.push(...byStore.job)
       } catch { failures.push(...byStore.job.map((i) => i.title)) }
     }
     for (const it of byStore.downloaded) {
-      try { await http.delete(`/api/downloaded/${it.id}`); ok++; succeeded.push(it) } catch { failures.push(it.title) }
+      try {
+        inUse += leftBehindCount((await http.delete(`/api/downloaded/${it.id}`))?.data)
+        ok++; succeeded.push(it)
+      } catch { failures.push(it.title) }
     }
     // Music tracks are yours on disk and there is no endpoint that removes
     // them. Counting them as failures is the honest read: the user asked and
@@ -466,12 +476,11 @@ export default function Library() {
     succeeded.forEach((i) => removeLocal(i.key))
     setSelected(new Map())
     refresh()
-    showSnackbar(
-      failures.length
-        ? `Deleted ${ok}; ${failures.length} could not be deleted`
-        : `Deleted ${ok} item${ok === 1 ? "" : "s"}`,
-      failures.length ? "warning" : "success",
-    )
+    const kept = inUse ? ` ${inUse === 1 ? "One file was" : `${inUse} files were`} in use and ${inUse === 1 ? "is" : "are"} still on disk.` : ""
+    const done = failures.length
+      ? `Deleted ${ok}; ${failures.length} could not be deleted`
+      : `Deleted ${ok} item${ok === 1 ? "" : "s"}`
+    showSnackbar(kept ? `${done}.${kept}` : done, failures.length || inUse ? "warning" : "success")
   }
 
   /** Publishing — this variant ships an uploader, and the Library is where a

@@ -327,11 +327,13 @@ async def delete_video(video_id: str, db: AsyncSession = Depends(get_db)):
     if not video:
         raise HTTPException(status_code=404, detail="Video not found")
 
-    _drop_video_files(video)
+    from backend.core.file_removal import with_left_behind
+    left_behind: list[str] = []
+    _drop_video_files(video, left_behind)
 
     await db.delete(video)
     await db.commit()
-    return {"ok": True}
+    return with_left_behind({"ok": True}, left_behind)
 
 
 # Bulk ceilings. Delete is cheap per row; a ZIP is built in memory (mp4s are
@@ -349,24 +351,22 @@ def _video_files(video: GeneratedVideo) -> list[str]:
                         getattr(video, "video_path_landscape", None)) if p]
 
 
-def _drop_video_files(video: GeneratedVideo) -> None:
+def _drop_video_files(video: GeneratedVideo, left_behind: list[str] | None = None) -> None:
     """Remove every file a generated-video row owns, for the single and the
     bulk delete alike: the files in _video_files, the thumbnail's scaled grid
     copies (thumb_scale) and the Library's extracted poster. A file that can't
-    be removed is logged, never fatal — it must not strand the rest."""
+    be removed (on Windows, one that is still open) is logged and named in
+    `left_behind`, never fatal — it must not strand the rest, and the answer
+    says it stayed instead of a plain "deleted"."""
+    from backend.core.file_removal import remove_file
     from backend.services.library_index import KEY_GENERATED, drop_poster_cache
     from backend.services.thumb_scale import scaled_siblings
+    what = f"delete video {video.id[:8]}"
     for path_str in _video_files(video):
-        try:
-            Path(path_str).unlink(missing_ok=True)
-        except OSError as e:
-            logger.warning("delete: could not remove %s: %s", path_str, e)
+        remove_file(path_str, left_behind, what)
     if video.thumbnail_path:
         for sib in scaled_siblings(Path(video.thumbnail_path)):
-            try:
-                sib.unlink(missing_ok=True)
-            except OSError as e:
-                logger.warning("delete: could not remove %s: %s", sib, e)
+            remove_file(sib, None, what)
     drop_poster_cache(f"{KEY_GENERATED}:{video.id}")
 
 
@@ -448,11 +448,13 @@ async def bulk_delete_videos(body: dict = None, db: AsyncSession = Depends(get_d
     )).scalars().all()
     if not videos:
         raise HTTPException(status_code=404, detail="No matching clips found")
+    from backend.core.file_removal import with_left_behind
+    left_behind: list[str] = []
     for video in videos:
-        _drop_video_files(video)
+        _drop_video_files(video, left_behind)
         await db.delete(video)
     await db.commit()
-    return {"ok": True, "deleted": len(videos)}
+    return with_left_behind({"ok": True, "deleted": len(videos)}, left_behind)
 
 
 # Ported from the hosted repo 2026-11-12 (user report: "can't save clips directly to

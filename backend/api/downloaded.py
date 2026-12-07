@@ -290,13 +290,9 @@ async def delete_downloaded(video_id: str):
         if thumb and (await db.execute(select(func.count()).select_from(DownloadedVideo).where(
                 DownloadedVideo.thumbnail_path == thumb, DownloadedVideo.id != video_id))).scalar():
             thumb = None
+        from backend.core.file_removal import remove_file, with_left_behind
         for path_str in [video.video_path, video.audio_path, thumb]:
-            if path_str:
-                try:
-                    Path(path_str).unlink(missing_ok=True)
-                except OSError as e:
-                    logger.warning("delete_downloaded %s: could not remove %s: %s", video_id[:8], path_str, e)
-                    left_behind.append(Path(path_str).name)
+            remove_file(path_str, left_behind, f"delete_downloaded {video_id[:8]}")
 
         # Sidecar subtitles kept by the `subtitles: "file"` download option
         # live next to the video (`<stem>.<lang>.srt/.vtt`) with no DB column
@@ -341,10 +337,7 @@ async def delete_downloaded(video_id: str):
         await db.delete(video)
         await db.commit()
 
-    if left_behind:
-        return {"ok": True, "message": "Removed from your Library. A file was in use and is still on disk: "
-                                       + ", ".join(left_behind), "left_behind": left_behind}
-    return {"ok": True, "message": "Deleted"}
+    return with_left_behind({"ok": True, "message": "Deleted"}, left_behind)
 
 
 @router.post("/downloaded/cleanup")
@@ -390,9 +383,10 @@ async def cleanup_stale():
             if stale:
                 # Delete orphaned audio file if video was deleted
                 if v.audio_path:
-                    p = Path(v.audio_path)
-                    if p.exists():
-                        p.unlink()
+                    # An audio file still open (Windows) must not 500 the
+                    # sweep before its commit; it is logged and left.
+                    from backend.core.file_removal import remove_file
+                    remove_file(v.audio_path, None, "cleanup_stale")
                 # And any sidecar subtitles the missing video left behind
                 # (`subtitles: "file"` download option — no DB column).
                 if v.video_path:
