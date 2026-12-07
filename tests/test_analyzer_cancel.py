@@ -189,3 +189,44 @@ async def test_a_reanalysis_cancelled_after_its_decode_is_saved_but_not_announce
     assert (await _video(dv.id)).transcript == "words of re2"
     assert (await _row(job.id)).status == "cancelled"
     assert w.announced("job_complete") == [] and w.announced("job_failed") == []
+
+
+# ── a channel analysis ────────────────────────────────────────────────────────
+
+def _channel_world(monkeypatch, job_id, *, fail_after_cancel: bool):
+    sent: list[dict] = []
+
+    async def send(message, user_id="local"):
+        sent.append(message)
+
+    async def progress(*a, **k):
+        return None
+
+    async def summary(url):
+        return {"channel_title": "C", "videos": [{"title": "v"}]}
+
+    async def analysis(summary, user_id):
+        await cancel_if_live(job_id)                       # the user cancels while the AI reads the channel
+        if fail_after_cancel:
+            raise RuntimeError("the read failed after the cancel")
+        return "strategy"
+
+    from backend.core.ws_manager import ws_manager
+    monkeypatch.setattr(ws_manager, "send", send)
+    monkeypatch.setattr(ws_manager, "send_progress", progress)
+    monkeypatch.setattr("backend.core.task_runner._analyze_youtube_channel", summary)
+    monkeypatch.setattr("backend.core.task_runner._generate_channel_ai_analysis", analysis)
+    return sent
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("fail_after_cancel", [False, True])
+async def test_a_cancelled_channel_analysis_announces_nothing(monkeypatch, user, fail_after_cancel):
+    from backend.core.task_runner import run_analyze_channel
+    job = await create_job("analyze_channel", user)
+    sent = _channel_world(monkeypatch, job.id, fail_after_cancel=fail_after_cancel)
+
+    await run_analyze_channel(job.id, "https://www.youtube.com/@someone", user_id=user)
+
+    assert (await _row(job.id)).status == "cancelled"
+    assert [m["type"] for m in sent] == []           # no channel card, no job_complete, no job_failed

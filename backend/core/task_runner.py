@@ -779,6 +779,11 @@ async def run_analyze_channel(job_id: str, url: str, user_id: str = "local"):
         ai_analysis = await _generate_channel_ai_analysis(summary, user_id)
         summary["ai_analysis"] = ai_analysis
 
+        # A cancel only flips the row: the reads above ran on. A cancelled analysis is never announced.
+        from backend.agents.job_helper import job_cancelled
+        if await job_cancelled(job_id):
+            return
+
         await update_job_status(
             job_id, "success",
             progress_pct=100,
@@ -800,6 +805,8 @@ async def run_analyze_channel(job_id: str, url: str, user_id: str = "local"):
         }, user_id)
 
     except Exception as e:
+        if await _settle_if_cancelled(job_id, e, "analyze_channel"):
+            return
         logger.error(f"Channel analysis failed: {e}", exc_info=True)
         from backend.agents.job_helper import update_job_status as _update
         await _update(job_id, "failed", error_message=str(e))
