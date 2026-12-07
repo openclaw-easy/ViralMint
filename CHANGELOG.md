@@ -18,6 +18,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   in about a second instead of after a long wait.
 
 ### Fixed
+- **A video with no speech no longer stalls transcription.** A silent
+  track, a hum, a test tone or steady noise used to keep Whisper busy for
+  minutes (20 seconds of silence took up to 2.5 minutes, and could come back
+  as invented text) while every other transcription waited. Such audio is
+  now recognised in about a second and gets an empty transcript. Music,
+  with or without singing, is transcribed as before.
 - **YouTube downloads work again.** A recent YouTube change made our
   hand-picked player list fail on many videos ("the page needs to be
   reloaded"); downloads now use yt-dlp's own, current choice, and a refusal

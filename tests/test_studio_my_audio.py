@@ -224,6 +224,7 @@ def test_no_speech_is_a_refusal_that_a_retry_cannot_fix(client, env, tmp_path):
     assert json.loads(_job(body["job_id"]).output_json)["refused"] == "no_speech"
 
 
+@pytest.mark.real_speech_detector
 def test_a_recording_with_no_speech_is_refused_without_a_decode(client, env, tmp_path):
     """The real transcribe + the real speech detector on 5 s of silence: refused, and the model is never touched."""
     from backend.services.whisper_service import whisper_service

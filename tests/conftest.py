@@ -60,6 +60,8 @@ def _isolate_stock_search_cache(tmp_path, monkeypatch):
 def pytest_configure(config):
     config.addinivalue_line(
         "markers", "real_aselect: ask the installed ffmpeg whether its aselect cuts (no stand-in)")
+    config.addinivalue_line(
+        "markers", "real_speech_detector: transcribe() runs the real Silero speech detector (no stand-in)")
 
 
 @_pytest_for_fixtures.fixture(autouse=True)
@@ -75,3 +77,17 @@ def _assume_a_working_aselect(request, monkeypatch):
         monkeypatch.setattr(video_utils, "ffmpeg_aselect_cuts", lambda: True)
     yield
     video_utils.reset_aselect_probe()
+
+
+@_pytest_for_fixtures.fixture(autouse=True)
+def _speech_detector_is_unsure(request, monkeypatch):
+    """whisper_service.transcribe asks the Silero speech detector first and skips the decode when it
+    hears no speech (the default since 2026-12-07). Tests fake the model and feed it silent or
+    synthetic files, expecting the fake to be called; an unsure detector (None) decodes exactly as
+    before. Tests marked `real_speech_detector` get the real one."""
+    if "real_speech_detector" in request.keywords:
+        yield
+        return
+    from backend.services import whisper_service
+    monkeypatch.setattr(whisper_service, "speech_check", lambda path: (None, False))
+    yield

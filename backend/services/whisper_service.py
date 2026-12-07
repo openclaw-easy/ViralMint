@@ -343,7 +343,7 @@ class WhisperService:
         on_progress=None,
         on_download=None,
         user_id: str = "local",
-        skip_if_no_speech: bool = False,
+        skip_if_no_speech: bool | None = None,
     ) -> dict:
         """
         Transcribe audio file. Returns:
@@ -381,17 +381,28 @@ class WhisperService:
         if not await has_audio_stream(Path(audio_path)):
             raise ValueError(f"No audio stream found in {audio_path}")
 
-        # `skip_if_no_speech` ("My audio"): run the speech detector faster-whisper ships (Silero)
-        # first, at a permissive threshold, and return an EMPTY transcript without decoding when it
-        # finds no speech at all. On audio with no speech, beam 5 and the temperature fallbacks run
-        # every window to the token cap (5 s of silence took 43-51 s). The detector only decides
-        # whether to decode; if it fails or can't tell, the decode runs as before.
-        if skip_if_no_speech:
-            heard = await asyncio.to_thread(speech_seconds, Path(audio_path))
-            if heard is not None and heard < NO_SPEECH_MIN_S:
-                logger.info("Whisper skipped %s: the speech detector heard %.2fs of speech",
-                            Path(audio_path).name, heard)
-                return {"text": "", "language": None, "language_probability": 0.0, "segments": []}
+        # `skip_if_no_speech`: run the speech detector faster-whisper ships (Silero) first, at a
+        # permissive threshold, and return an EMPTY transcript without decoding:
+        #   - True ("My audio"): whenever it hears no speech at all.
+        #   - None (the default since 2026-12-07): only when it hears no speech AND the audio is a
+        #     steady sound (silence, a hum, a tone, steady noise: `steady_sound`), and the file is at
+        #     most NO_SPEECH_CHECK_MAX_S long. On such audio beam 5 and the temperature fallbacks run
+        #     every window to the token cap: 20 s took 98-157 s, once 437 s holding the CPU while
+        #     every other transcription waited, and sometimes came back as invented text. Music, sung
+        #     or not, decodes as before: Silero doesn't hear singing.
+        #   - False: never.
+        # The check costs ~15 s per hour of audio and only decides whether to decode; if it fails or
+        # can't tell, the decode runs as before (`speech_check`).
+        strict = skip_if_no_speech is True
+        if skip_if_no_speech is not False:
+            from backend.services.audio_utils import probe_audio_duration
+            length = await asyncio.to_thread(probe_audio_duration, Path(audio_path))
+            if strict or not length or length <= NO_SPEECH_CHECK_MAX_S:
+                heard, steady = await transcribe_pool.run(speech_check, Path(audio_path))
+                if heard is not None and heard < NO_SPEECH_MIN_S and (strict or steady):
+                    logger.info("Whisper skipped %s: the speech detector heard %.2fs of speech%s",
+                                Path(audio_path).name, heard, "" if strict else " in a steady sound")
+                    return {"text": "", "language": None, "language_probability": 0.0, "segments": []}
 
         # NOT `self.load(quality)`: that is a synchronous call which, on a cold
         # cache, downloads 150 MB - 3 GB inline and froze the whole event loop
@@ -497,22 +508,79 @@ class WhisperService:
 NO_SPEECH_THRESHOLD = 0.2
 NO_SPEECH_MIN_SPAN_MS = 250
 NO_SPEECH_MIN_S = 0.25
+# The default speech pre-check (2026-12-07) skips only audio that is ALSO steady: silence, a hum, a
+# tone, fan or tape noise, whose Whisper decode stalls (20 s took 98-157 s). Music, sung or not,
+# always decodes: Silero doesn't hear singing (it skipped 2 of 14 sung 30 s windows) and an
+# instrumental decodes in seconds. "Steady" = the mean over 24 log bands of each band's level
+# spread across 1 s blocks. Measured 2026-12-07: silence/tones/hums 0.0, white/pink/brown noise at
+# any level 0.54-0.65; 30 music tracks and beds >= 2.62, 75 sung song windows of 10-30 s >= 2.55.
+STEADY_MAX_VARIATION_DB = 1.5
+STEADY_LIVE_DBFS = -60.0           # a 100 ms frame quieter than this counts as silence
+STEADY_MIN_LIVE_FRACTION = 0.1     # less than this much audible audio = silence
+# Fewer audible seconds than this can't be called steady: with 2-3 one-second blocks the spread is
+# small by chance (138 of 706 two-second music windows scored steady; 1 of 279 five-second ones).
+STEADY_MIN_SECONDS = 5
+# Above this length the pre-check is skipped: it holds the whole decoded file in memory twice
+# (60 min peaked ~900 MB, 180 min ~1.6 GB) and a long file with no speech at all is rare.
+NO_SPEECH_CHECK_MAX_S = 1800
 
 
-def speech_seconds(audio_path: Path) -> float | None:
-    """Seconds of speech the bundled Silero detector hears in the file, at NO_SPEECH_THRESHOLD;
-    None when it can't tell (missing runtime, unreadable file). Blocking, bounded (one ONNX pass,
-    about 1 s per 8 minutes of audio): run it in a thread. Never raises."""
+def steady_sound(audio) -> bool:
+    """True when 16 kHz mono `audio` is silence or a sound that doesn't change over time (a hum, a
+    tone, fan or tape noise): the inputs whose no-speech decode stalls. Music and anything else
+    that changes is False, so it decodes. Too short to judge (under STEADY_MIN_SECONDS audible) is False. Works
+    through the file in 1 s blocks, so memory stays small next to the decoded array itself."""
+    import numpy as np
+    frame, sr = 1600, 16000                                      # 100 ms frames
+    n = len(audio) // frame
+    if n == 0:
+        return True
+    edges = np.geomspace(60, 7600, 25)
+    freqs = np.fft.rfftfreq(frame, 1 / sr)
+    masks = [(freqs >= lo) & (freqs < hi) for lo, hi in zip(edges[:-1], edges[1:])]
+    window = np.hanning(frame)
+    live_frames, blocks = 0, []
+    for start in range(0, n, 600):                               # 60 s of frames at a time
+        fr = np.asarray(audio[start * frame:min(n, start + 600) * frame], dtype=np.float32).reshape(-1, frame)
+        rms_db = 20 * np.log10(np.sqrt(np.mean(fr.astype(np.float64) ** 2, axis=1)) + 1e-12)
+        live = rms_db > STEADY_LIVE_DBFS
+        live_frames += int(live.sum())
+        fr = fr[live]
+        if not len(fr):
+            continue
+        spec = np.abs(np.fft.rfft(fr * window, axis=1)) ** 2
+        bands = 10 * np.log10(np.stack([spec[:, m].sum(axis=1) for m in masks], axis=1) + 1e-12)
+        k = len(bands) // 10
+        if k:
+            blocks.append(bands[:k * 10].reshape(k, 10, -1).mean(axis=1))
+    if live_frames < STEADY_MIN_LIVE_FRACTION * n:
+        return True
+    if not blocks or sum(len(b) for b in blocks) < STEADY_MIN_SECONDS:
+        return False
+    variation = float(np.mean(np.std(np.concatenate(blocks), axis=0)))
+    return variation < STEADY_MAX_VARIATION_DB
+
+
+def speech_check(audio_path: Path) -> tuple[float | None, bool]:
+    """(seconds of speech the bundled Silero detector hears at NO_SPEECH_THRESHOLD, whether the audio
+    is a steady sound). (None, False) when it can't tell (missing runtime, unreadable file), and the
+    decode then runs as before. Blocking: measured ~15 s per hour of audio. Never raises."""
     try:
         from faster_whisper.audio import decode_audio
         from faster_whisper.vad import VadOptions, get_speech_timestamps
         audio = decode_audio(str(audio_path), sampling_rate=16000)
         spans = get_speech_timestamps(audio, VadOptions(threshold=NO_SPEECH_THRESHOLD,
                                                         min_speech_duration_ms=NO_SPEECH_MIN_SPAN_MS))
-        return sum(s["end"] - s["start"] for s in spans) / 16000
+        heard = sum(s["end"] - s["start"] for s in spans) / 16000
+        return heard, (steady_sound(audio) if heard < NO_SPEECH_MIN_S else False)
     except Exception as exc:                       # the decode then runs as before: never a refusal
         logger.warning("Speech detector couldn't read %s (%s): decoding it anyway", Path(audio_path).name, exc)
-        return None
+        return None, False
+
+
+def speech_seconds(audio_path: Path) -> float | None:
+    """Seconds of speech the Silero detector hears in the file; None when it can't tell."""
+    return speech_check(audio_path)[0]
 
 
 whisper_service = WhisperService()
