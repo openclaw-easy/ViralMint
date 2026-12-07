@@ -188,6 +188,8 @@ def test_a_long_graph_runs_from_a_file_under_either_spelling(slash, tmp_path, mo
     run against the real binary with a graph past the argv limit."""
     from backend.services import video_utils as vu
     from backend.services.clip_extractor import _keep_ranges_expr
+    if slash and not vu._ffmpeg_reads_slash_options():
+        pytest.skip("the installed ffmpeg is older than 7 and has no `-/vf` (CI's Ubuntu ships 6.1)")
     monkeypatch.setattr(vu, "_ffmpeg_reads_slash_options", lambda: slash)
     ranges = [(i * 0.01, i * 0.01 + 0.005) for i in range(400)]
     expr = _keep_ranges_expr(ranges)
