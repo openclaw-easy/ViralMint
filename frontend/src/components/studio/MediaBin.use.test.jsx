@@ -41,3 +41,17 @@ describe("MediaBin — Use on a clip card", () => {
     expect(onUseMine).toHaveBeenCalledWith(mine[1])
   })
 })
+
+describe("MediaBin — stock search box", () => {
+  it("one CJK character is a real query; one Latin letter is not", () => {
+    const onSearch = vi.fn(async () => [])
+    render(<MediaBin {...props} selected={null} scenes={[]} onSearch={onSearch} />)
+    const box = screen.getByRole("textbox", { name: "Search stock footage" })
+    fireEvent.change(box, { target: { value: "a" } })
+    fireEvent.keyDown(box, { key: "Enter" })
+    expect(onSearch).not.toHaveBeenCalled()
+    fireEvent.change(box, { target: { value: "猫" } })
+    fireEvent.keyDown(box, { key: "Enter" })
+    expect(onSearch).toHaveBeenCalledWith("猫")
+  })
+})

@@ -81,7 +81,7 @@ function MediaBin({
   const searchSeq = useRef(0)
   const runSearch = async (raw) => {
     const query = String(raw || "").trim()
-    if (query.length < 2) return
+    if (query.length < 2 && /^[\x00-\x7f]*$/.test(query)) return   // one CJK character ("猫") is a whole word
     const seq = ++searchSeq.current            // a slower, older answer must not overwrite a newer one
     setSearch({ query, loading: true, error: null, results: [] })
     try {

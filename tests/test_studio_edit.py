@@ -71,6 +71,94 @@ def test_unreadable_plans_are_a_sentence():
         asyncio.run(studio_edit.plan_changes(_doc(), "t", "x", AI("no json")))
 
 
+def test_edit_in_words_keeps_plain_values_only():
+    """A list as `text` was voiced as "['new', 'words']"; `"scene": 1e999` is infinity, and int() of it was an
+    uncaught OverflowError (a 500)."""
+    ai = AI('{"changes": [{"type": "line", "scene": 1, "text": ["new", "words"]}, '
+            '{"type": "caption_style", "value": ["pop"]}, {"type": "line", "scene": 1e999, "text": "ok"}, 7], '
+            '"summary": "done"}')
+    changes, _summary = asyncio.run(studio_edit.plan_changes(_doc(), "t", "do it", ai))
+    assert changes[0] == {"type": "line", "scene": 1} and changes[1] == {"type": "caption_style"}
+    assert studio_edit._int(changes[2]["scene"]) is None       # infinity is not a scene number
+    ops, _ = asyncio.run(studio_edit.to_ops("p", _doc(), changes))
+    assert ops == []
+    assert asyncio.run(studio_edit.plan_changes(_doc(), "t", "do it", AI('{"changes": 3, "summary": "x"}')))[0] == []
+
+
+def test_one_cjk_character_is_searched_by_edit_in_words(monkeypatch):
+    from backend.services import studio_media
+    seen = []
+
+    async def search(pid, q, aspect):
+        seen.append(q)
+        return [{"provider": "pexels", "provider_id": "77", "query": q}]
+
+    monkeypatch.setattr(studio_media, "search_candidates", search)
+    ops, _ = asyncio.run(studio_edit.to_ops("p", _doc(), [{"type": "visual", "scene": 1, "query": "猫"},
+                                                           {"type": "visual", "scene": 2, "query": "a"}]))
+    assert seen == ["猫"] and [o["op"] for o in ops] == ["bind_visual"]
+
+
+# ── a reply that is not a plan is asked for once more ────────────────────────
+#
+# Models occasionally answer a whole plan, a blank line, then prose. The person got "The AI couldn't plan that
+# change" for a request that plans fine on the next try. It is asked again once, with the same prompt (never a
+# reworded one: added prompt sentences change what a request plans).
+
+class Replies:
+    """A helper that answers with each reply in turn; an Exception instance is raised instead."""
+    def __init__(self, *replies):
+        self.replies, self.prompts = list(replies), []
+
+    async def chat(self, messages, **kw):
+        self.prompts.append(messages[0]["content"])
+        reply = self.replies.pop(0)
+        if isinstance(reply, Exception):
+            raise reply
+        return reply
+
+
+PLAN = json.dumps({"changes": [{"type": "line", "scene": 1, "text": "Your plants are asleep."}], "summary": "Rewrote scene 1."})
+# A whole plan, a blank line, then prose that ends in a brace.
+PLAN_THEN_PROSE = PLAN + "\n\nNote: I kept the other scenes as they are {unchanged}"
+
+
+def test_a_reply_that_is_not_a_plan_is_asked_for_once_more_with_the_same_prompt():
+    ai = Replies(PLAN_THEN_PROSE, PLAN)
+    changes, summary = asyncio.run(studio_edit.plan_changes(_doc(), "t", "make scene 1 punchier", ai))
+    assert changes == [{"type": "line", "scene": 1, "text": "Your plants are asleep."}] and summary == "Rewrote scene 1."
+    assert len(ai.prompts) == 2 and ai.prompts[0] == ai.prompts[1]
+
+
+def test_two_unreadable_replies_are_the_sentence_and_no_third_call():
+    ai = Replies("no json", PLAN_THEN_PROSE, PLAN)
+    with pytest.raises(studio_edit.EditError, match="couldn't plan that change"):
+        asyncio.run(studio_edit.plan_changes(_doc(), "t", "x", ai))
+    assert len(ai.prompts) == 2
+
+
+def test_a_readable_plan_is_one_call():
+    ai = Replies(PLAN, PLAN)
+    asyncio.run(studio_edit.plan_changes(_doc(), "t", "x", ai))
+    assert len(ai.prompts) == 1
+
+
+def test_a_call_that_fails_is_not_made_again():
+    """A refusal (a rate limit, a bad key) would only be refused twice: only a reply that ARRIVED and can't be
+    read is asked for again."""
+    ai = Replies(RuntimeError("429 rate limited"), PLAN)
+    with pytest.raises(studio_edit.EditError, match="couldn't plan that change"):
+        asyncio.run(studio_edit.plan_changes(_doc(), "t", "x", ai))
+    assert len(ai.prompts) == 1
+
+
+def test_an_empty_plan_is_an_answer_and_not_asked_again():
+    """`{"changes": []}` is the model saying there is nothing to change: readable, so no second call."""
+    ai = Replies(json.dumps({"changes": [], "summary": "Nothing to change."}), PLAN)
+    changes, summary = asyncio.run(studio_edit.plan_changes(_doc(), "t", "x", ai))
+    assert changes == [] and summary == "Nothing to change." and len(ai.prompts) == 1
+
+
 def test_edit_project_writes_the_same_project(monkeypatch):
     from backend.database import init_db
     from backend.services import music_service

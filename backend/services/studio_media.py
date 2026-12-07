@@ -163,11 +163,19 @@ def stock_keys() -> tuple[str, str]:
             (settings.PIXABAY_API_KEY or "").strip() if StockProvider.PIXABAY in on else "")
 
 
+def too_short_to_search(query) -> bool:
+    """Fewer than two letters, unless it is one character of a script that
+    writes a word in one ("猫"). The one rule for the stock search, the render's
+    fallback search and edit-in-words."""
+    q = " ".join(str(query or "").split())
+    return len(q) < 2 and (not q or q.isascii())
+
+
 async def search_candidates(project_id: str, query: str, aspect_ratio: str = "9:16") -> list[dict]:
     from backend.services.stock_video_service import search_stock_candidates
 
     q = " ".join((query or "").split())[:QUERY_MAX].strip()
-    if len(q) < 2:
+    if too_short_to_search(q):
         raise StudioMediaError("Type at least two letters to search.")
     pexels, pixabay = stock_keys()
     if not pexels and not pixabay:

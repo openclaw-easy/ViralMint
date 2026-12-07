@@ -108,6 +108,16 @@ def test_search_needs_two_letters(monkeypatch):
         asyncio.run(sm.search_candidates("p3", " a "))
 
 
+def test_one_cjk_character_is_a_real_query(monkeypatch):
+    """"猫" is a whole word; the old `len(q) < 2` refused it with "type at least two letters"."""
+    assert not sm.too_short_to_search("猫")
+    assert sm.too_short_to_search("a") and sm.too_short_to_search(" ") and sm.too_short_to_search(None)
+    seen = []
+    _fake_search(monkeypatch, seen)
+    asyncio.run(sm.search_candidates("p3c", " 猫 ", "9:16"))
+    assert seen[0][0] == "猫"
+
+
 def test_search_without_a_key_says_how_to_fix_it(monkeypatch):
     from backend.config import settings
     monkeypatch.setattr(settings, "PEXELS_API_KEY", "")

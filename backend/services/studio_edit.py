@@ -76,21 +76,47 @@ If the request can't be done with these changes, reply {{"changes": [], "summary
 def _int(v) -> int | None:
     try:
         return int(v) if not isinstance(v, bool) else None
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):     # `"scene": 1e999` parses as infinity
         return None
 
 
+PLAN_ASKS = 2      # a reply that arrived but isn't a plan is asked for once more
+
+
 async def plan_changes(doc: dict, title: str, instruction: str, ai_client) -> tuple[list[dict], str]:
-    try:
-        answer = await ai_client.chat(messages=[{"role": "user", "content": _prompt(doc, title, instruction)}],
-                                      max_tokens=4000)
-        data = json.loads(extract_json_text(answer or ""))
-    except Exception as e:  # noqa: BLE001 — a sentence, never the exception
-        logger.warning("studio edit: planning failed: %s", e)
-        raise EditError("The AI couldn't plan that change — try saying it another way.") from e
-    if not isinstance(data, dict):
-        raise EditError("The AI couldn't plan that change — try saying it another way.")
-    changes = [c for c in (data.get("changes") or []) if isinstance(c, dict)][:MAX_CHANGES]
+    """The model's plan as plain changes + its summary.
+
+    A reply that can't be read as a plan is asked for ONCE more, with the same
+    prompt (never a reworded one: added prompt sentences change what a request
+    plans). Models occasionally answer a whole plan followed by prose, and the
+    person got "couldn't plan that change" for a request that plans fine on the
+    next try. The second ask runs on the user's own AI key, so it is one extra
+    call at most. A call that FAILS (a rate limit, a bad key) is not made again:
+    it would only be refused twice."""
+    prompt = _prompt(doc, title, instruction)
+    data = None
+    for ask in range(1, PLAN_ASKS + 1):
+        try:
+            answer = await ai_client.chat(messages=[{"role": "user", "content": prompt}], max_tokens=4000)
+        except Exception as e:  # noqa: BLE001 — a sentence, never the exception
+            logger.warning("studio edit: planning failed: %s", e)
+            raise EditError("The AI couldn't plan that change — try saying it another way.") from e
+        try:
+            data = json.loads(extract_json_text(answer or ""))
+            if not isinstance(data, dict):
+                raise ValueError("the reply is not a plan object")
+            break
+        except Exception as e:  # noqa: BLE001 — a sentence, never the exception
+            # The length only: the reply can hold the person's script.
+            logger.warning("studio edit: reply %d of %d was not a plan (%d chars): %s",
+                           ask, PLAN_ASKS, len(answer or ""), e)
+            if ask == PLAN_ASKS:
+                raise EditError("The AI couldn't plan that change — try saying it another way.") from e
+    raw = data.get("changes") if isinstance(data.get("changes"), list) else []
+    # Plain values only: `"text": ["new", "words"]` was written into the script as the text
+    # "['new', 'words']" and voiced; a list as a caption style or a scene number was a 500.
+    changes = [{k: v for k, v in c.items() if v is None or isinstance(v, (str, int, float, bool))}
+               for c in raw if isinstance(c, dict)][:MAX_CHANGES]
     return changes, sd.normalise_line(data.get("summary"))[:300]
 
 
@@ -117,7 +143,7 @@ async def to_ops(project_id: str, doc: dict, changes: list[dict]) -> tuple[list[
                 said.append(f"Scene {scenes.index(sc) + 1}: “{text}”")
         elif kind == "visual" and sc and sc["uid"] not in removed:
             query = sd.normalise_line(c.get("query"))[:100]
-            if len(query) < 2:
+            if studio_media.too_short_to_search(query):
                 continue
             try:
                 found = await studio_media.search_candidates(project_id, query, doc["aspect_ratio"])
