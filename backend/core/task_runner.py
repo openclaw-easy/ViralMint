@@ -61,6 +61,8 @@ async def run_download(job_id: str, scout_result_ids: list[str], user_id: str = 
         await AnalyzerAgent().run(job_id=job_id, user_id=user_id)
         logger.info("TASK DONE  download | job=%s", job_id[:8])
     except Exception as e:
+        if await _settle_if_cancelled(job_id, e, "download"):
+            return
         logger.error(f"TASK FAIL  download | job={job_id[:8]}: {e}", exc_info=True)
         from backend.agents.job_helper import fail_job
         await fail_job(job_id, str(e), user_id)
@@ -735,6 +737,8 @@ async def run_analyze_imported(job_id: str, downloaded_video_id: str, user_id: s
         }, user_id)
 
     except Exception as e:
+        if await _settle_if_cancelled(job_id, e, "analyze_imported"):
+            return
         logger.error(f"Import analysis failed: {e}", exc_info=True)
         from backend.agents.job_helper import update_job_status as _update
         await _update(job_id, "failed", error_message=str(e))

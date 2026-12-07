@@ -13,9 +13,25 @@ from backend.models.user_settings import UserSettings
 from backend.core.ai_provider import get_ai_client
 from backend.core.prompt_rules import OUTPUT_LANGUAGE_RULE, extract_json_text
 from backend.core.ws_manager import ws_manager
-from backend.agents.job_helper import fail_job, update_job_status
+from backend.agents.job_helper import fail_job, job_cancelled, update_job_status
+from backend.core.exceptions import JobCancelledError
 
 logger = logging.getLogger(__name__)
+
+
+async def _stop_if_cancelled(job_id: str) -> None:
+    """Raise JobCancelledError when the user cancelled this job.
+
+    A cancel only flips the row, and this agent never looked: a cancelled batch went on to
+    transcribe every video in it and ran the AI correction and insight calls (on the user's own
+    key) for each. It is asked before each video, after each decode (a decode is a thread: it
+    can't be stopped, only not acted on) and before the final status write. What ends after the
+    cancel is not stored; what was stored before it is kept. The row stays "cancelled"; every
+    caller settles the error quietly (no job_failed, no job_complete)."""
+    if await job_cancelled(job_id):
+        logger.info("ANALYZER CANCELLED | job=%s", job_id[:8])
+        raise JobCancelledError("Job was cancelled by the user")
+
 
 TRANSCRIPT_CORRECTION_PROMPT = """Fix transcription errors in the following speech-to-text output.
 Correct spelling, grammar, punctuation, and proper nouns based on context.
@@ -264,7 +280,10 @@ class AnalyzerAgent:
         job_id: str,
         user_id: str = "local",
     ):
-        """Transcribe and analyze all downloaded videos for this job."""
+        """Transcribe and analyze all downloaded videos for this job.
+
+        Raises JobCancelledError when the user cancelled `job_id` (see `_stop_if_cancelled`);
+        every caller settles that quietly."""
         logger.info("ANALYZER START | job=%s user=%s", job_id[:8], user_id)
         # Get all downloaded videos from this job's downloads
         async with AsyncSessionLocal() as db:
@@ -295,6 +314,7 @@ class AnalyzerAgent:
         total = len(videos)
         failed_count = 0
         for i, dv in enumerate(videos):
+            await _stop_if_cancelled(job_id)                      # never start a video after the cancel
             step = f"Analyzing video {i + 1}/{total}"
             await ws_manager.send_progress(job_id, (i / total) * 100, step, user_id)
 
@@ -332,6 +352,10 @@ class AnalyzerAgent:
                         audio_path, quality=whisper_quality,
                         on_download=job_download_notice(job_id, user_id))
                     transcript_source = "whisper"
+
+                    # The decode ran to its end whatever the user clicked: one that ended
+                    # after a cancel is not corrected, analysed or stored.
+                    await _stop_if_cancelled(job_id)
 
                     # AI post-correction of Whisper transcript (chunked; never loses content)
                     raw_text = transcript_data.get("text", "")
@@ -530,6 +554,8 @@ class AnalyzerAgent:
 
                         await db.commit()
 
+            except JobCancelledError:
+                raise                                             # the user's stop, not this video's failure
             except Exception as e:
                 failed_count += 1
                 logger.error(f"Analysis failed for video {dv.id}: {e}")
@@ -539,6 +565,10 @@ class AnalyzerAgent:
                     severity="warning",
                     user_id=user_id,
                 )
+
+        # Cancelled during the last video's AI steps: what was stored is kept, nothing is
+        # announced as complete.
+        await _stop_if_cancelled(job_id)
 
         succeeded = total - failed_count
         if succeeded == 0 and total > 0:
@@ -623,6 +653,9 @@ class AnalyzerAgent:
                 audio_path, quality=whisper_quality, on_progress=_tx_progress,
                 on_download=job_download_notice(job_id, user_id))
 
+            # Ended after a cancel: the transcript the video had stays.
+            await _stop_if_cancelled(job_id)
+
             await ws_manager.send_progress(job_id, 40, "Correcting transcript...", user_id)
 
             # AI post-correction (chunked; never loses content)
@@ -675,6 +708,12 @@ class AnalyzerAgent:
                         row.insights_json = insights_json
                     await db.commit()
 
+            # Cancelled after the decode (while the insights were read): the new transcript is
+            # saved, the status stays "cancelled", and nothing is announced as complete.
+            if await job_cancelled(job_id):
+                logger.info("RE-ANALYZE CANCELLED | job=%s video=%s (after its decode: saved, not announced)",
+                            job_id[:8], video_id[:8])
+                return
             logger.info("RE-ANALYZE DONE | video=%s quality=%s", video_id[:8], whisper_quality)
             await update_job_status(job_id, "success", progress_pct=100, current_step="Re-analysis complete")
             await ws_manager.send({
@@ -683,11 +722,11 @@ class AnalyzerAgent:
                 "result": {"video_id": video_id, "whisper_quality": whisper_quality},
             }, user_id)
 
+        except JobCancelledError:
+            logger.info("RE-ANALYZE CANCELLED | job=%s video=%s (the old transcript is kept)",
+                        job_id[:8], video_id[:8])
         except Exception as e:
             logger.error(f"Re-analysis failed for {video_id}: {e}")
-            await update_job_status(job_id, "failed", error_message=str(e))
-            await ws_manager.send({
-                "type": "job_failed",
-                "job_id": job_id,
-                "error": str(e),
-            }, user_id)
+            # fail_job: a failure that lands after a cancel keeps "cancelled" and sends no
+            # job_failed toast for work the user already stopped.
+            await fail_job(job_id, str(e), user_id)

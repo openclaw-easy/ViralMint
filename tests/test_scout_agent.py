@@ -384,3 +384,35 @@ class TestViralityScoreShape:
         ]
         _run(niche="string-metrics", plats=["youtube"])
         assert asyncio.run(_saved_count("string-metrics")) == 2
+
+
+class TestACancelledScout:
+    """A cancel only flips the row; the search runs on. A scout cancelled while it searched used to
+    send job_complete anyway (only the status backstop kept the row "cancelled"). What it found stays
+    in the Scout list."""
+
+    def test_is_not_announced_as_complete(self, bus, platforms, monkeypatch):
+        from backend.agents.job_helper import cancel_if_live
+        jid_box = {}
+
+        async def search_then_cancel(self, platform, niche, user_settings, user_id="local"):
+            await cancel_if_live(jid_box["id"])        # the user's click lands mid-search
+            return [_result("found-before-cancel")]
+        monkeypatch.setattr(ScoutAgent, "_scout_platform", search_then_cancel)
+
+        async def go():
+            jid = await _job()
+            jid_box["id"] = jid
+            await ScoutAgent().run(jid, "cancel-niche", ["youtube"])
+            from backend.database import AsyncSessionLocal
+            from backend.models.job import Job
+            async with AsyncSessionLocal() as db:
+                return (await db.get(Job, jid)).status
+        assert asyncio.run(go()) == "cancelled"
+        assert not [m for m in bus["sent"] if m.get("type") == "job_complete"]
+        assert asyncio.run(_saved_count("cancel-niche")) == 1
+
+    def test_a_scout_nobody_cancels_still_completes(self, bus, platforms):
+        platforms["outcomes"]["youtube"] = [_result("plain")]
+        _run(niche="plain-niche", plats=["youtube"])
+        assert [m for m in bus["sent"] if m.get("type") == "job_complete"]

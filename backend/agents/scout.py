@@ -15,7 +15,7 @@ from backend.database import AsyncSessionLocal
 from backend.models.scout_result import ScoutResult
 from backend.models.user_settings import UserSettings
 from backend.core.ws_manager import ws_manager
-from backend.agents.job_helper import update_job_status
+from backend.agents.job_helper import job_cancelled, update_job_status
 from backend.config import settings
 
 logger = logging.getLogger(__name__)
@@ -296,6 +296,13 @@ class ScoutAgent:
                     "total": len(platform_items),
                     "results": platform_items,
                 }, user_id)
+
+        # A scout cancelled while it searched is never announced as complete: the row already
+        # reads "cancelled" (a late success write is refused) and no job_complete goes out.
+        # What it found stays in the Scout list.
+        if await job_cancelled(job_id):
+            logger.info("scout %s cancelled while it searched — not announced", job_id[:8])
+            return
 
         # Complete — report both total found and new (non-duplicate) count
         new_count = new_count_from_save
