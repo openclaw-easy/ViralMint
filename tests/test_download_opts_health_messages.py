@@ -45,6 +45,17 @@ def test_x_links_get_the_referer_their_cdn_checks():
 
 
 
+def test_youtube_uses_ytdlps_own_player_clients():
+    # A hand-tuned client list was pinned for six months; on 2026-11-26 it downloaded 1 of 6
+    # test videos (HTTP 403) while yt-dlp's default downloaded 6 of 6 (opts.js_opts has the
+    # measurement). yt-dlp maintains its default against YouTube, so no list of ours is sent.
+    youtube = opts.build(URL, jar=None)["extractor_args"]["youtube"]
+    assert "player_client" not in youtube
+    # the two settings that stay
+    assert youtube["webpage_client"] == ["web"]
+    assert youtube["formats"] == ["missing_pot"]
+
+
 def test_a_playlist_result_is_unwrapped_to_its_first_video():
     nested = {"_type": "playlist", "entries": [{"_type": "playlist", "entries": [None, {"id": "v1"}]}]}
     assert opts.single_video_info(nested) == {"id": "v1"}

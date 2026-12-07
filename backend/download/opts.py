@@ -202,10 +202,7 @@ def js_opts() -> dict:
     Per-extractor tweaks (`extractor_args`) — these are the high-leverage
     knobs that compound with curl-cffi impersonation in `base_opts`:
 
-    - **youtube**: cycle through player clients. Order matches yt-dlp's
-      own 2026.02.04 default (`tv` first). When one client gets blocked
-      by bot detection, the next in the list takes over without us
-      having to give up on the download.
+    - **youtube**: yt-dlp's OWN default player clients (no list of ours, see below).
       `webpage_client` is distinct from `player_client` (added 2026.03.17):
       controls which client identity is used for the initial webpage
       scrape vs. the streaming-URL request. We don't override
@@ -231,31 +228,15 @@ def js_opts() -> dict:
         "remote_components": {"ejs:github": {}},
         "extractor_args": {
             "youtube": {
-                # Order leads with the three player_clients that yt-dlp's
-                # PO Token Guide currently lists as NOT REQUIRED. That guide
-                # (https://github.com/yt-dlp/yt-dlp/wiki/PO-Token-Guide,
-                # verified 2026-05-04) classifies clients as:
-                #   No token : tv, web_embedded, android_vr
-                #   Token GVS: mweb, ios, tv_simply, web_safari, web, web_music, web_creator
-                # An earlier comment here claimed "mweb and ios historically
-                # don't require PO Tokens" — that's now wrong. Leading with
-                # mweb meant every YouTube download tried a token-gated
-                # client first, which triggers a getpot-wpc Chrome launch
-                # for the token. Reordered so we exhaust the no-token
-                # clients before any token-gated fallback runs.
-                #
-                # Trade-off: token-free clients return slightly fewer
-                # formats than `web`/`web_safari` for some videos. When all
-                # three fail (rare), the fallbacks still kick in. Once
-                # bgutil-ytdlp-pot-provider lands (separate plugin, no
-                # Chrome dep), this list becomes much less load-bearing
-                # because the token-gated clients won't need a browser
-                # launch either.
-                "player_client": [
-                    "tv", "web_embedded", "android_vr",   # no-token (lead)
-                    "tv_simply", "ios", "mweb",            # token-gated fallbacks
-                    "web_safari", "web",                    # last resort
-                ],
+                # NO `player_client` list of our own (2026-11-26). We pinned one for six months
+                # ("tv", "web_embedded", "android_vr", then token-gated fallbacks), hand-tuned from
+                # yt-dlp's PO Token Guide of 2026-05. YouTube moved under it: measured on six
+                # videos, with no cookies, the pinned list downloaded 1 of 6 (HTTP 403 on the
+                # media URL; "tv" alone answers "The page needs to be reloaded.") for audio AND
+                # for video, while yt-dlp's own default list downloaded 6 of 6. yt-dlp maintains
+                # its default against YouTube week by week, so updating yt-dlp keeps it working
+                # where a list frozen in a release cannot. Do not pin one again without the same
+                # measurement, and a plan for the day it goes stale.
                 # Identity used for the initial webpage scrape, distinct
                 # from the streaming-URL request above.
                 "webpage_client": ["web"],

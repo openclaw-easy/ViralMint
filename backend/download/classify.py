@@ -114,6 +114,9 @@ _CHALLENGE = (
 _NO_FORMATS = (
     "no video formats", "requested format", "format is not available",
     "no formats found", "no media found", "no playable video sources",
+    # YouTube's player answer when it won't serve this client or this signed-in session (2026-11-26): no formats
+    # come back, so it is answered like "no formats" (without cookies first, then the next format).
+    "the page needs to be reloaded",
 )
 _TRANSIENT = (
     "broken pipe", "connection reset", "errno 32", "errno 104",

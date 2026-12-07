@@ -43,6 +43,7 @@
     {"label": "file_missing_after_success", "source": "our own message in the attempt loop", "url": "https://www.youtube.com/watch?v=abc", "error": "Download appeared to succeed but video file not found on disk", "expect": "unknown"},
     {"label": "digits_503_inside_youtube_id", "source": "a video id containing 5003", "url": "https://youtu.be/x5003abcdef", "error": "ERROR: [youtube] x5003abcdef: Something went wrong", "expect": "unknown", "changed": "The bare '503' read it as transient_network: same-format retries instead of the next format."},
     {"label": "digits_500_inside_vimeo_id", "source": "a numeric vimeo id", "url": "https://vimeo.com/1500234", "error": "ERROR: [vimeo] 1500234: Unable to extract info", "expect": "unknown", "changed": "Same: the bare '500' matched the id."},
-    {"label": "bare_502_status", "source": "a proxy's plain status line", "url": "https://example.com/v.mp4", "error": "ERROR: unable to download video data: 502 Bad Gateway", "expect": "transient_network"}
+    {"label": "bare_502_status", "source": "a proxy's plain status line", "url": "https://example.com/v.mp4", "error": "ERROR: unable to download video data: 502 Bad Gateway", "expect": "transient_network"},
+    {"label": "youtube_page_needs_reload", "source": "2026-11-26 (the tv player client; also any client with a signed-in cookie jar)", "url": "https://www.youtube.com/watch?v=jNQXAC9IVRw", "error": "ERROR: [youtube] jNQXAC9IVRw: The page needs to be reloaded.", "expect": "no_formats", "changed": "Was unknown: one wait, then the next format. Now answered like no formats: without cookies first."}
   ]
 }
