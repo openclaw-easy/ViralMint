@@ -29,6 +29,7 @@ function routeExists(to) {
 const BACKEND_JOB_TYPES = [
   "generate", "download", "news_scout", "analyze", "upload", "studio_voice", "scout", "studio_plan",
   "news_save", "motion_render", "motion_compose", "batch_generate",
+  "studio_audio",   // created through studio_audio.JOB_TYPE, not a literal
 ]
 const TOOL_TYPES = [...Object.keys(PRODUCERS), ...Object.keys(JOB_ONLY_LABELS)].filter((k) => k.startsWith("tool:"))
 
