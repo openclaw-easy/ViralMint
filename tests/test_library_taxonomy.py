@@ -36,6 +36,11 @@ def _emitted_job_types() -> set[str]:
     for py in (REPO / "backend").rglob("*.py"):
         src = py.read_text(encoding="utf-8")
         found.update(re.findall(r'create_job\(\s*"([a-z_]+(?::[a-z_]+)?)"', src))
+        # A type a service names once as its JOB_TYPE (studio_audio.JOB_TYPE): read the constant.
+        for module in re.findall(r'create_job\(\s*([a-z_]+)\.JOB_TYPE\b', src):
+            svc = REPO / "backend" / "services" / f"{module}.py"
+            if svc.exists():
+                found.update(re.findall(r'^JOB_TYPE\s*=\s*"([a-z_]+(?::[a-z_]+)?)"', svc.read_text(encoding="utf-8"), re.M))
     return found
 
 

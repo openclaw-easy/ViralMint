@@ -70,9 +70,8 @@ def _assume_a_working_aselect(request, monkeypatch):
     leak between tests (a test that fakes subprocess.run would otherwise cache a wrong
     one). Tests marked `real_aselect` get the real probe, with a fresh cache."""
     from backend.services import video_utils
-    real = video_utils.ffmpeg_aselect_cuts
-    real.cache_clear()
+    video_utils.reset_aselect_probe()
     if "real_aselect" not in request.keywords:
         monkeypatch.setattr(video_utils, "ffmpeg_aselect_cuts", lambda: True)
     yield
-    real.cache_clear()
+    video_utils.reset_aselect_probe()

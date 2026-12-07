@@ -351,16 +351,29 @@ def _ffmpeg_reads_slash_options() -> bool:
     return out.startswith("ffmpeg version N-")   # a git build: current
 
 
-@functools.lru_cache(maxsize=1)
+#: What a silence cut says when the installed ffmpeg's `aselect` keeps every sample.
+ASELECT_BROKEN_MESSAGE = (
+    "Silence wasn't removed: this computer's ffmpeg can't cut sound (its aselect filter keeps every "
+    "sample, as in Ubuntu's ffmpeg 8.0.1), so a cut clip would drift out of sync. "
+    "Installing ffmpeg 7.x or 8.1 fixes it.")
+
+# Set once a probe has seen `aselect` cut. Only that answer is kept: a broken one is asked again
+# next time, so installing a working ffmpeg takes effect without a restart.
+_ASELECT_CUTS = False
+
+
 def ffmpeg_aselect_cuts() -> bool:
     """False when the installed ffmpeg's `aselect` keeps every audio sample.
 
     Ubuntu 26.04's ffmpeg 8.0.1 does: even `aselect=0` passes the whole
     stream, while `select` still cuts the picture, so a silence cut came back
     as a short picture over the full-length sound with ffmpeg exiting 0
-    (6.1, 7.x and 8.1 cut correctly). Asked once per process: one second of
-    generated tone through `aselect=0` must come out empty. An ffmpeg that
-    can't run says True, so the ordinary error path reports that instead."""
+    (6.1, 7.x and 8.1 cut correctly). One second of generated tone through
+    `aselect=0` must come out empty (about 0.04 s). An ffmpeg that can't run
+    says True, so the ordinary error path reports that instead."""
+    global _ASELECT_CUTS
+    if _ASELECT_CUTS:
+        return True
     try:
         out = subprocess.run(
             ["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "sine=duration=1",
@@ -368,7 +381,16 @@ def ffmpeg_aselect_cuts() -> bool:
             capture_output=True, timeout=20).stdout or b""
     except (OSError, subprocess.SubprocessError):
         return True
-    return len(out) < 4096
+    if len(out) < 4096:
+        _ASELECT_CUTS = True
+        return True
+    return False
+
+
+def reset_aselect_probe() -> None:
+    """Forget a working answer (tests)."""
+    global _ASELECT_CUTS
+    _ASELECT_CUTS = False
 
 
 def filter_graph_args(option: str, graph: str, created: list[Path]) -> list[str]:

@@ -1281,6 +1281,15 @@ async def _process_clips_parallel(
     # falls-back to the original clip on failure. When cleaned, the re-timed
     # segments replace the normal per-clip segment filtering for captioning.
     if remove_silence:
+        # Asked once per job: an ffmpeg whose aselect keeps every sample would cut every clip
+        # out of sync. The clips ship uncut and the user is told once, not once per clip.
+        from backend.services.video_utils import ASELECT_BROKEN_MESSAGE, ffmpeg_aselect_cuts
+        if not await asyncio.to_thread(ffmpeg_aselect_cuts):
+            remove_silence = False
+            await ws_manager.send_constraint_warning(
+                constraint="ffmpeg_aselect_broken", message=f"{ASELECT_BROKEN_MESSAGE} Your clips are saved uncut.",
+                user_id=user_id)
+    if remove_silence:
         if job_id:
             await ws_manager.send_progress(job_id, 45, f"Removing silence & filler words from {total} clips...", user_id)
         cleaned_paths = []
@@ -1568,9 +1577,6 @@ def _has_video_stream(path: Path) -> bool:
 # depth, so even a million ranges stay a few dozen levels deep.
 _SELECT_TERMS_PER_GROUP = 10
 
-# Set once the user has been told that this ffmpeg's aselect is broken (ffmpeg_aselect_cuts).
-_ASELECT_WARNED = False
-
 
 def _keep_ranges_expr(keep_ranges: list[tuple[float, float]]) -> str:
     """The `select`/`aselect` expression that is true inside any kept range."""
@@ -1711,20 +1717,12 @@ async def _remove_silence_and_fillers(
     # BOTH graphs), and Windows refuses a command line over 32,767 characters.
     # Past a safe size the graphs go to ffmpeg in files; a clip's few ranges
     # stay on the command line as before.
-    from backend.services.video_utils import ffmpeg_aselect_cuts, filter_graph_args
+    from backend.services.video_utils import ASELECT_BROKEN_MESSAGE, ffmpeg_aselect_cuts, filter_graph_args
     if not await asyncio.to_thread(ffmpeg_aselect_cuts):
-        # This ffmpeg keeps all the sound while it cuts the picture: the "cleaned"
-        # clip would drift out of sync with every cut. Keep the clip as it is, and say so.
-        message = ("Silence wasn't removed: this computer's ffmpeg cuts the picture but not the "
-                   "sound (its aselect filter is broken, as in Ubuntu's ffmpeg 8.0.1), so the "
-                   "result would be out of sync. The clip is saved uncut. Installing another "
-                   "ffmpeg (7.x or 8.1) fixes it.")
-        global _ASELECT_WARNED
-        if warn_user_id and not _ASELECT_WARNED:       # once, not once per clip of a run
-            _ASELECT_WARNED = True
-            await ws_manager.send_constraint_warning(
-                constraint="ffmpeg_aselect_broken", message=message, user_id=warn_user_id)
-        raise RuntimeError(message)
+        # This ffmpeg keeps all the sound while it cuts the picture: the "cleaned" clip would
+        # drift out of sync with every cut. Start no encode. The Clipper asks before its
+        # fan-out and warns once per job; this is the backstop.
+        raise RuntimeError(ASELECT_BROKEN_MESSAGE)
     script_files: list[Path] = []
 
     def _run():

@@ -273,6 +273,7 @@ export default function VideoDownload() {
                 ))}
               </ToggleButtonGroup>
               <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 1 }}>
+                Best prefers 1080p in the most compatible format the source offers; pick 1440p or 4K to go higher.
                 If the source has nothing at that size you'll get the closest available — the
                 download won't fail. The result shows what actually came down.
               </Typography>

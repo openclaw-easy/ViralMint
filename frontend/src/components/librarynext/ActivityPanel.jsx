@@ -22,7 +22,6 @@
 import { useState } from "react"
 import { Box, Typography, Stack, Drawer, IconButton, Button, LinearProgress, Tooltip, alpha, useTheme } from "@mui/material"
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded"
-import ReplayRoundedIcon from "@mui/icons-material/ReplayRounded"
 import ErrorOutlineRoundedIcon from "@mui/icons-material/ErrorOutlineRounded"
 import CheckCircleOutlineRoundedIcon from "@mui/icons-material/CheckCircleOutlineRounded"
 import RemoveCircleOutlineRoundedIcon from "@mui/icons-material/RemoveCircleOutlineRounded"
@@ -205,7 +204,7 @@ function JobRow({ job, onOpenPage, onOpenResult, onCancel, onDelete }) {
         {/* A failed run offers the page that runs it, never a re-run from the log (assetModel.pageForJob).
             No page starts it again → no button. */}
         {job.state === "failed" && job.open && (
-          <Button size="small" startIcon={<ReplayRoundedIcon sx={{ fontSize: 15 }} />}
+          <Button size="small" startIcon={<NorthEastRoundedIcon sx={{ fontSize: 15 }} />}
             sx={{ fontSize: "0.7rem" }}
             onClick={() => onOpenPage?.(job.open.to)}>
             Open {job.open.name}

@@ -231,7 +231,7 @@ export default function ExtractDialog({ open, onClose, video, onExtract, setting
               {ai.max_clips
                 ? `Up to ${estimate.clips} clip${estimate.clips === 1 ? "" : "s"}, 15–60s each — fewer if the video has less quality material.`
                 : video.duration_seconds
-                  ? `Blank means ~1 clip per 30s of content: up to ${estimate.clips} for this ${Math.round(video.duration_seconds / 60)}-minute video. Fewer if it has less quality material.`
+                  ? `Blank means ~1 clip per 30s of content: up to ${estimate.clips} for this ${video.duration_seconds < 120 ? `${Math.round(video.duration_seconds)}-second` : `${Math.round(video.duration_seconds / 60)}-minute`} video. Fewer if it has less quality material.`
                   /* Duration unknown (an import ffprobe could not read): the
                      backend falls back to a flat 5, so say 5 rather than
                      inventing a "0-minute video". */

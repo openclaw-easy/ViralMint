@@ -433,49 +433,56 @@ def test_a_poster_another_download_shares_is_kept(_schema, tmp_path):
 @pytest.mark.real_aselect
 def test_the_aselect_probe_reads_what_comes_out(monkeypatch):
     from backend.services import video_utils as vu
+    calls = []
 
     def runs(stdout=b"", exc=None):
         def fake(*a, **k):
+            calls.append(a)
             if exc:
                 raise exc
             return subprocess.CompletedProcess(a[0], 0, stdout=stdout, stderr=b"")
         return fake
 
-    for out, want in ((b"", True), (b"\0" * 88200, False)):
-        vu.ffmpeg_aselect_cuts.cache_clear()
-        monkeypatch.setattr(vu.subprocess, "run", runs(out))
-        assert vu.ffmpeg_aselect_cuts() is want
-    vu.ffmpeg_aselect_cuts.cache_clear()
+    monkeypatch.setattr(vu.subprocess, "run", runs(b"\0" * 88200))
+    assert vu.ffmpeg_aselect_cuts() is False
+    assert vu.ffmpeg_aselect_cuts() is False and len(calls) == 2   # a broken answer is asked again
+    monkeypatch.setattr(vu.subprocess, "run", runs(b""))           # the user installed a working ffmpeg
+    assert vu.ffmpeg_aselect_cuts() is True                        # ...and it counts without a restart
+    monkeypatch.setattr(vu.subprocess, "run", runs(b"\0" * 88200))
+    assert vu.ffmpeg_aselect_cuts() is True and len(calls) == 3    # a working answer is kept
+    vu.reset_aselect_probe()
     monkeypatch.setattr(vu.subprocess, "run", runs(exc=FileNotFoundError("ffmpeg")))
     assert vu.ffmpeg_aselect_cuts() is True          # no ffmpeg: the ordinary error path says so
-    vu.ffmpeg_aselect_cuts.cache_clear()
 
 
-def test_a_broken_aselect_keeps_the_clip_and_says_so(tmp_path, monkeypatch):
+@pytest.mark.real_aselect
+@pytest.mark.skipif(not shutil.which("ffmpeg"), reason="needs ffmpeg")
+def test_the_probe_agrees_with_a_real_aselect_cut(tmp_path):
+    """Everywhere else a working aselect is stood in; this ties the probe to what this machine's
+    ffmpeg really does, so a probe that wrongly said False can't hide behind a green suite."""
+    from backend.services.video_utils import ffmpeg_aselect_cuts, probe_duration
+    out = tmp_path / "cut.wav"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "sine=duration=4",
+                    "-af", "aselect='between(t\\,0\\,1)',asetpts=N/SR/TB", str(out)], check=True, timeout=60)
+    assert ffmpeg_aselect_cuts() is (probe_duration(out) < 2.0)
+
+
+def test_a_broken_aselect_refuses_the_cut_before_any_encode(tmp_path, monkeypatch):
     """Ubuntu 26.04's ffmpeg 8.0.1 cuts the picture and keeps all the sound: the "cleaned"
     clip used to come back out of sync with ffmpeg exiting 0."""
     from backend.services import clip_extractor as ce
     from backend.services import video_utils as vu
     monkeypatch.setattr("backend.services.filler_words.find_fillers", AsyncMock(return_value=set()))
     monkeypatch.setattr(vu, "ffmpeg_aselect_cuts", lambda: False)
-    monkeypatch.setattr(ce, "_ASELECT_WARNED", False)
     ran = []
     monkeypatch.setattr("subprocess.run", lambda *a, **k: ran.append(a) or None)
-    warnings = []
-
-    async def warn(**kw):
-        warnings.append(kw)
-    monkeypatch.setattr(ce.ws_manager, "send_constraint_warning", warn)
     clip = tmp_path / "talk.mp4"
     clip.write_bytes(b"x")
     words = [{"word": "w", "start": i * 2.0, "end": i * 2.0 + 0.3} for i in range(5)]
     seg = [{"start": 0, "end": 10, "text": "w", "words": words}]
     monkeypatch.setattr(ce, "_has_video_stream", lambda p: True)
     monkeypatch.setattr("backend.services.video_utils.probe_duration", lambda p, d=0.0: 10.0)
-
-    for _ in range(2):                                   # two clips of one run
-        with pytest.raises(RuntimeError, match="out of sync"):
-            asyncio.run(ce._remove_silence_and_fillers(clip, seg, warn_user_id="u1"))
+    with pytest.raises(RuntimeError, match="out of sync"):
+        asyncio.run(ce._remove_silence_and_fillers(clip, seg))
     assert ran == []                                     # no encode was started
     assert clip.exists()                                 # the clip is kept as it was
-    assert [w["constraint"] for w in warnings] == ["ffmpeg_aselect_broken"]   # said once

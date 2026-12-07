@@ -380,3 +380,24 @@ class TestHasVideoStream:
         because every caller validates the file exists first, but it is a
         fail-open default, not a fail-closed one."""
         assert CE._has_video_stream(Path("/no/such/file.mp4")) is True
+
+
+def test_a_broken_aselect_ships_the_clips_uncut_and_warns_once_per_job(video, ffmpeg, monkeypatch):
+    """Ubuntu 26.04's ffmpeg 8.0.1 keeps every sample through aselect: the Clipper asks once per job,
+    skips the cut (it would be out of sync) and says so once, not once per clip."""
+    from backend.services import video_utils as vu
+    monkeypatch.setattr(vu, "ffmpeg_aselect_cuts", lambda: False)
+
+    async def no_cut(*a, **k):
+        raise AssertionError("silence removal must not be tried on a broken aselect")
+    monkeypatch.setattr(CE, "_remove_silence_and_fillers", no_cut)
+    warnings = []
+
+    async def warn(**kw):
+        warnings.append(kw)
+    monkeypatch.setattr(CE.ws_manager, "send_constraint_warning", warn)
+    for _ in range(2):                                    # two jobs in one session
+        res = _process(video, user_id="u1", remove_silence=True)
+        assert len(res) == len(WINDOWS)                   # every clip ships, uncut
+    assert [w["constraint"] for w in warnings] == ["ffmpeg_aselect_broken"] * 2
+    assert "saved uncut" in warnings[0]["message"]

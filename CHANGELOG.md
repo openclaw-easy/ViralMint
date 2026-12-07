@@ -61,7 +61,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Activity's failed jobs open the page that runs them.** The "Retry"
   button did nothing when clicked; a failed job now offers "Open tool",
   "Open Clipper", "Open Video Studio" and so on, or no button where no page
-  starts it again.
+  starts it again. A failed upload opens its video, a failed channel analysis
+  opens Chat (where it is asked for), and the button no longer wears a retry
+  icon.
+- **Silence removal works on long, talky clips, and never goes out of sync.**
+  A cut that kept more than about 100 stretches of speech always failed
+  (ffmpeg's expression parser stops at 100 levels of nesting); the ranges are
+  now grouped, so any number works. And Ubuntu 26.04's ffmpeg 8.0.1 cuts the
+  picture but keeps all the sound, which made the result drift out of sync:
+  the Clipper now checks the installed ffmpeg before it cuts, saves the
+  clips uncut and says why, once per run. Installing ffmpeg 7.x or 8.1
+  fixes it, without a restart.
+- **Small wording fixes.** The Clipper's clip-count hint says "a 20-second
+  video" instead of "a 0-minute video", the download page says that Best
+  prefers 1080p (pick 1440p or 4K to go higher), and Activity names Video
+  Studio's "Listening to your audio" job.
 - **Save to folder waits for a slow drive.** Saving a large tool result to
   a USB or network drive said "Save failed" after 30 seconds while the copy
   went on and finished.

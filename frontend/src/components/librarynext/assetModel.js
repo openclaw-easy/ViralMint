@@ -246,6 +246,7 @@ export const JOB_ONLY_LABELS = {
   generate: "Smart Video",
   studio_plan: "Planning scenes",
   studio_voice: "Voicing scenes",
+  studio_audio: "Listening to your audio",
   batch_generate: "Batch videos",
   motion_render: "Motion render",
   motion_compose: "AI Compose",
@@ -437,6 +438,12 @@ export function pageForJob(job) {
   const ids = Array.isArray(input.video_ids) ? input.video_ids : []
   const one = input.downloaded_video_id || input.video_id || (ids.length === 1 ? ids[0] : null)
   if (type === "analyze" && one) return at(libraryItem(one))
+  // A channel analysis is asked for in chat (planner): the Library has nothing that starts one.
+  if (type === "analyze" && input.type === "channel_analysis") return { to: "/", name: "Chat" }
+  // An upload is started from its video's drawer: open that video, not the whole Library.
+  if (type === "upload" && input.generated_video_id) {
+    return at(`/videos?open=${encodeURIComponent(`gv:${input.generated_video_id}`)}`)
+  }
   return at(own(JOB_PAGES, type) ?? null)
 }
 

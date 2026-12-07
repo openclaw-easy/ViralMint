@@ -36,7 +36,7 @@ const TOOL_TYPES = [...Object.keys(PRODUCERS), ...Object.keys(JOB_ONLY_LABELS)].
 describe("pageForJob", () => {
   it("names a route App.jsx has, for every job type", () => {
     const inputs = [null, { type: "clip_extraction" }, { project_id: "p1" }, { downloaded_video_id: "d1" },
-      { video_ids: ["v1"] }]
+      { video_ids: ["v1"] }, { generated_video_id: "g1" }, { type: "channel_analysis" }]
     for (const job_type of [...BACKEND_JOB_TYPES, ...TOOL_TYPES]) {
       for (const input of inputs) {
         const page = pageForJob({ job_type, input_json: input ? JSON.stringify(input) : null })
@@ -54,6 +54,13 @@ describe("pageForJob", () => {
     expect(pageForJob({ job_type: "analyze", input_json: '{"video_ids":["v9"]}' }).to).toBe("/videos?open=dl%3Av9")
     expect(pageForJob({ job_type: "tool:no_such_tool" })).toBeNull()
     expect(pageForJob({ job_type: "something_else" })).toBeNull()
+  })
+
+  it("opens the uploaded video, and Chat for a channel analysis (asked for there)", () => {
+    expect(pageForJob({ job_type: "upload", input_json: '{"generated_video_id":"g7","platforms":["youtube"]}' }))
+      .toEqual({ to: "/videos?open=gv%3Ag7", name: "Library" })
+    expect(pageForJob({ job_type: "analyze", input_json: '{"url":"https://youtube.com/@x","type":"channel_analysis"}' }))
+      .toEqual({ to: "/", name: "Chat" })
   })
 })
 

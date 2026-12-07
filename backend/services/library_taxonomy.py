@@ -165,6 +165,7 @@ NON_LIBRARY_JOB_TYPES = frozenset({
     "tool:hook_analysis",  # structured text on the job row, no file
     "studio_plan",       # edits a Smart Video project; the render is the item
     "studio_voice",      # voice takes live in the Studio's take cache
+    "studio_audio",      # transcribes a Smart Video project's own audio (studio_audio.JOB_TYPE)
 })
 
 # ⚠️ `download` is deliberately NOT in that set even though a download JOB
