@@ -1709,6 +1709,10 @@ async def run_studio_author(job_id: str, brief: dict, user_id: str = "local", **
             user_settings = row.scalar_one_or_none()
         ai = get_ai_client(user_settings)
 
+        # A new install has no project until the studio is first opened; without
+        # it the check below misses GSAP and spends every repair pass on a
+        # composition that was right.
+        await asyncio.to_thread(StudioService._seed)
         assets_dir = StudioService.project_dir() / "assets"
         if brief.get("instruction") and not brief.get("current_html"):
             # Read the live file HERE, at run time, not when the request was

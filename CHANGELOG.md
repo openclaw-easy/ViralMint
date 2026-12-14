@@ -18,6 +18,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   in about a second instead of after a long wait.
 
 ### Fixed
+- **An agent's first motion graphic on a new install is accepted.** A
+  composition sent over MCP, or written by your AI provider, was checked
+  before the project folder existed, so the animation library counted as
+  missing and correct work was refused (and, with an AI provider, sent back
+  for repairs you paid for) until the Motion Graphics page had been opened
+  once.
+- **The macOS build no longer depends on a third-party download of ffprobe.**
+  It is built from FFmpeg's own source release, pinned by checksum.
 - **A video with no speech no longer stalls transcription.** A silent
   track, a hum, a test tone or steady noise used to keep Whisper busy for
   minutes (20 seconds of silence took up to 2.5 minutes, and could come back

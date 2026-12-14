@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Download a static ffprobe binary matching the host platform.
+# Get an ffprobe binary matching the host platform: downloaded on Linux and
+# Windows, built from source on macOS.
 #
 # Why: imageio_ffmpeg (our bundled ffmpeg source) only ships ffmpeg, not
 # ffprobe. Several backend services (thumbnail_service, ffmpeg_service,
@@ -27,18 +28,48 @@ fi
 
 case "$OS" in
   Darwin)
-    # osxexperts.net is maintained by the same author as evermeet.cx and
-    # publishes per-arch ffprobe zips. evermeet.cx itself only builds x86_64.
-    if [[ "$ARCH" == "arm64" ]]; then
-      URL="https://www.osxexperts.net/ffprobe71arm.zip"
-    else
-      URL="https://www.osxexperts.net/ffprobe71intel.zip"
+    # Built from FFmpeg's own source release, pinned by its SHA-256 (the same
+    # archive and checksum Homebrew's ffmpeg@7 formula uses). The third-party
+    # site that hosted ready-made macOS builds replaces its files with each
+    # FFmpeg release, so a pinned link there stopped working days after a
+    # release had used it. ffmpeg.org keeps every release. About two minutes;
+    # the result is LGPL, links only to macOS system libraries and runs on
+    # macOS 12 or later, on the architecture that builds it.
+    FF_VERSION="7.1.6"
+    FF_SHA256="d1406dea139dba8b99409d78222272fe25fe30cc5dad7e11c70874f45e4ed17f"
+    URL="https://ffmpeg.org/releases/ffmpeg-$FF_VERSION.tar.xz"
+    command -v cc >/dev/null 2>&1 && command -v make >/dev/null 2>&1 || {
+      echo "fetch-ffprobe.sh: building ffprobe needs the Xcode Command Line Tools (xcode-select --install)" >&2
+      exit 1
+    }
+    TMP="$(mktemp -d)"
+    trap 'rm -rf "$TMP"' EXIT
+    echo "==> Fetching the FFmpeg $FF_VERSION source from $URL"
+    curl -fL --retry 3 -o "$TMP/ffmpeg.tar.xz" "$URL"
+    GOT="$(shasum -a 256 "$TMP/ffmpeg.tar.xz" | awk '{print $1}')"
+    if [[ "$GOT" != "$FF_SHA256" ]]; then
+      echo "fetch-ffprobe.sh: $URL has SHA-256 $GOT, expected $FF_SHA256" >&2
+      exit 1
     fi
-    echo "==> Fetching macOS ffprobe ($ARCH) from $URL"
-    curl -fL --retry 3 -o "$VENDOR/ffprobe.zip" "$URL"
-    unzip -o -q "$VENDOR/ffprobe.zip" -d "$VENDOR"
-    rm "$VENDOR/ffprobe.zip"
+    tar -xJf "$TMP/ffmpeg.tar.xz" -C "$TMP"
+    echo "==> Building ffprobe ($ARCH)"
+    (
+      cd "$TMP/ffmpeg-$FF_VERSION"
+      export MACOSX_DEPLOYMENT_TARGET=12.0
+      # ffprobe only reads: no encoders, muxers, filters or devices. x86
+      # assembly needs nasm, which a build machine may not have, and speeds up
+      # decoding only.
+      ./configure --disable-programs --enable-ffprobe --disable-doc \
+        --disable-autodetect --enable-zlib --disable-network \
+        --disable-encoders --disable-muxers --disable-filters \
+        --disable-avdevice --disable-x86asm \
+        --extra-cflags=-mmacosx-version-min=12.0 \
+        --extra-ldflags=-mmacosx-version-min=12.0 >"$TMP/build.log" 2>&1 &&
+      make -j"$(sysctl -n hw.ncpu)" ffprobe >>"$TMP/build.log" 2>&1
+    ) || { tail -30 "$TMP/build.log" >&2; echo "fetch-ffprobe.sh: the ffprobe build failed" >&2; exit 1; }
+    cp "$TMP/ffmpeg-$FF_VERSION/ffprobe" "$VENDOR/ffprobe"
     chmod +x "$VENDOR/ffprobe"
+    "$VENDOR/ffprobe" -version | head -1
     ;;
 
   Linux)

@@ -316,3 +316,22 @@ async def test_a_refine_too_large_to_edit_says_so(compose_job, monkeypatch):
     states = await _run(monkeypatch, ai, brief={"instruction": "red accent",
                                                "aspect_ratio": "9:16"})
     assert any("too large to edit" in (st.get("current_step") or "") for st in states)
+
+
+async def test_the_project_is_prepared_before_the_first_check(compose_job, monkeypatch):
+    """On a new install the studio was never opened, so GSAP is not staged yet.
+    Checking first reported it missing, and every repair pass (a paid model
+    call on the user's key) went to a composition that was right."""
+    from backend.services.studio_service import StudioService
+    order = []
+    monkeypatch.setattr(StudioService, "_seed",
+                        classmethod(lambda cls: order.append("seed")))
+
+    async def issues(html, assets_dir=None):
+        order.append("check")
+        return []
+    monkeypatch.setattr(StudioService, "_all_issues", issues)
+    ai = StubAI(VALID)
+    await _run(monkeypatch, ai)
+    assert order[:2] == ["seed", "check"]
+    assert len(ai.calls) == 1

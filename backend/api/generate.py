@@ -377,6 +377,10 @@ async def motion_studio_submit(body: MotionSubmitRequest):
         raise HTTPException(status_code=400, detail="Composition too large (max 1 MB)")
 
     from backend.services.studio_service import StudioService
+    # The check links the project's assets/, and a new install has no project
+    # until the studio is first opened: GSAP was then "missing" for a correct
+    # composition, so an agent's first submission could never pass.
+    await asyncio.to_thread(StudioService._seed)
     issues = await StudioService._all_issues(html, StudioService.project_dir() / "assets")
     if issues:
         return {"ok": False, "issues": issues,
