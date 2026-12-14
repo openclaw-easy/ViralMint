@@ -1,43 +1,77 @@
 <div align="center">
 
-<img src="frontend/public/icon-192.png" alt="ViralMint" width="96" height="96" />
+<img src="frontend/public/icon-192.png" alt="ViralMint" width="80" height="80" />
 
 # ViralMint
 
-### The open-source edition of ViralMint: a local-first AI video editor for creators
+### The open-source Opus Clip alternative that runs on your own computer
 
-**Scout trends → clip long videos → build captioned shorts scene by scene → design motion graphics → polish with 22 local tools.**
+ViralMint turns long videos into captioned, upright clips. It is free software (AGPL-3.0): no watermark, no monthly limit, no telemetry. You bring your own AI key, or cut by hand without one.
 
-ViralMint comes in two editions: the ViralMint app (web and desktop, one account, pay as you go, no API keys) and the open-source edition on GitHub (AGPL-3.0, runs on your own API keys). This repository is the open-source edition: it runs on your machine with your own keys, nothing goes through a ViralMint server, and there is no telemetry. Use it as an open-source alternative to Opus Clip for turning long videos into shorts, with script-to-video, trend scouting and an MCP server in the same app.
+<img src="docs/demo/long-video-to-clip.webp" alt="Before and after: a 1962 film of a speech, and the upright captioned clip ViralMint cut from it" width="860" />
 
-<!-- Activity badges (top row) — auto-update from GitHub, so they reflect
-     real maintenance signal at a glance for awesome-list reviewers and new
-     visitors. -->
-[![Stars](https://img.shields.io/github/stars/openclaw-easy/ViralMint?style=for-the-badge&logo=github&color=yellow)](https://github.com/openclaw-easy/ViralMint/stargazers)
-[![Last commit](https://img.shields.io/github/last-commit/openclaw-easy/ViralMint?style=for-the-badge&color=brightgreen)](https://github.com/openclaw-easy/ViralMint/commits/main)
-[![Release](https://img.shields.io/github/v/release/openclaw-easy/ViralMint?style=for-the-badge&color=blue&label=latest)](https://github.com/openclaw-easy/ViralMint/releases)
-[![CI](https://img.shields.io/github/actions/workflow/status/openclaw-easy/ViralMint/ci.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=CI)](https://github.com/openclaw-easy/ViralMint/actions/workflows/ci.yml)
-[![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-blue?style=for-the-badge)](LICENSE)
+<sub>Real output of v1.4.0, not a mock-up: framed with the Crop tool, then cut and captioned in Clip Studio. Film: President Kennedy at Rice University, 12 September 1962, NASA, public domain. No endorsement implied.</sub>
 
+<a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.4.0/ViralMint-1.4.0-mac.dmg"><img src="https://img.shields.io/badge/Download%20for-Mac%20%28Apple%20chip%29%20282%20MB-d9744f?style=for-the-badge&logo=apple&logoColor=white" alt="Download for Mac (Apple chip) 282 MB" height="36"></a>
+<a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.4.0/ViralMint-1.4.0-mac-intel.dmg"><img src="https://img.shields.io/badge/Download%20for-Mac%20%28Intel%29%20315%20MB-d9744f?style=for-the-badge&logo=apple&logoColor=white" alt="Download for Mac (Intel) 315 MB" height="36"></a>
+<a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.4.0/ViralMint-1.4.0-win.zip"><img src="https://img.shields.io/badge/Download%20for-Windows%20312%20MB-d9744f?style=for-the-badge&logo=windows11&logoColor=white" alt="Download for Windows 312 MB" height="36"></a>
+<a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.4.0/ViralMint-1.4.0-linux.tar.gz"><img src="https://img.shields.io/badge/Download%20for-Linux%20412%20MB-d9744f?style=for-the-badge&logo=linux&logoColor=white" alt="Download for Linux 412 MB" height="36"></a>
+
+<!-- The badges auto-update from GitHub. Glama and AlternativeTo link this
+     project's entries there; awesome-list reviewers look for the license, CI
+     and release badges, so keep those. -->
+[![Stars](https://img.shields.io/github/stars/openclaw-easy/ViralMint?style=flat-square&logo=github&color=yellow)](https://github.com/openclaw-easy/ViralMint)
+[![Release](https://img.shields.io/github/v/release/openclaw-easy/ViralMint?style=flat-square&color=blue&label=latest)](https://github.com/openclaw-easy/ViralMint/releases)
+[![CI](https://img.shields.io/github/actions/workflow/status/openclaw-easy/ViralMint/ci.yml?branch=main&style=flat-square&logo=githubactions&logoColor=white&label=CI)](https://github.com/openclaw-easy/ViralMint/actions/workflows/ci.yml)
+[![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-blue?style=flat-square)](LICENSE)
 [![openclaw-easy/ViralMint MCP server](https://glama.ai/mcp/servers/openclaw-easy/ViralMint/badges/score.svg)](https://glama.ai/mcp/servers/openclaw-easy/ViralMint)
-<a href="https://alternativeto.net/software/viralmint/about/?utm_source=badge&utm_medium=referral"><img src="https://alternativeto.net/static/badges/badge-compact-color.svg" alt="ViralMint on AlternativeTo" height="40"></a>
+[![ViralMint on AlternativeTo](https://img.shields.io/badge/AlternativeTo-ViralMint-lightgrey?style=flat-square)](https://alternativeto.net/software/viralmint/about/)
 
-[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
-[![React 18](https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Platform](https://img.shields.io/badge/macOS%20%7C%20Windows%20%7C%20Linux-lightgrey?style=for-the-badge)](#-quick-start)
-
-[Quick Start](#-quick-start) • [Features](#-features) • [What's free](#-what-works-without-api-keys) • [BYOK](#-bring-your-own-keys-byok) • [Contributing](CONTRIBUTING.md)
+[Quick Start](#-quick-start) • [Features](#-features) • [What works without keys](#-what-works-without-api-keys) • [Use it from Claude Code](#-use-it-from-claude-code-codex-or-cursor-mcp) • [Contributing](CONTRIBUTING.md)
 
 **English** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
-<br/>
-
-<img src="docs/screenshots/clipper-bench.webp" alt="ViralMint Clip Studio — a cutting bench with a filmstrip timeline, speech lane and pending cuts" width="900" />
-
-<sub><i>Cut a long video into shorts on a real timeline — drag across its own frames, snap to sentence boundaries, or let the AI propose the moments. Scouting, transcription, a scene-by-scene video studio, motion graphics and 22 editing tools all run from the same app.</i></sub>
-
 </div>
+
+**The installers are not signed**, so your computer will warn you the first time. On a Mac, open ViralMint once, then go to System Settings → Privacy & Security and click **Open Anyway** ([Apple's steps](https://support.apple.com/en-us/102445)). On Windows, click **More info** → **Run anyway**.
+
+**Known fault in v1.4.0:** downloading from YouTube fails with "The page needs to be reloaded". It is fixed in the source and will be in the next release. Until then, install from source, or import a video file you already have.
+
+### Or let your coding agent install it from source
+
+Paste this into Claude Code, Codex or another agent that can run commands:
+
+```text
+Install ViralMint from https://github.com/openclaw-easy/ViralMint on this computer.
+
+1. Check that Git, Python 3.11 or 3.12, Node.js 18+ and FFmpeg are installed. Ask me
+   before you install anything that is missing.
+2. Clone the repository, create a virtual environment in it with that Python, and
+   install requirements.txt.
+3. Start `python run.py` in the background from that environment. The first start builds
+   the interface. Wait until http://localhost:16888 answers.
+4. Tell me to open the MCP page in ViralMint and give you the one-line command it shows,
+   so you can connect to it.
+
+Don't ask for API keys in this chat. I add them myself under Settings.
+```
+
+## Two editions
+
+This repository is the open-source edition. There is also a closed-source [ViralMint app](https://viralmint.net) for the web and the desktop. They share a clipping and editing core, and differ here:
+
+|  | This repository | ViralMint app |
+|---|---|---|
+| **License** | AGPL-3.0 | Closed source |
+| **You pay** | Your own AI provider, if you use one | ViralMint, per use, from a prepaid balance |
+| **API keys** | Yours | None to set up |
+| **Upright framing** | A crop box you draw, or blurred bars | Can also follow the speaker by itself |
+| **AI shorts, AI video clips, music videos, AI music** | No | Yes |
+| **Voice cloning** | No | Yes, on your computer |
+| **Installers** | Not signed | Signed and notarized on Mac |
+| **Best for** | People who want the code, their own keys and full control | People who want no setup |
+
+More detail: [the two editions compared](docs/hosted-vs-self-hosted.md).
 
 ---
 
@@ -48,7 +82,7 @@ ViralMint comes in two editions: the ViralMint app (web and desktop, one account
 
 |   |   |
 |---|---|
-| 🔒 **100% local** | SQLite, local Whisper, local FFmpeg. Your scripts, transcripts, downloads, and generated videos never leave your machine. |
+| 🔒 **Local first** | SQLite, local Whisper, local FFmpeg. Your videos, transcripts and projects are stored on your machine. When you use an AI feature, the text it needs goes straight to the provider you chose, and nowhere else. |
 | 🔑 **BYOK, no middleman** | Bring your own Anthropic / OpenAI / OpenRouter / YouTube / Pexels keys, or point it at any OpenAI-compatible server (Ollama, LM Studio, vLLM…). Encrypted at rest with Fernet (AES-128-CBC, HMAC-signed), sent straight to the provider — there is no ViralMint server in between. |
 | 🤖 **Agents, not a chat wrapper** | Purpose-built agents — Planner, Scout, Download, Analyzer and Generator — orchestrated by a streaming AI chat that actually runs the work. |
 | ✂️ **Clip, build, or design** | Three ways to a finished video: cut shorts from a long source on a real timeline, turn a script into a captioned video scene by scene, or author motion graphics with no footage at all. |
@@ -123,7 +157,7 @@ Two-way chat from your phone via **Telegram, WhatsApp, Discord, Slack** — conn
 <td width="50%" valign="top">
 
 ### ⬇️ Universal downloader
-yt-dlp under the hood — YouTube, TikTok, Bilibili, Instagram, Twitter/X, SoundCloud, Vimeo, and **1,800+ other sites**. No watermarks, no ads, no cap. Pick quality, container, subtitles, cover art and metadata; a stalled or failing download says why instead of hanging, and Cancel really stops it.
+yt-dlp under the hood — YouTube, TikTok, Bilibili, Instagram, Twitter/X, SoundCloud, Vimeo, and **1,800+ other sites**. No watermarks, no ads, no cap. (YouTube needs the source version until the release after v1.4.0.) Pick quality, container, subtitles, cover art and metadata; a stalled or failing download says why instead of hanging, and Cancel really stops it.
 
 </td>
 <td width="50%" valign="top">
@@ -181,9 +215,9 @@ python run.py
 
 The first run installs frontend deps, builds the SPA, starts the API, and opens your browser at **http://localhost:16888**.
 
-> 📦 **Prefer an installer?** Prebuilt apps for macOS, Windows and Linux are on the [Releases page](https://github.com/openclaw-easy/ViralMint/releases). On macOS, take `-mac.dmg` for **Apple Silicon** (M1 or later) or `-mac-intel.dmg` for an **Intel** Mac (from the first release that ships it; older releases are Apple Silicon only, so run from source as above).
+> 📦 **Prefer an installer?** The download buttons are at the top of this page, and every version is on the [Releases page](https://github.com/openclaw-easy/ViralMint/releases).
 
-> 💡 **No API key yet?** Open **Settings → AI Provider** after launch and paste an Anthropic, OpenAI, or OpenRouter key. OpenRouter is a single gateway to 300+ models — one key gets you Claude, GPT, Gemini, Llama, and Mistral. Prefer your own server? Pick **OpenAI-compatible** and enter its base URL (e.g. `http://localhost:11434/v1` for Ollama) and model name — no key needed for local servers. Edge TTS, Whisper, FFmpeg, and yt-dlp all work offline with zero configuration.
+> 💡 **No API key yet?** Open **Settings → AI Provider** after launch and paste an Anthropic, OpenAI, or OpenRouter key. OpenRouter is a single gateway to 300+ models — one key gets you Claude, GPT, Gemini, Llama, and Mistral. Prefer your own server? Pick **OpenAI-compatible** and enter its base URL (e.g. `http://localhost:11434/v1` for Ollama) and model name — no key needed for local servers. Edge TTS, Whisper, FFmpeg and yt-dlp need no key at all (Edge TTS and yt-dlp use the internet; Whisper downloads its model once).
 
 ### Build a desktop app from source (optional)
 
@@ -212,6 +246,12 @@ ViralMint serves the [Model Context Protocol](https://modelcontextprotocol.io) a
 - **Token-gated.** Every request needs the Bearer token from the /mcp page (stored at `<data dir>/mcp_token`; rotate it there). The page only shows the token to a browser on the same computer, even in LAN mode.
 - **File-path tools read files on the machine running ViralMint.** That's what lets an agent say *"caption ~/Desktop/clip.mp4"* — and why the token deserves the same care as an SSH key.
 - **Nothing is posted for you.** No MCP tool uploads or publishes; you post the finished video yourself.
+
+**Motion graphics from Claude Code.** The agent writes the animation itself, ViralMint checks it, sends back what is wrong, and renders it on your computer. No AI key is needed, because your agent is the author. Claude Code made this one through the MCP server:
+
+<img src="docs/demo/motion-from-claude-code.webp" alt="An animated title made by Claude Code through the ViralMint MCP server" width="640" />
+
+Install the engine once under Settings → Motion Graphics (about 340 MB). In v1.4.0, also open the Motion Graphics page once before your agent starts; the source no longer needs that.
 
 ---
 

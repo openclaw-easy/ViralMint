@@ -1,39 +1,77 @@
 <div align="center">
 
-<img src="frontend/public/icon-192.png" alt="ViralMint" width="96" height="96" />
+<img src="frontend/public/icon-192.png" alt="ViralMint" width="80" height="80" />
 
 # ViralMint
 
-### クリエイターのためのオープンソース・ローカルファーストな動画パイプライン
+### 自分のパソコンで動く、オープンソースの Opus Clip 代替
 
-**トレンド発掘 → 長尺動画をクリップ → キャプション付きショートをシーンごとに組み立て → モーショングラフィックスを設計 → 22のローカルツールで仕上げ。**
-すべて自分のマシン上で。自分の API キーを使用。間に SaaS なし。テレメトリなし。
+ViralMint は長い動画を、字幕付きの縦型クリップに切り出します。フリーソフトウェア（AGPL-3.0）で、透かしなし、月ごとの制限なし、利用データの収集なし。AI 機能には自分のキーを使います。AI を使わず手動で切ることもできます。
 
-<!-- Activity badges (top row) — auto-update from GitHub, so they reflect
-     real maintenance signal at a glance for awesome-list reviewers and new
-     visitors. -->
-[![Stars](https://img.shields.io/github/stars/openclaw-easy/ViralMint?style=for-the-badge&logo=github&color=yellow)](https://github.com/openclaw-easy/ViralMint/stargazers)
-[![Last commit](https://img.shields.io/github/last-commit/openclaw-easy/ViralMint?style=for-the-badge&color=brightgreen)](https://github.com/openclaw-easy/ViralMint/commits/main)
-[![Release](https://img.shields.io/github/v/release/openclaw-easy/ViralMint?style=for-the-badge&color=blue&label=latest)](https://github.com/openclaw-easy/ViralMint/releases)
-[![CI](https://img.shields.io/github/actions/workflow/status/openclaw-easy/ViralMint/ci.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=CI)](https://github.com/openclaw-easy/ViralMint/actions/workflows/ci.yml)
-[![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-blue?style=for-the-badge)](LICENSE)
+<img src="docs/demo/long-video-to-clip.webp" alt="ビフォーアフター：1962年の演説フィルムと、ViralMint が切り出した字幕付き縦型クリップ" width="860" />
 
-[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
-[![React 18](https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Platform](https://img.shields.io/badge/macOS%20%7C%20Windows%20%7C%20Linux-lightgrey?style=for-the-badge)](#-クイックスタート)
+<sub>合成イメージではなく v1.4.0 の実際の出力です。Crop ツールで構図を決め、Clip Studio で切り出して字幕を付けました。フィルム：ライス大学でのケネディ大統領、1962年9月12日、NASA、パブリックドメイン。推奨や提携を示すものではありません。</sub>
 
-[クイックスタート](#-クイックスタート) • [機能](#-機能) • [無料で使えるもの](#-api-キーなしで動くもの) • [BYOK](#-自分のキーを使う-byok) • [コントリビュート](CONTRIBUTING.md)
+<a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.4.0/ViralMint-1.4.0-mac.dmg"><img src="https://img.shields.io/badge/%E3%83%80%E3%82%A6%E3%83%B3%E3%83%AD%E3%83%BC%E3%83%89-Mac%EF%BC%88Apple%20%E3%82%B7%E3%83%AA%E3%82%B3%E3%83%B3%EF%BC%89%20282%20MB-d9744f?style=for-the-badge&logo=apple&logoColor=white" alt="ダウンロード Mac（Apple シリコン） 282 MB" height="36"></a>
+<a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.4.0/ViralMint-1.4.0-mac-intel.dmg"><img src="https://img.shields.io/badge/%E3%83%80%E3%82%A6%E3%83%B3%E3%83%AD%E3%83%BC%E3%83%89-Mac%EF%BC%88Intel%EF%BC%89%20315%20MB-d9744f?style=for-the-badge&logo=apple&logoColor=white" alt="ダウンロード Mac（Intel） 315 MB" height="36"></a>
+<a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.4.0/ViralMint-1.4.0-win.zip"><img src="https://img.shields.io/badge/%E3%83%80%E3%82%A6%E3%83%B3%E3%83%AD%E3%83%BC%E3%83%89-Windows%20312%20MB-d9744f?style=for-the-badge&logo=windows11&logoColor=white" alt="ダウンロード Windows 312 MB" height="36"></a>
+<a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.4.0/ViralMint-1.4.0-linux.tar.gz"><img src="https://img.shields.io/badge/%E3%83%80%E3%82%A6%E3%83%B3%E3%83%AD%E3%83%BC%E3%83%89-Linux%20412%20MB-d9744f?style=for-the-badge&logo=linux&logoColor=white" alt="ダウンロード Linux 412 MB" height="36"></a>
+
+<!-- The badges auto-update from GitHub. Glama and AlternativeTo link this
+     project's entries there; awesome-list reviewers look for the license, CI
+     and release badges, so keep those. -->
+[![Stars](https://img.shields.io/github/stars/openclaw-easy/ViralMint?style=flat-square&logo=github&color=yellow)](https://github.com/openclaw-easy/ViralMint)
+[![Release](https://img.shields.io/github/v/release/openclaw-easy/ViralMint?style=flat-square&color=blue&label=latest)](https://github.com/openclaw-easy/ViralMint/releases)
+[![CI](https://img.shields.io/github/actions/workflow/status/openclaw-easy/ViralMint/ci.yml?branch=main&style=flat-square&logo=githubactions&logoColor=white&label=CI)](https://github.com/openclaw-easy/ViralMint/actions/workflows/ci.yml)
+[![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-blue?style=flat-square)](LICENSE)
+[![openclaw-easy/ViralMint MCP server](https://glama.ai/mcp/servers/openclaw-easy/ViralMint/badges/score.svg)](https://glama.ai/mcp/servers/openclaw-easy/ViralMint)
+[![ViralMint on AlternativeTo](https://img.shields.io/badge/AlternativeTo-ViralMint-lightgrey?style=flat-square)](https://alternativeto.net/software/viralmint/about/)
+
+[クイックスタート](#-クイックスタート) • [機能](#-機能) • [キーなしで動くもの](#-api-キーなしで動くもの) • [コントリビュート](CONTRIBUTING.md)
 
 [English](README.md) · [简体中文](README.zh-CN.md) · **日本語**
 
-<br/>
-
-<img src="docs/screenshots/clipper-bench.webp" alt="ViralMint Clip Studio — a cutting bench with a filmstrip timeline, speech lane and pending cuts" width="900" />
-
-<sub><i>長尺動画を本物のタイムラインでショートに — 元動画のフレームをドラッグし、文の境界にスナップし、あるいは AI に提案させる。トレンド発掘・文字起こし・台本からのストック映像動画生成・モーショングラフィックス・22の編集ツールまで、すべて同じアプリの中で動きます。</i></sub>
-
 </div>
+
+**インストーラーは署名されていません。** そのため初回起動時に警告が出ます。Mac では ViralMint を一度開いてから、「システム設定 → プライバシーとセキュリティ」で**このまま開く**をクリックします（[Apple の手順](https://support.apple.com/ja-jp/102445)）。Windows では**詳細情報** → **実行**をクリックします。
+
+**v1.4.0 の既知の不具合：** YouTube からのダウンロードが “The page needs to be reloaded” で失敗します。ソースでは修正済みで、次のリリースに入ります。それまではソースからインストールするか、手元の動画ファイルを読み込んでください。
+
+### コーディングエージェントにソースからインストールさせる
+
+Claude Code や Codex など、コマンドを実行できるエージェントに次の文を貼り付けます：
+
+```text
+Install ViralMint from https://github.com/openclaw-easy/ViralMint on this computer.
+
+1. Check that Git, Python 3.11 or 3.12, Node.js 18+ and FFmpeg are installed. Ask me
+   before you install anything that is missing.
+2. Clone the repository, create a virtual environment in it with that Python, and
+   install requirements.txt.
+3. Start `python run.py` in the background from that environment. The first start builds
+   the interface. Wait until http://localhost:16888 answers.
+4. Tell me to open the MCP page in ViralMint and give you the one-line command it shows,
+   so you can connect to it.
+
+Don't ask for API keys in this chat. I add them myself under Settings.
+```
+
+## 2つのエディション
+
+このリポジトリはオープンソース版です。ほかに、ウェブとデスクトップで使えるクローズドソースの [ViralMint アプリ](https://viralmint.net)があります。切り出しと編集の中核は共通で、違いは次のとおりです：
+
+|  | このリポジトリ | ViralMint アプリ |
+|---|---|---|
+| **ライセンス** | AGPL-3.0 | クローズドソース |
+| **支払い** | AI を使う場合のみ、自分のプロバイダーへ | 使った分だけ、前払い残高から |
+| **API キー** | 自分のもの | 設定不要 |
+| **縦型の構図** | 自分で描く切り抜き枠、またはぼかし背景 | 話している人を自動で追うことも可能 |
+| **AI ショート、AI 動画クリップ、ミュージックビデオ、AI 音楽** | なし | あり |
+| **音声クローン** | なし | あり（自分のパソコン上で動作） |
+| **インストーラー** | 署名なし | Mac 版は署名・公証済み |
+| **向いている人** | コードと自分のキーで、すべて自分で管理したい人 | 設定なしで使いたい人 |
+
+詳細（英語）：[2つのエディションの比較](docs/hosted-vs-self-hosted.md)。
 
 ---
 
@@ -44,7 +82,7 @@
 
 |   |   |
 |---|---|
-| 🔒 **100% ローカル** | SQLite、ローカル Whisper、ローカル FFmpeg。台本・文字起こし・ダウンロード・生成動画はマシンの外に出ません。 |
+| 🔒 **ローカル優先** | SQLite、ローカル Whisper、ローカル FFmpeg。動画・文字起こし・プロジェクトは自分のパソコンに保存されます。AI 機能を使うときは、必要なテキストが選んだプロバイダーへ直接送られ、それ以外には送られません。 |
 | 🔑 **BYOK、仲介者なし** | 自分の Anthropic / OpenAI / OpenRouter / YouTube / Pexels キーを使用（OpenAI 互換サーバー — Ollama・LM Studio・vLLM など — にも接続可能）。Fernet（AES-128-CBC + HMAC-SHA256）で暗号化して保存し、プロバイダーへ直接送信 — 間に ViralMint のサーバーはありません。 |
 | 🤖 **チャットのラッパーではなくエージェント** | 目的特化型のエージェント群 — Planner、Scout、Download、Analyzer、Generator — を、実際に処理を実行するストリーミング AI チャットがオーケストレーションします。 |
 | ✂️ **切る・組み立てる・設計する** | 完成動画への3つの道: 本物のタイムラインで長尺動画からショートを切り出す、台本をシーンごとにキャプション付き動画に仕上げる、あるいは映像を一切使わずにモーショングラフィックスを作る。 |
@@ -119,7 +157,7 @@
 <td width="50%" valign="top">
 
 ### ⬇️ ユニバーサルダウンローダー
-内部は yt-dlp — YouTube・TikTok・Bilibili・Instagram・Twitter/X・SoundCloud・Vimeo、その他 **1,800以上のサイト** に対応。ウォーターマークなし、広告なし、上限なし。
+内部は yt-dlp — YouTube・TikTok・Bilibili・Instagram・Twitter/X・SoundCloud・Vimeo、その他 **1,800以上のサイト** に対応。ウォーターマークなし、広告なし、上限なし。（v1.4.0 の次のリリースまで、YouTube のダウンロードにはソース版が必要です。）
 
 </td>
 <td width="50%" valign="top">
@@ -176,9 +214,9 @@ python run.py
 
 初回起動時に、フロントエンドの依存関係をインストールし、SPA をビルドし、API を起動して、ブラウザで **http://localhost:16888** を開きます。
 
-> 📦 **インストーラーを使いたい場合:** macOS・Windows・Linux 向けのビルド済みアプリは [Releases ページ](https://github.com/openclaw-easy/ViralMint/releases) にあります。macOS では、**Apple Silicon**（M1 以降）は `-mac.dmg`、**Intel** Mac は `-mac-intel.dmg` を選んでください（それを含む最初のリリース以降。それより前のリリースは Apple Silicon 専用なので、上記の手順でソースから実行してください）。
+> 📦 **インストーラーを使いたい場合:** ダウンロードボタンはこのページの先頭にあります。すべてのバージョンは [Releases ページ](https://github.com/openclaw-easy/ViralMint/releases)にあります。
 
-> 💡 **まだ API キーがない？** 起動後に **Settings → AI Provider** を開き、Anthropic・OpenAI・OpenRouter のキーを貼り付けてください。OpenRouter は300以上のモデルへの統一ゲートウェイで、1つのキーで Claude・GPT・Gemini・Llama・Mistral を利用できます。自前のサーバーを使う場合は **OpenAI-compatible** を選び、Base URL（Ollama なら `http://localhost:11434/v1`）とモデル名を入力してください。ローカルサーバーならキーは不要です。Edge TTS・Whisper・FFmpeg・yt-dlp はすべて設定不要でオフライン動作します。
+> 💡 **まだ API キーがない？** 起動後に **Settings → AI Provider** を開き、Anthropic・OpenAI・OpenRouter のキーを貼り付けてください。OpenRouter は300以上のモデルへの統一ゲートウェイで、1つのキーで Claude・GPT・Gemini・Llama・Mistral を利用できます。自前のサーバーを使う場合は **OpenAI-compatible** を選び、Base URL（Ollama なら `http://localhost:11434/v1`）とモデル名を入力してください。ローカルサーバーならキーは不要です。Edge TTS・Whisper・FFmpeg・yt-dlp にキーは不要です（Edge TTS と yt-dlp はインターネットを使い、Whisper は初回にモデルをダウンロードします）。
 
 ### ソースからデスクトップアプリをビルド（任意）
 
@@ -207,6 +245,12 @@ ViralMint は `http://127.0.0.1:16888/mcp/` で [Model Context Protocol](https:/
 - **トークンで保護。** すべてのリクエストに /mcp ページの Bearer トークンが必要です（`<データフォルダ>/mcp_token` に保存、同ページでローテーション可能）。LAN モードでも、トークンは同じコンピューター上のブラウザにしか表示されません。
 - **ファイルパス系ツールは ViralMint を動かしているマシン上のファイルを読みます。** だからエージェントが *「~/Desktop/clip.mp4 に字幕を付けて」* と言えるのであり、トークンは SSH 鍵と同じように扱ってください。
 - **勝手に投稿はしません。** MCP ツールがアップロードや公開をすることはなく、完成した動画は自分で投稿します。
+
+**Claude Code からモーショングラフィックス。** アニメーションはエージェント自身が書き、ViralMint が検査して問題点を返し、あなたのパソコンでレンダリングします。書き手はエージェントなので、AI キーは不要です。これは Claude Code が MCP サーバー経由で作ったものです：
+
+<img src="docs/demo/motion-from-claude-code.webp" alt="Claude Code が ViralMint の MCP サーバー経由で作ったアニメーションタイトル" width="640" />
+
+最初に「設定 → Motion Graphics」でエンジンをインストールします（約 340 MB）。v1.4.0 では、エージェントが始める前に Motion Graphics ページを一度開く必要もあります。ソース版では不要です。
 
 ---
 
@@ -385,7 +429,7 @@ ViralMint は **GNU Affero General Public License v3.0**（[LICENSE](LICENSE)）
 
 ### 🙋 セルフホストしたくない？
 
-**[viralmint.net](https://viralmint.net)** にホスト版のビルドもあります — 発掘・分析・生成のエンジンは同じで、署名・公証済み、設定する API キーもありません（BYOK の代わりにプリペイドクレジット）。クローズドソースで — 自分でキーやインストールを管理したくない人向けの、異なるトレードオフです。詳しい比較と FAQ: **[docs/hosted-vs-self-hosted.md](docs/hosted-vs-self-hosted.md)**。ホスト版でよく使われる入口: [YouTube AI クリップ抽出](https://viralmint.net/youtube-clip-extractor/)、[YouTube 動画ダウンローダー](https://viralmint.net/tools/video-downloader/youtube/)、[AI 字幕ジェネレーター](https://viralmint.net/tools/ai-caption-generator/)、[AI 動画ジェネレーター](https://viralmint.net/tools/ai-video-generator/)。それ以外は、必要なものはすべてここにあります — 読み進めて `python run.py` を実行してください。
+もう一つのエディションは **[ViralMint アプリ](https://viralmint.net)** です（ウェブとデスクトップ、アカウントは共通、使った分だけの支払い、API キー不要）。クローズドソースで、AI ショート、AI 動画クリップ、自分の曲からのミュージックビデオ、AI 音楽、パソコン上で動く音声クローン、ホスト型の MCP サーバーが加わります。詳しい比較（英語）：**[docs/hosted-vs-self-hosted.md](docs/hosted-vs-self-hosted.md)**。よく使われるページ：[AI クリッパー](https://viralmint.net/ai-clipper/)、[Video Studio](https://viralmint.net/video-studio/)、[ミュージックビデオ生成](https://viralmint.net/ai-music-video-generator/)、[MCP サーバー](https://viralmint.net/mcp/)。
 
 ---
 

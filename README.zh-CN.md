@@ -1,39 +1,77 @@
 <div align="center">
 
-<img src="frontend/public/icon-192.png" alt="ViralMint" width="96" height="96" />
+<img src="frontend/public/icon-192.png" alt="ViralMint" width="80" height="80" />
 
 # ViralMint
 
-### 面向创作者的开源、本地优先视频流水线
+### 在你自己电脑上运行的开源 Opus Clip 替代品
 
-**发现趋势 → 切片长视频 → 逐个场景搭建带字幕的短视频 → 设计动态图形 → 用 22 个本地工具精修。**
-全部在你自己的机器上运行。自带 API 密钥。中间没有任何 SaaS。零遥测。
+ViralMint 把长视频剪成带字幕的竖屏短片。它是自由软件（AGPL-3.0）：没有水印，没有每月限额，不收集任何使用数据。AI 功能用你自己的密钥；不用 AI，也可以手动剪。
 
-<!-- Activity badges (top row) — auto-update from GitHub, so they reflect
-     real maintenance signal at a glance for awesome-list reviewers and new
-     visitors. -->
-[![Stars](https://img.shields.io/github/stars/openclaw-easy/ViralMint?style=for-the-badge&logo=github&color=yellow)](https://github.com/openclaw-easy/ViralMint/stargazers)
-[![Last commit](https://img.shields.io/github/last-commit/openclaw-easy/ViralMint?style=for-the-badge&color=brightgreen)](https://github.com/openclaw-easy/ViralMint/commits/main)
-[![Release](https://img.shields.io/github/v/release/openclaw-easy/ViralMint?style=for-the-badge&color=blue&label=latest)](https://github.com/openclaw-easy/ViralMint/releases)
-[![CI](https://img.shields.io/github/actions/workflow/status/openclaw-easy/ViralMint/ci.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=CI)](https://github.com/openclaw-easy/ViralMint/actions/workflows/ci.yml)
-[![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-blue?style=for-the-badge)](LICENSE)
+<img src="docs/demo/long-video-to-clip.webp" alt="前后对比：1962 年的演讲影片，以及 ViralMint 从中剪出的带字幕竖屏短片" width="860" />
 
-[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
-[![React 18](https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Platform](https://img.shields.io/badge/macOS%20%7C%20Windows%20%7C%20Linux-lightgrey?style=for-the-badge)](#-快速开始)
+<sub>这是 v1.4.0 的真实输出，不是效果图：先用「裁剪画面」工具取景，再在 Clip Studio 里剪切并加字幕。影片：肯尼迪总统在莱斯大学的演讲，1962 年 9 月 12 日，NASA，公有领域。不代表任何形式的背书。</sub>
 
-[快速开始](#-快速开始) • [功能特性](#-功能特性) • [免费能力](#-无需-api-密钥即可使用的功能) • [BYOK](#-自带密钥-byok) • [参与贡献](CONTRIBUTING.md)
+<a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.4.0/ViralMint-1.4.0-mac.dmg"><img src="https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD-Mac%EF%BC%88Apple%20%E8%8A%AF%E7%89%87%EF%BC%89%20282%20MB-d9744f?style=for-the-badge&logo=apple&logoColor=white" alt="下载 Mac（Apple 芯片） 282 MB" height="36"></a>
+<a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.4.0/ViralMint-1.4.0-mac-intel.dmg"><img src="https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD-Mac%EF%BC%88Intel%EF%BC%89%20315%20MB-d9744f?style=for-the-badge&logo=apple&logoColor=white" alt="下载 Mac（Intel） 315 MB" height="36"></a>
+<a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.4.0/ViralMint-1.4.0-win.zip"><img src="https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD-Windows%20312%20MB-d9744f?style=for-the-badge&logo=windows11&logoColor=white" alt="下载 Windows 312 MB" height="36"></a>
+<a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.4.0/ViralMint-1.4.0-linux.tar.gz"><img src="https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD-Linux%20412%20MB-d9744f?style=for-the-badge&logo=linux&logoColor=white" alt="下载 Linux 412 MB" height="36"></a>
+
+<!-- The badges auto-update from GitHub. Glama and AlternativeTo link this
+     project's entries there; awesome-list reviewers look for the license, CI
+     and release badges, so keep those. -->
+[![Stars](https://img.shields.io/github/stars/openclaw-easy/ViralMint?style=flat-square&logo=github&color=yellow)](https://github.com/openclaw-easy/ViralMint)
+[![Release](https://img.shields.io/github/v/release/openclaw-easy/ViralMint?style=flat-square&color=blue&label=latest)](https://github.com/openclaw-easy/ViralMint/releases)
+[![CI](https://img.shields.io/github/actions/workflow/status/openclaw-easy/ViralMint/ci.yml?branch=main&style=flat-square&logo=githubactions&logoColor=white&label=CI)](https://github.com/openclaw-easy/ViralMint/actions/workflows/ci.yml)
+[![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-blue?style=flat-square)](LICENSE)
+[![openclaw-easy/ViralMint MCP server](https://glama.ai/mcp/servers/openclaw-easy/ViralMint/badges/score.svg)](https://glama.ai/mcp/servers/openclaw-easy/ViralMint)
+[![ViralMint on AlternativeTo](https://img.shields.io/badge/AlternativeTo-ViralMint-lightgrey?style=flat-square)](https://alternativeto.net/software/viralmint/about/)
+
+[快速开始](#-快速开始) • [功能特性](#-功能特性) • [无需密钥的功能](#-无需-api-密钥即可使用的功能) • [在 Claude Code 里使用](#-在-claude-codecodex-或-cursor-里使用mcp) • [参与贡献](CONTRIBUTING.md)
 
 [English](README.md) · **简体中文** · [日本語](README.ja.md)
 
-<br/>
-
-<img src="docs/screenshots/clipper-bench.webp" alt="ViralMint Clip Studio — a cutting bench with a filmstrip timeline, speech lane and pending cuts" width="900" />
-
-<sub><i>在真正的时间轴上把长视频切成短视频——在它自己的帧上拖拽、吸附到句子边界，或者让 AI 先提议。发现选题、转写、按场景编辑的视频工作室、动态图形与 22 个剪辑工具，全都在同一个应用里。</i></sub>
-
 </div>
+
+**安装包没有签名**，第一次打开时系统会提示警告。Mac：先打开一次 ViralMint，再到「系统设置 → 隐私与安全性」点击**仍要打开**（[Apple 官方说明](https://support.apple.com/zh-cn/102445)）。Windows：点击**更多信息** → **仍要运行**。
+
+**v1.4.0 的已知问题：** 从 YouTube 下载会失败，提示 “The page needs to be reloaded”。源码里已经修好，会随下一个版本发布。在那之前，请从源码安装，或者导入你已有的视频文件。
+
+### 也可以让编程智能体替你从源码安装
+
+把下面这段粘贴给 Claude Code、Codex 或其他能执行命令的智能体：
+
+```text
+Install ViralMint from https://github.com/openclaw-easy/ViralMint on this computer.
+
+1. Check that Git, Python 3.11 or 3.12, Node.js 18+ and FFmpeg are installed. Ask me
+   before you install anything that is missing.
+2. Clone the repository, create a virtual environment in it with that Python, and
+   install requirements.txt.
+3. Start `python run.py` in the background from that environment. The first start builds
+   the interface. Wait until http://localhost:16888 answers.
+4. Tell me to open the MCP page in ViralMint and give you the one-line command it shows,
+   so you can connect to it.
+
+Don't ask for API keys in this chat. I add them myself under Settings.
+```
+
+## 两个版本
+
+本仓库是开源版。另外还有闭源的 [ViralMint 应用](https://viralmint.net)，提供网页版和桌面版。两者共用剪辑核心，区别如下：
+
+|  | 本仓库 | ViralMint 应用 |
+|---|---|---|
+| **许可证** | AGPL-3.0 | 闭源 |
+| **费用** | 只付给你自己的 AI 服务商（如果使用） | 按次计费，从预付余额中扣除 |
+| **API 密钥** | 用你自己的 | 无需配置 |
+| **竖屏取景** | 自己画裁剪框，或用模糊边填充 | 还可以自动跟随说话的人 |
+| **AI 短片、AI 视频片段、音乐视频、AI 音乐** | 无 | 有 |
+| **声音克隆** | 无 | 有，在你的电脑上运行 |
+| **安装包** | 未签名 | Mac 版已签名并公证 |
+| **适合** | 想要源码、自己的密钥和完全掌控的人 | 不想做任何配置的人 |
+
+详细说明（英文）：[两个版本的对比](docs/hosted-vs-self-hosted.md)。
 
 ---
 
@@ -44,7 +82,7 @@
 
 |   |   |
 |---|---|
-| 🔒 **100% 本地** | SQLite、本地 Whisper、本地 FFmpeg。你的脚本、转写、下载和生成的视频永不离开你的机器。 |
+| 🔒 **本地优先** | SQLite、本地 Whisper、本地 FFmpeg。视频、转写和项目都保存在你的电脑上。使用 AI 功能时，所需的文字会直接发给你选择的服务商，不会发往别处。 |
 | 🔑 **BYOK，无中间商** | 使用你自己的 Anthropic / OpenAI / OpenRouter / YouTube / Pexels 密钥（也可以接入任何兼容 OpenAI 接口的服务器，如 Ollama、LM Studio、vLLM），落盘时以 Fernet（AES-128-CBC + HMAC-SHA256）加密，直接发往服务提供方——中间没有任何 ViralMint 服务器。 |
 | 🤖 **是智能体架构，不是套壳聊天** | 各司其职的智能体——Planner、Scout、Download、Analyzer 和 Generator——由一个真正会去执行工作的流式 AI 对话统一编排。 |
 | ✂️ **剪、搭建或设计** | 通往成片的三条路：在真正的时间轴上从长视频剪出短视频；把脚本逐个场景做成带字幕的视频；或者完全不用素材，直接创作动态图形。 |
@@ -119,7 +157,7 @@
 <td width="50%" valign="top">
 
 ### ⬇️ 通用下载器
-底层由 yt-dlp 驱动——支持 YouTube、TikTok、Bilibili、Instagram、Twitter/X、SoundCloud、Vimeo，以及 **1,800+ 其他站点**。无水印、无广告、不限量。
+底层由 yt-dlp 驱动——支持 YouTube、TikTok、Bilibili、Instagram、Twitter/X、SoundCloud、Vimeo，以及 **1,800+ 其他站点**。无水印、无广告、不限量。（v1.4.0 之后的版本发布前，下载 YouTube 需要从源码运行。）
 
 </td>
 <td width="50%" valign="top">
@@ -176,9 +214,9 @@ python run.py
 
 首次运行会安装前端依赖、构建 SPA、启动 API，并在浏览器中打开 **http://localhost:16888**。
 
-> 📦 **想用安装包？** macOS、Windows 和 Linux 的预构建应用在 [Releases 页面](https://github.com/openclaw-easy/ViralMint/releases)。macOS 上，**Apple Silicon**（M1 及更新机型）请下载 `-mac.dmg`，**Intel** Mac 请下载 `-mac-intel.dmg`（从首个提供它的版本开始；更早的版本仅支持 Apple Silicon，请按上面的步骤从源码运行）。
+> 📦 **想用安装包？** 下载按钮在本页顶部，所有版本都在 [Releases 页面](https://github.com/openclaw-easy/ViralMint/releases)。
 
-> 💡 **还没有 API 密钥？** 启动后打开「设置 → AI 提供方」，粘贴一个 Anthropic、OpenAI 或 OpenRouter 密钥即可。OpenRouter 是通往 300+ 模型的单一网关——一把密钥就能用上 Claude、GPT、Gemini、Llama 和 Mistral。想用自己的服务器？选择 **OpenAI-compatible**，填入它的 Base URL（例如 Ollama 的 `http://localhost:11434/v1`）和模型名即可，本地服务器无需密钥。Edge TTS、Whisper、FFmpeg 和 yt-dlp 无需任何配置即可离线工作。
+> 💡 **还没有 API 密钥？** 启动后打开「设置 → AI 提供方」，粘贴一个 Anthropic、OpenAI 或 OpenRouter 密钥即可。OpenRouter 是通往 300+ 模型的单一网关——一把密钥就能用上 Claude、GPT、Gemini、Llama 和 Mistral。想用自己的服务器？选择 **OpenAI-compatible**，填入它的 Base URL（例如 Ollama 的 `http://localhost:11434/v1`）和模型名即可，本地服务器无需密钥。Edge TTS、Whisper、FFmpeg 和 yt-dlp 完全不需要密钥（Edge TTS 和 yt-dlp 需要联网；Whisper 会下载一次模型）。
 
 ### 从源码构建桌面应用（可选）
 
@@ -207,6 +245,12 @@ ViralMint 在 `http://127.0.0.1:16888/mcp/` 提供 [Model Context Protocol](http
 - **令牌保护。** 每个请求都需要 /mcp 页面上的 Bearer 令牌（保存在 `<数据目录>/mcp_token`，可在该页面轮换）。即使在局域网模式下，页面也只向同一台电脑上的浏览器显示令牌。
 - **文件路径类工具读取运行 ViralMint 那台机器上的文件。** 正因如此智能体才能说 *“给 ~/Desktop/clip.mp4 加字幕”*——也因此这个令牌应当像 SSH 密钥一样小心保管。
 - **不会替你发布任何内容。** 没有任何 MCP 工具会上传或发布；成片由你自己发布。
+
+**用 Claude Code 做动态图形。** 动画由智能体自己编写，ViralMint 负责检查、指出问题，并在你的电脑上渲染。作者就是你的智能体，所以不需要 AI 密钥。下面这段就是 Claude Code 通过 MCP 服务器做出来的：
+
+<img src="docs/demo/motion-from-claude-code.webp" alt="Claude Code 通过 ViralMint 的 MCP 服务器制作的动态标题" width="640" />
+
+先在「设置 → Motion Graphics」里安装一次引擎（约 340 MB）。在 v1.4.0 里，智能体开始之前还需要先打开一次 Motion Graphics 页面；从源码运行则不需要。
 
 ---
 
@@ -385,7 +429,7 @@ ViralMint 采用 **GNU Affero 通用公共许可证 v3.0（AGPL-3.0）** 授权�
 
 ### 🙋 不想自托管？
 
-在 **[viralmint.net](https://viralmint.net)** 也有一个托管版本——同一套「发现 + 分析 + 生成」引擎，已签名并公证，无需接入任何 API 密钥（用预付额度替代 BYOK）。它是闭源的——对于宁愿不折腾自己密钥与安装的人，这是另一套取舍。完整对比 + FAQ：**[docs/hosted-vs-self-hosted.md](docs/hosted-vs-self-hosted.md)**。托管版最常用的入口：[YouTube AI 切片工具](https://viralmint.net/youtube-clip-extractor/)、[YouTube 视频下载器](https://viralmint.net/tools/video-downloader/youtube/)、[AI 字幕生成器](https://viralmint.net/tools/ai-caption-generator/) 和 [AI 视频生成器](https://viralmint.net/tools/ai-video-generator/)。否则，你需要的一切都在这里——继续往下读，然后 `python run.py`。
+另一个版本是 **[ViralMint 应用](https://viralmint.net)**（网页版和桌面版，同一个账号，按次计费，无需 API 密钥）。它是闭源的，另外提供 AI 短片、AI 视频片段、用你自己的歌制作音乐视频、AI 音乐、在本机运行的声音克隆，以及托管的 MCP 服务器。完整对比（英文）：**[docs/hosted-vs-self-hosted.md](docs/hosted-vs-self-hosted.md)**。常用页面：[AI 剪辑](https://viralmint.net/ai-clipper/)、[Video Studio](https://viralmint.net/video-studio/)、[音乐视频生成器](https://viralmint.net/ai-music-video-generator/)、[MCP 服务器](https://viralmint.net/mcp/)。
 
 ---
 
