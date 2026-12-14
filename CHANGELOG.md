@@ -6,6 +6,26 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.4.1] — 2026-12-20
+
+### Fixed
+- **YouTube downloads work again.** A recent YouTube change made our
+  hand-picked player list fail on many videos ("the page needs to be
+  reloaded"); downloads now use yt-dlp's own, current choice, and a refusal
+  that only happens with your cookies is retried without them. yt-dlp is
+  pinned to 2026.12.12.
+- **An agent's first motion graphic on a new install is accepted.** A
+  composition sent over MCP, or written by your AI provider, was checked
+  before the project folder existed, so the animation library counted as
+  missing and correct work was refused until the Motion Graphics page had
+  been opened once.
+- **The free voice keeps working.** edge-tts is held below 7.4, whose renamed
+  connection error stopped voice-overs from retrying.
+- **The macOS build no longer depends on a third-party download of ffprobe.**
+  It is built from FFmpeg's own source release, pinned by checksum.
+- **Packaged builds start when the optional `tld` or `justext` packages are
+  missing.**
+
 ## [1.4.0] — 2026-11-15
 
 ### Added

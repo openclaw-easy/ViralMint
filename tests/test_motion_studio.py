@@ -191,6 +191,39 @@ def test_cleanup_removes_only_what_it_was_asked_to(project):
     assert project.joinpath("index.html").exists()
 
 
+# ── The first submission on a new install ─────────────────────────────────────
+
+async def test_a_first_submission_is_checked_against_a_prepared_project(project, monkeypatch, tmp_path):
+    """A composition links assets/gsap.min.js, which the studio stages when it
+    is first opened. An agent submitting over MCP never opens it, so the check
+    ran without the file and refused every correct composition on a new
+    install, naming a file the agent is told will be there."""
+    from backend.services.motion_render_service import MotionRenderService
+    from backend.services.hyperframes_service import HyperFramesService
+
+    monkeypatch.setattr(HyperFramesService, "is_installed", classmethod(lambda cls: True))
+
+    def stage(project_dir):
+        (project_dir / "assets").mkdir(parents=True, exist_ok=True)
+        (project_dir / "assets" / "gsap.min.js").write_text("gsap")
+    monkeypatch.setattr(MotionRenderService, "_stage_gsap", staticmethod(stage))
+
+    seen = []
+
+    async def lint(html, assets_dir=None):
+        seen.append((assets_dir / "gsap.min.js").exists())
+        return []
+    monkeypatch.setattr(StudioService, "_lint_errors", staticmethod(lint))
+
+    html = ('<!doctype html><html><body><div data-composition-id="x"></div>'
+            '<script>window.__timelines = {}</script></body></html>')
+    res = await gen_api.motion_studio_submit(
+        gen_api.MotionSubmitRequest(html=html, render=False))
+    assert res["ok"] is True, res
+    assert seen == [True]
+    assert 'data-composition-id="x"' in (project / "index.html").read_text()
+
+
 # ── Staged assets ─────────────────────────────────────────────────────────────
 
 def test_an_unsupported_asset_type_is_refused(project):

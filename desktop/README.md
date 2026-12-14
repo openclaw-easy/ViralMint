@@ -37,7 +37,7 @@ What it does:
 
 1. `pip install -r requirements.txt` + PyInstaller into `$PYTHON_BIN`.
 2. Builds the frontend (`npm install && npm run build`) → `frontend/dist/`.
-3. Vendors a static `ffprobe` binary → `desktop/scripts/vendor/`.
+3. Puts an `ffprobe` binary in `desktop/scripts/vendor/` (downloaded on Linux and Windows, built from the pinned FFmpeg source on macOS, about two minutes).
 4. Generates `icon.icns` (macOS) or `icon.ico` (Windows) from `desktop/build/icon.png`.
 5. Runs PyInstaller on `desktop/scripts/viralmint.spec` → `dist/ViralMint.app` (macOS) or `dist/ViralMint/` (Linux/Windows).
 6. Packages → `desktop/release/ViralMint-<version>-(mac.dmg|mac.zip|linux.tar.gz|win.zip)`.
@@ -108,7 +108,7 @@ desktop/
 ├── release/                        # build output (gitignored)
 └── scripts/
     ├── build-app.sh                # entry point — runs the whole pipeline
-    ├── fetch-ffprobe.sh            # downloads platform-specific ffprobe
+    ├── fetch-ffprobe.sh            # downloads or builds the platform's ffprobe
     ├── vendor/                     # ffprobe lands here (gitignored)
     └── viralmint.spec              # PyInstaller spec — single-bundle layout
 ```
