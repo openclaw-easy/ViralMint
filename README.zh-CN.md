@@ -10,7 +10,7 @@ ViralMint 把长视频剪成带字幕的竖屏短片。它是自由软件（AGPL
 
 <img src="docs/demo/long-video-to-clip.webp" alt="前后对比：1962 年的演讲影片，以及 ViralMint 从中剪出的带字幕竖屏短片" width="860" />
 
-<sub>这是 v1.4.0 的真实输出，不是效果图：先用「裁剪画面」工具取景，再在 Clip Studio 里剪切并加字幕。影片：肯尼迪总统在莱斯大学的演讲，1962 年 9 月 12 日，NASA，公有领域。不代表任何形式的背书。</sub>
+<sub>这是 v1.4.0 的真实输出，不是效果图：先用「裁切画面」工具取景，再在 Clip Studio 里剪切并加字幕。影片：肯尼迪总统在莱斯大学的演讲，1962 年 9 月 12 日，NASA，公有领域。不代表任何形式的背书。</sub>
 
 <a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.4.0/ViralMint-1.4.0-mac.dmg"><img src="https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD-Mac%EF%BC%88Apple%20%E8%8A%AF%E7%89%87%EF%BC%89%20282%20MB-d9744f?style=for-the-badge&logo=apple&logoColor=white" alt="下载 Mac（Apple 芯片） 282 MB" height="36"></a>
 <a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.4.0/ViralMint-1.4.0-mac-intel.dmg"><img src="https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD-Mac%EF%BC%88Intel%EF%BC%89%20315%20MB-d9744f?style=for-the-badge&logo=apple&logoColor=white" alt="下载 Mac（Intel） 315 MB" height="36"></a>
@@ -35,7 +35,7 @@ ViralMint 把长视频剪成带字幕的竖屏短片。它是自由软件（AGPL
 
 **安装包没有签名**，第一次打开时系统会提示警告。Mac：先打开一次 ViralMint，再到「系统设置 → 隐私与安全性」点击**仍要打开**（[Apple 官方说明](https://support.apple.com/zh-cn/102445)）。Windows：点击**更多信息** → **仍要运行**。
 
-**v1.4.0 的已知问题：** 从 YouTube 下载会失败，提示 “The page needs to be reloaded”。源码里已经修好，会随下一个版本发布。在那之前，请从源码安装，或者导入你已有的视频文件。
+**v1.4.0 的已知问题：** 从 YouTube 下载会失败，常见的提示是 “The page needs to be reloaded”。源码里已经修好，会随下一个版本发布。在那之前，请从源码安装，或者导入你已有的视频文件。
 
 ### 也可以让编程智能体替你从源码安装
 
@@ -65,7 +65,7 @@ Don't ask for API keys in this chat. I add them myself under Settings.
 | **许可证** | AGPL-3.0 | 闭源 |
 | **费用** | 只付给你自己的 AI 服务商（如果使用） | 按次计费，从预付余额中扣除 |
 | **API 密钥** | 用你自己的 | 无需配置 |
-| **竖屏取景** | 自己画裁剪框，或用模糊边填充 | 还可以自动跟随说话的人 |
+| **竖屏取景** | 自己画裁切框，或用模糊边填充 | 桌面版还可以自动跟随说话的人 |
 | **AI 短片、AI 视频片段、音乐视频、AI 音乐** | 无 | 有 |
 | **声音克隆** | 无 | 有，在你的电脑上运行 |
 | **安装包** | 未签名 | Mac 版已签名并公证 |
@@ -163,7 +163,7 @@ Don't ask for API keys in this chat. I add them myself under Settings.
 <td width="50%" valign="top">
 
 ### 🧰 22 个内置工具
-单一用途的小工具——字幕、重构图、GIF、变速、裁剪、字幕文件、水印、合并、自动缩放、音乐可视化、配音，外加 AI 助手（翻译、元数据、钩子分析、自动章节）。**大多数 100% 本地运行于 FFmpeg + Whisper——无需 API 密钥。** 每个都带内嵌的结果预览。
+单一用途的小工具——字幕、重构图、裁切画面、压缩、GIF、变速、修剪、字幕文件、水印、合并、自动缩放、音乐可视化、配音、去除静音、视频下载，外加 AI 助手（翻译、元数据、钩子分析、自动章节）。**大多数 100% 本地运行于 FFmpeg + Whisper——无需 API 密钥。** 每个都带内嵌的结果预览。
 
 </td>
 </tr>
@@ -183,7 +183,8 @@ Don't ask for API keys in this chat. I add them myself under Settings.
 | 逐字动态字幕 | FFmpeg + ASS 字幕 | $0 |
 | 背景音乐库 | 本地免版税曲库 | $0 |
 | 音效自动铺放 | FFmpeg 合成 | $0 |
-| 工具：重构图、GIF、变速、裁剪、水印、合并、自动缩放、音乐可视化、字幕文件…… | FFmpeg + Whisper | $0 |
+| 工具：重构图、裁切画面、压缩、GIF、变速、修剪、水印、合并、自动缩放、音乐可视化、字幕文件…… | FFmpeg + Whisper | $0 |
+| 动态图形渲染 | 本地 HyperFrames 引擎 | $0 |
 
 YouTube / TikTok / Pexels 仍需免费的 API 密钥——链接见 [BYOK 章节](#-自带密钥-byok)。
 
@@ -195,7 +196,7 @@ YouTube / TikTok / Pexels 仍需免费的 API 密钥——链接见 [BYOK 章节
 
 | 工具 | macOS | Linux | Windows |
 |:-----|:-----|:------|:--------|
-| **Python 3.11+** | `brew install python` | `apt install python3.11` | [python.org](https://www.python.org/downloads/) |
+| **Python 3.11 或 3.12** | `brew install python@3.12` | `apt install python3.12 python3.12-venv` | 从 [python.org](https://www.python.org/downloads/windows/) 安装 3.12 |
 | **Node.js 18+** | `brew install node` | `apt install nodejs npm` | [nodejs.org](https://nodejs.org/) |
 | **FFmpeg** | `brew install ffmpeg` | `apt install ffmpeg` | [ffmpeg.org](https://ffmpeg.org/download.html) |
 
@@ -205,14 +206,14 @@ YouTube / TikTok / Pexels 仍需免费的 API 密钥——链接见 [BYOK 章节
 git clone https://github.com/openclaw-easy/ViralMint.git
 cd ViralMint
 
-python -m venv venv && source venv/bin/activate     # Windows: venv\Scripts\activate
+python3.12 -m venv venv && source venv/bin/activate   # Windows: py -3.12 -m venv venv, then venv\Scripts\activate
 pip install -r requirements.txt
 
 cp .env.example .env                                  # optional — keys can also be set in the UI
 python run.py
 ```
 
-首次运行会安装前端依赖、构建 SPA、启动 API，并在浏览器中打开 **http://localhost:16888**。
+首次运行会安装前端依赖、构建 SPA、启动 API，并在浏览器中打开 **<http://localhost:16888>**。
 
 > 📦 **想用安装包？** 下载按钮在本页顶部，所有版本都在 [Releases 页面](https://github.com/openclaw-easy/ViralMint/releases)。
 
@@ -250,7 +251,7 @@ ViralMint 在 `http://127.0.0.1:16888/mcp/` 提供 [Model Context Protocol](http
 
 <img src="docs/demo/motion-from-claude-code.webp" alt="Claude Code 通过 ViralMint 的 MCP 服务器制作的动态标题" width="640" />
 
-先在「设置 → Motion Graphics」里安装一次引擎（约 340 MB）。在 v1.4.0 里，智能体开始之前还需要先打开一次 Motion Graphics 页面；从源码运行则不需要。
+先在「设置 → Motion Graphics」里安装一次引擎（约 350 MB）。在 v1.4.0 里，智能体开始之前还需要先打开一次 Motion Graphics 页面；从源码运行则不需要。
 
 ---
 
@@ -312,7 +313,7 @@ ViralMint 在 `http://127.0.0.1:16888/mcp/` 提供 [Model Context Protocol](http
 
 | 层 | 技术栈 |
 |:------|:------|
-| **后端** | Python 3.11+ · FastAPI · SQLAlchemy 2.0（异步）· SQLite · WebSockets |
+| **后端** | Python 3.11 / 3.12 · FastAPI · SQLAlchemy 2.0（异步）· SQLite · WebSockets |
 | **前端** | React 18 · Vite · MUI 7 · Zustand · React Router 6 |
 | **AI（BYOK）** | Anthropic Claude SDK · OpenAI SDK · OpenRouter（一把密钥用上 300+ 模型）· 任意 OpenAI 兼容服务器（Ollama、LM Studio、vLLM…） |
 | **转写** | faster-whisper（本地、多语言、CPU int8） |
@@ -355,7 +356,7 @@ ViralMint 在 `http://127.0.0.1:16888/mcp/` 提供 [Model Context Protocol](http
 </td>
 <td width="50%" align="center" valign="top">
   <a href="docs/screenshots/tools.webp"><img src="docs/screenshots/tools.webp" alt="Tools——22 个工具" /></a>
-  <sub><b>Tools——22 个工具</b><br/>重构图、裁剪、压缩、水印、GIF、变速、裁剪、字幕文件、配音、钩子分析——大多数本地运行，无需 API 密钥。</sub>
+  <sub><b>Tools——22 个工具</b><br/>重构图、裁切画面、压缩、水印、GIF、变速、修剪、字幕文件、配音、钩子分析——大多数本地运行，无需 API 密钥。</sub>
 </td>
 </tr>
 <tr>

@@ -35,7 +35,7 @@ ViralMint turns long videos into captioned, upright clips. It is free software (
 
 **The installers are not signed**, so your computer will warn you the first time. On a Mac, open ViralMint once, then go to System Settings → Privacy & Security and click **Open Anyway** ([Apple's steps](https://support.apple.com/en-us/102445)). On Windows, click **More info** → **Run anyway**.
 
-**Known fault in v1.4.0:** downloading from YouTube fails with "The page needs to be reloaded". It is fixed in the source and will be in the next release. Until then, install from source, or import a video file you already have.
+**Known fault in v1.4.0:** downloading from YouTube fails, often with "The page needs to be reloaded". It is fixed in the source and will be in the next release. Until then, install from source, or import a video file you already have.
 
 ### Or let your coding agent install it from source
 
@@ -65,7 +65,7 @@ This repository is the open-source edition. There is also a closed-source [Viral
 | **License** | AGPL-3.0 | Closed source |
 | **You pay** | Your own AI provider, if you use one | ViralMint, per use, from a prepaid balance |
 | **API keys** | Yours | None to set up |
-| **Upright framing** | A crop box you draw, or blurred bars | Can also follow the speaker by itself |
+| **Upright framing** | A crop box you draw, or blurred bars | The desktop app can also follow the speaker by itself |
 | **AI shorts, AI video clips, music videos, AI music** | No | Yes |
 | **Voice cloning** | No | Yes, on your computer |
 | **Installers** | Not signed | Signed and notarized on Mac |
@@ -196,7 +196,7 @@ YouTube / TikTok / Pexels still need free API keys — links in the [BYOK sectio
 
 | Tool | macOS | Linux | Windows |
 |:-----|:-----|:------|:--------|
-| **Python 3.11+** | `brew install python` | `apt install python3.11` | [python.org](https://www.python.org/downloads/) |
+| **Python 3.11 or 3.12** | `brew install python@3.12` | `apt install python3.12 python3.12-venv` | 3.12 from [python.org](https://www.python.org/downloads/windows/) |
 | **Node.js 18+** | `brew install node` | `apt install nodejs npm` | [nodejs.org](https://nodejs.org/) |
 | **FFmpeg** | `brew install ffmpeg` | `apt install ffmpeg` | [ffmpeg.org](https://ffmpeg.org/download.html) |
 
@@ -206,7 +206,7 @@ YouTube / TikTok / Pexels still need free API keys — links in the [BYOK sectio
 git clone https://github.com/openclaw-easy/ViralMint.git
 cd ViralMint
 
-python -m venv venv && source venv/bin/activate     # Windows: venv\Scripts\activate
+python3.12 -m venv venv && source venv/bin/activate   # Windows: py -3.12 -m venv venv, then venv\Scripts\activate
 pip install -r requirements.txt
 
 cp .env.example .env                                  # optional — keys can also be set in the UI
@@ -251,7 +251,7 @@ ViralMint serves the [Model Context Protocol](https://modelcontextprotocol.io) a
 
 <img src="docs/demo/motion-from-claude-code.webp" alt="An animated title made by Claude Code through the ViralMint MCP server" width="640" />
 
-Install the engine once under Settings → Motion Graphics (about 340 MB). In v1.4.0, also open the Motion Graphics page once before your agent starts; the source no longer needs that.
+Install the engine once under Settings → Motion Graphics (about 350 MB). In v1.4.0, also open the Motion Graphics page once before your agent starts; the source no longer needs that.
 
 ---
 
@@ -313,7 +313,7 @@ Every key can be set in `.env` *or* per-user inside the app under **Settings** �
 
 | Layer | Stack |
 |:------|:------|
-| **Backend** | Python 3.11+ · FastAPI · SQLAlchemy 2.0 (async) · SQLite · WebSockets |
+| **Backend** | Python 3.11 / 3.12 · FastAPI · SQLAlchemy 2.0 (async) · SQLite · WebSockets |
 | **Frontend** | React 18 · Vite · MUI 7 · Zustand · React Router 6 |
 | **AI (BYOK)** | Anthropic Claude SDK · OpenAI SDK · OpenRouter (300+ models via one key) · any OpenAI-compatible server (Ollama, LM Studio, vLLM…) |
 | **Transcription** | faster-whisper (local, multilingual, CPU int8) |

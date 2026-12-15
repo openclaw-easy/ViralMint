@@ -22,7 +22,7 @@ pick the right one.
 | **Your files** | Stay on your computer. Text for an AI feature goes straight to the provider you chose | The desktop app keeps your files on your computer and sends AI steps through ViralMint's cloud. The web app stores your projects in the cloud |
 | **Upright framing** | A crop box you draw, or the whole picture on a blurred background | The desktop app can also follow the speaker's face |
 | **MCP server** | On your computer: 69 tools, 6 prompts, resources | On your computer with the desktop app, and a hosted one for the web |
-| **Only here** | Upload a finished video to YouTube or TikTok from the Library, WhatsApp and Discord bots, your own AI server | AI shorts, AI video clips, music videos from your own song, AI images, thumbnails and music, voice cloning on your computer, dubbing into other languages |
+| **Only here** | Upload a finished video to YouTube or TikTok from the Library, WhatsApp and Discord bots, your own AI server | AI shorts, AI video clips, music videos from your own song, AI images, thumbnails and music, voice cloning on your computer |
 | **Best for** | People who want the code, their own keys and full control | People who want no setup and one bill |
 
 ## Questions

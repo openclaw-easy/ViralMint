@@ -27,7 +27,7 @@ ViralMint は長い動画を、字幕付きの縦型クリップに切り出し�
 [![openclaw-easy/ViralMint MCP server](https://glama.ai/mcp/servers/openclaw-easy/ViralMint/badges/score.svg)](https://glama.ai/mcp/servers/openclaw-easy/ViralMint)
 [![ViralMint on AlternativeTo](https://img.shields.io/badge/AlternativeTo-ViralMint-lightgrey?style=flat-square)](https://alternativeto.net/software/viralmint/about/)
 
-[クイックスタート](#-クイックスタート) • [機能](#-機能) • [キーなしで動くもの](#-api-キーなしで動くもの) • [コントリビュート](CONTRIBUTING.md)
+[クイックスタート](#-クイックスタート) • [機能](#-機能) • [キーなしで動くもの](#-api-キーなしで動くもの) • [Claude Code から使う](#-claude-codecodexcursor-から使うmcp) • [コントリビュート](CONTRIBUTING.md)
 
 [English](README.md) · [简体中文](README.zh-CN.md) · **日本語**
 
@@ -35,7 +35,7 @@ ViralMint は長い動画を、字幕付きの縦型クリップに切り出し�
 
 **インストーラーは署名されていません。** そのため初回起動時に警告が出ます。Mac では ViralMint を一度開いてから、「システム設定 → プライバシーとセキュリティ」で**このまま開く**をクリックします（[Apple の手順](https://support.apple.com/ja-jp/102445)）。Windows では**詳細情報** → **実行**をクリックします。
 
-**v1.4.0 の既知の不具合：** YouTube からのダウンロードが “The page needs to be reloaded” で失敗します。ソースでは修正済みで、次のリリースに入ります。それまではソースからインストールするか、手元の動画ファイルを読み込んでください。
+**v1.4.0 の既知の不具合：** YouTube からのダウンロードが失敗します（多くの場合 “The page needs to be reloaded” と表示されます）。ソースでは修正済みで、次のリリースに入ります。それまではソースからインストールするか、手元の動画ファイルを読み込んでください。
 
 ### コーディングエージェントにソースからインストールさせる
 
@@ -65,7 +65,7 @@ Don't ask for API keys in this chat. I add them myself under Settings.
 | **ライセンス** | AGPL-3.0 | クローズドソース |
 | **支払い** | AI を使う場合のみ、自分のプロバイダーへ | 使った分だけ、前払い残高から |
 | **API キー** | 自分のもの | 設定不要 |
-| **縦型の構図** | 自分で描く切り抜き枠、またはぼかし背景 | 話している人を自動で追うことも可能 |
+| **縦型の構図** | 自分で描く切り抜き枠、またはぼかし背景 | デスクトップ版は話している人を自動で追うことも可能 |
 | **AI ショート、AI 動画クリップ、ミュージックビデオ、AI 音楽** | なし | あり |
 | **音声クローン** | なし | あり（自分のパソコン上で動作） |
 | **インストーラー** | 署名なし | Mac 版は署名・公証済み |
@@ -163,7 +163,7 @@ Don't ask for API keys in this chat. I add them myself under Settings.
 <td width="50%" valign="top">
 
 ### 🧰 22の内蔵ツール
-単機能ユーティリティ — キャプション、リフレーム、GIF、速度、トリム、字幕、ウォーターマーク、結合、オートズーム、ミュージックビジュアライザー、ボイスオーバー、さらに AI ヘルパー（翻訳、メタデータ、フック分析、自動チャプター）。**ほとんどが FFmpeg + Whisper で100% ローカルに動作 — API キー不要。** それぞれにインラインの結果プレビューが付いています。
+単機能ユーティリティ — キャプション、リフレーム、クロップ、圧縮、GIF、速度、トリム、字幕、ウォーターマーク、結合、オートズーム、ミュージックビジュアライザー、ボイスオーバー、無音カット、動画ダウンロード、さらに AI ヘルパー（翻訳、メタデータ、フック分析、自動チャプター）。**ほとんどが FFmpeg + Whisper で100% ローカルに動作 — API キー不要。** それぞれにインラインの結果プレビューが付いています。
 
 </td>
 </tr>
@@ -183,7 +183,8 @@ Don't ask for API keys in this chat. I add them myself under Settings.
 | 単語ごとのアニメーションキャプション | FFmpeg + ASS 字幕 | $0 |
 | BGM ライブラリ | ロイヤリティフリーのローカルライブラリ | $0 |
 | 効果音の自動配置 | FFmpeg 合成 | $0 |
-| Tools: リフレーム、GIF、速度、トリム、ウォーターマーク、結合、オートズーム、ミュージックビジュアライザー、字幕… | FFmpeg + Whisper | $0 |
+| Tools: リフレーム、クロップ、圧縮、GIF、速度、トリム、ウォーターマーク、結合、オートズーム、ミュージックビジュアライザー、字幕… | FFmpeg + Whisper | $0 |
+| モーショングラフィックスのレンダリング | ローカルの HyperFrames エンジン | $0 |
 
 YouTube / TikTok / Pexels には引き続き無料の API キーが必要です — リンクは [BYOK セクション](#-自分のキーを使う-byok) に。
 
@@ -195,7 +196,7 @@ YouTube / TikTok / Pexels には引き続き無料の API キーが必要です 
 
 | ツール | macOS | Linux | Windows |
 |:-----|:-----|:------|:--------|
-| **Python 3.11+** | `brew install python` | `apt install python3.11` | [python.org](https://www.python.org/downloads/) |
+| **Python 3.11 または 3.12** | `brew install python@3.12` | `apt install python3.12 python3.12-venv` | [python.org](https://www.python.org/downloads/windows/) から 3.12 |
 | **Node.js 18+** | `brew install node` | `apt install nodejs npm` | [nodejs.org](https://nodejs.org/) |
 | **FFmpeg** | `brew install ffmpeg` | `apt install ffmpeg` | [ffmpeg.org](https://ffmpeg.org/download.html) |
 
@@ -205,7 +206,7 @@ YouTube / TikTok / Pexels には引き続き無料の API キーが必要です 
 git clone https://github.com/openclaw-easy/ViralMint.git
 cd ViralMint
 
-python -m venv venv && source venv/bin/activate     # Windows: venv\Scripts\activate
+python3.12 -m venv venv && source venv/bin/activate   # Windows: py -3.12 -m venv venv, then venv\Scripts\activate
 pip install -r requirements.txt
 
 cp .env.example .env                                  # optional — keys can also be set in the UI
@@ -250,7 +251,7 @@ ViralMint は `http://127.0.0.1:16888/mcp/` で [Model Context Protocol](https:/
 
 <img src="docs/demo/motion-from-claude-code.webp" alt="Claude Code が ViralMint の MCP サーバー経由で作ったアニメーションタイトル" width="640" />
 
-最初に「設定 → Motion Graphics」でエンジンをインストールします（約 340 MB）。v1.4.0 では、エージェントが始める前に Motion Graphics ページを一度開く必要もあります。ソース版では不要です。
+最初に **Settings → Motion Graphics** でエンジンをインストールします（約 350 MB）。v1.4.0 では、エージェントが始める前に Motion Graphics ページを一度開く必要もあります。ソース版では不要です。
 
 ---
 
@@ -312,7 +313,7 @@ ViralMint は `http://127.0.0.1:16888/mcp/` で [Model Context Protocol](https:/
 
 | レイヤー | スタック |
 |:------|:------|
-| **バックエンド** | Python 3.11+ · FastAPI · SQLAlchemy 2.0 (async) · SQLite · WebSockets |
+| **バックエンド** | Python 3.11 / 3.12 · FastAPI · SQLAlchemy 2.0 (async) · SQLite · WebSockets |
 | **フロントエンド** | React 18 · Vite · MUI 7 · Zustand · React Router 6 |
 | **AI (BYOK)** | Anthropic Claude SDK · OpenAI SDK · OpenRouter (1つのキーで300以上のモデル) · 任意の OpenAI 互換サーバー（Ollama・LM Studio・vLLM…） |
 | **文字起こし** | faster-whisper（ローカル、多言語、CPU int8） |

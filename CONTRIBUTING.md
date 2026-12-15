@@ -13,14 +13,14 @@ Thanks for your interest in contributing! ViralMint is an open-source project un
 ```bash
 git clone https://github.com/<your-fork>/ViralMint.git
 cd ViralMint
-python -m venv venv && source venv/bin/activate
+python3.12 -m venv venv && source venv/bin/activate   # Windows: py -3.12 -m venv venv, then venv\Scripts\activate
 pip install -r requirements.txt
 cp .env.example .env
 # Add your ANTHROPIC_API_KEY or OPENAI_API_KEY to .env
 python run.py
 ```
 
-System dependencies: Python 3.11+, Node 18+, FFmpeg, ImageMagick.
+System dependencies: Python 3.11 or 3.12 (what CI tests), Node 18+, FFmpeg, ImageMagick.
 
 ## Code style
 
