@@ -106,7 +106,9 @@ case "$OS" in
     URL="https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip"
     echo "==> Fetching Windows ffprobe from $URL"
     curl -fL --retry 3 -o "$VENDOR/ffmpeg-win.zip" "$URL"
-    unzip -o -q "$VENDOR/ffmpeg-win.zip" -d "$VENDOR"
+    # Git Bash on the windows-2022 runner no longer has unzip (v1.4.1 build, 2026-12-20); the build step
+    # always has Python (PYTHON_BIN), so unpack with its zipfile module.
+    "${PYTHON_BIN:-python}" -m zipfile -e "$VENDOR/ffmpeg-win.zip" "$VENDOR"
     mv "$VENDOR"/ffmpeg-*-essentials_build/bin/ffprobe.exe "$VENDOR/ffprobe.exe"
     rm -rf "$VENDOR"/ffmpeg-*-essentials_build "$VENDOR/ffmpeg-win.zip"
     ;;
