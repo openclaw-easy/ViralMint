@@ -96,7 +96,7 @@ def _try_update_ytdlp() -> bool:
         result = subprocess.run(
             # Same floor as requirements.txt (2026.10.26: the first release
             # that supports curl-cffi 0.17) — raise them together.
-            [sys.executable, "-m", "pip", "install", "-U", "yt-dlp>=2026.10.26"],
+            [sys.executable, "-m", "pip", "install", "-U", "yt-dlp>=2026.12.12"],
             capture_output=True, text=True, timeout=120,
         )
         if result.returncode == 0:

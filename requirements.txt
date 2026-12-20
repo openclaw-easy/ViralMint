@@ -77,7 +77,7 @@ pytrends==4.9.2
 # fix (GHSA-6q48-6c7w-9gw2). yt-dlp 2026.10.26 is the first release whose
 # `pin-curl-cffi` extra locks 0.17 (runtime range <0.18); 2026.10.21 caps it
 # <0.17. The self-update floor in backend/download/health.py moves with it.
-yt-dlp>=2026.10.26
+yt-dlp>=2026.12.12  # 1.4.1: the floor is the release tested with the YouTube fix
 curl-cffi>=0.17,<0.18
 
 # certifi — explicit SECURITY floor (GHSA-6q48-6c7w-9gw2: older certifi
@@ -127,7 +127,7 @@ imageio-ffmpeg==0.6.0
 Pillow>=13.0.0,<14
 
 # Multi-TTS providers
-edge-tts>=7.3.1
+edge-tts>=7.3.1,<7.4  # 7.4 renamed the dropped-connection error our retry matches
 
 # TikTok upload (cookie fallback)
 tiktok-uploader>=1.2.0

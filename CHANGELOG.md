@@ -12,8 +12,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **YouTube downloads work again.** A recent YouTube change made our
   hand-picked player list fail on many videos ("the page needs to be
   reloaded"); downloads now use yt-dlp's own, current choice, and a refusal
-  that only happens with your cookies is retried without them. yt-dlp is
-  pinned to 2026.12.12.
+  that only happens with your cookies is retried without them. ViralMint now
+  needs yt-dlp 2026.12.12 or newer, and its yt-dlp update asks for the same.
 - **An agent's first motion graphic on a new install is accepted.** A
   composition sent over MCP, or written by your AI provider, was checked
   before the project folder existed, so the animation library counted as
