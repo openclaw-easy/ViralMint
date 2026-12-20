@@ -12,10 +12,10 @@ ViralMint 把长视频剪成带字幕的竖屏短片。它是自由软件（AGPL
 
 <sub>这是 v1.4.0 的真实输出，不是效果图：先用「裁切画面」工具取景，再在 Clip Studio 里剪切并加字幕。影片：肯尼迪总统在莱斯大学的演讲，1962 年 9 月 12 日，NASA，公有领域。不代表任何形式的背书。</sub>
 
-<a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.4.0/ViralMint-1.4.0-mac.dmg"><img src="https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD-Mac%EF%BC%88Apple%20%E8%8A%AF%E7%89%87%EF%BC%89%20282%20MB-d9744f?style=for-the-badge&logo=apple&logoColor=white" alt="下载 Mac（Apple 芯片） 282 MB" height="36"></a>
-<a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.4.0/ViralMint-1.4.0-mac-intel.dmg"><img src="https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD-Mac%EF%BC%88Intel%EF%BC%89%20315%20MB-d9744f?style=for-the-badge&logo=apple&logoColor=white" alt="下载 Mac（Intel） 315 MB" height="36"></a>
-<a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.4.0/ViralMint-1.4.0-win.zip"><img src="https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD-Windows%20312%20MB-d9744f?style=for-the-badge&logo=windows11&logoColor=white" alt="下载 Windows 312 MB" height="36"></a>
-<a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.4.0/ViralMint-1.4.0-linux.tar.gz"><img src="https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD-Linux%20412%20MB-d9744f?style=for-the-badge&logo=linux&logoColor=white" alt="下载 Linux 412 MB" height="36"></a>
+<a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.4.1/ViralMint-1.4.1-mac.dmg"><img src="https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD-Mac%EF%BC%88Apple%20%E8%8A%AF%E7%89%87%EF%BC%89%20259%20MB-d9744f?style=for-the-badge&logo=apple&logoColor=white" alt="下载 Mac（Apple 芯片） 259 MB" height="36"></a>
+<a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.4.1/ViralMint-1.4.1-mac-intel.dmg"><img src="https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD-Mac%EF%BC%88Intel%EF%BC%89%20286%20MB-d9744f?style=for-the-badge&logo=apple&logoColor=white" alt="下载 Mac（Intel） 286 MB" height="36"></a>
+<a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.4.1/ViralMint-1.4.1-win.zip"><img src="https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD-Windows%20309%20MB-d9744f?style=for-the-badge&logo=windows11&logoColor=white" alt="下载 Windows 309 MB" height="36"></a>
+<a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.4.1/ViralMint-1.4.1-linux.tar.gz"><img src="https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD-Linux%20394%20MB-d9744f?style=for-the-badge&logo=linux&logoColor=white" alt="下载 Linux 394 MB" height="36"></a>
 
 <!-- The badges auto-update from GitHub. Glama and AlternativeTo link this
      project's entries there; awesome-list reviewers look for the license, CI
@@ -34,8 +34,6 @@ ViralMint 把长视频剪成带字幕的竖屏短片。它是自由软件（AGPL
 </div>
 
 **安装包没有签名**，第一次打开时系统会提示警告。Mac：先打开一次 ViralMint，再到「系统设置 → 隐私与安全性」点击**仍要打开**（[Apple 官方说明](https://support.apple.com/zh-cn/102445)）。Windows：点击**更多信息** → **仍要运行**。
-
-**v1.4.0 的已知问题：** 从 YouTube 下载会失败，常见的提示是 “The page needs to be reloaded”。源码里已经修好，会随下一个版本发布。在那之前，请从源码安装，或者导入你已有的视频文件。
 
 ### 也可以让编程智能体替你从源码安装
 
@@ -157,7 +155,7 @@ Don't ask for API keys in this chat. I add them myself under Settings.
 <td width="50%" valign="top">
 
 ### ⬇️ 通用下载器
-底层由 yt-dlp 驱动——支持 YouTube、TikTok、Bilibili、Instagram、Twitter/X、SoundCloud、Vimeo，以及 **1,800+ 其他站点**。无水印、无广告、不限量。（v1.4.0 之后的版本发布前，下载 YouTube 需要从源码运行。）
+底层由 yt-dlp 驱动——支持 YouTube、TikTok、Bilibili、Instagram、Twitter/X、SoundCloud、Vimeo，以及 **1,800+ 其他站点**。无水印、无广告、不限量。
 
 </td>
 <td width="50%" valign="top">
@@ -251,7 +249,7 @@ ViralMint 在 `http://127.0.0.1:16888/mcp/` 提供 [Model Context Protocol](http
 
 <img src="docs/demo/motion-from-claude-code.webp" alt="Claude Code 通过 ViralMint 的 MCP 服务器制作的动态标题" width="640" />
 
-先在「设置 → Motion Graphics」里安装一次引擎（约 350 MB）。在 v1.4.0 里，智能体开始之前还需要先打开一次 Motion Graphics 页面；从源码运行则不需要。
+先在「设置 → Motion Graphics」里安装一次引擎（约 350 MB）。
 
 ---
 

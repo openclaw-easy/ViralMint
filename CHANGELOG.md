@@ -18,25 +18,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   in about a second instead of after a long wait.
 
 ### Fixed
-- **An agent's first motion graphic on a new install is accepted.** A
-  composition sent over MCP, or written by your AI provider, was checked
-  before the project folder existed, so the animation library counted as
-  missing and correct work was refused (and, with an AI provider, sent back
-  for repairs you paid for) until the Motion Graphics page had been opened
-  once.
-- **The macOS build no longer depends on a third-party download of ffprobe.**
-  It is built from FFmpeg's own source release, pinned by checksum.
 - **A video with no speech no longer stalls transcription.** A silent
   track, a hum, a test tone or steady noise used to keep Whisper busy for
   minutes (20 seconds of silence took up to 2.5 minutes, and could come back
   as invented text) while every other transcription waited. Such audio is
   now recognised in about a second and gets an empty transcript. Music,
   with or without singing, is transcribed as before.
-- **YouTube downloads work again.** A recent YouTube change made our
-  hand-picked player list fail on many videos ("the page needs to be
-  reloaded"); downloads now use yt-dlp's own, current choice, and a refusal
-  that only happens with your cookies is retried without them. yt-dlp's
-  floor is raised to 2026.11.23.
 - **Bilibili downloads work.** Every download sent a made-up google.com
   Referer, which Bilibili's API answers with a refusal (HTTP 403); a Referer
   is now added only for X, whose video host checks it. And one of
@@ -176,6 +163,26 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   cut. With no AI key set (or if the check fails or takes longer than 40
   seconds) the silences are still removed and the Clipper tells you the
   fillers weren't checked.
+
+## [1.4.1] — 2026-12-20
+
+### Fixed
+- **YouTube downloads work again.** A recent YouTube change made our
+  hand-picked player list fail on many videos ("the page needs to be
+  reloaded"); downloads now use yt-dlp's own, current choice, and a refusal
+  that only happens with your cookies is retried without them. ViralMint now
+  needs yt-dlp 2026.12.12 or newer, and its yt-dlp update asks for the same.
+- **An agent's first motion graphic on a new install is accepted.** A
+  composition sent over MCP, or written by your AI provider, was checked
+  before the project folder existed, so the animation library counted as
+  missing and correct work was refused until the Motion Graphics page had
+  been opened once.
+- **The free voice keeps working.** edge-tts is held below 7.4, whose renamed
+  connection error stopped voice-overs from retrying.
+- **The macOS build no longer depends on a third-party download of ffprobe.**
+  It is built from FFmpeg's own source release, pinned by checksum.
+- **Packaged builds start when the optional `tld` or `justext` packages are
+  missing.**
 
 ## [1.4.0] — 2026-11-15
 

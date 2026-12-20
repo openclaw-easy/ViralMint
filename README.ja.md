@@ -12,10 +12,10 @@ ViralMint は長い動画を、字幕付きの縦型クリップに切り出し�
 
 <sub>合成イメージではなく v1.4.0 の実際の出力です。Crop ツールで構図を決め、Clip Studio で切り出して字幕を付けました。フィルム：ライス大学でのケネディ大統領、1962年9月12日、NASA、パブリックドメイン。推奨や提携を示すものではありません。</sub>
 
-<a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.4.0/ViralMint-1.4.0-mac.dmg"><img src="https://img.shields.io/badge/%E3%83%80%E3%82%A6%E3%83%B3%E3%83%AD%E3%83%BC%E3%83%89-Mac%EF%BC%88Apple%20%E3%82%B7%E3%83%AA%E3%82%B3%E3%83%B3%EF%BC%89%20282%20MB-d9744f?style=for-the-badge&logo=apple&logoColor=white" alt="ダウンロード Mac（Apple シリコン） 282 MB" height="36"></a>
-<a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.4.0/ViralMint-1.4.0-mac-intel.dmg"><img src="https://img.shields.io/badge/%E3%83%80%E3%82%A6%E3%83%B3%E3%83%AD%E3%83%BC%E3%83%89-Mac%EF%BC%88Intel%EF%BC%89%20315%20MB-d9744f?style=for-the-badge&logo=apple&logoColor=white" alt="ダウンロード Mac（Intel） 315 MB" height="36"></a>
-<a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.4.0/ViralMint-1.4.0-win.zip"><img src="https://img.shields.io/badge/%E3%83%80%E3%82%A6%E3%83%B3%E3%83%AD%E3%83%BC%E3%83%89-Windows%20312%20MB-d9744f?style=for-the-badge&logo=windows11&logoColor=white" alt="ダウンロード Windows 312 MB" height="36"></a>
-<a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.4.0/ViralMint-1.4.0-linux.tar.gz"><img src="https://img.shields.io/badge/%E3%83%80%E3%82%A6%E3%83%B3%E3%83%AD%E3%83%BC%E3%83%89-Linux%20412%20MB-d9744f?style=for-the-badge&logo=linux&logoColor=white" alt="ダウンロード Linux 412 MB" height="36"></a>
+<a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.4.1/ViralMint-1.4.1-mac.dmg"><img src="https://img.shields.io/badge/%E3%83%80%E3%82%A6%E3%83%B3%E3%83%AD%E3%83%BC%E3%83%89-Mac%EF%BC%88Apple%20%E3%82%B7%E3%83%AA%E3%82%B3%E3%83%B3%EF%BC%89%20259%20MB-d9744f?style=for-the-badge&logo=apple&logoColor=white" alt="ダウンロード Mac（Apple シリコン） 259 MB" height="36"></a>
+<a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.4.1/ViralMint-1.4.1-mac-intel.dmg"><img src="https://img.shields.io/badge/%E3%83%80%E3%82%A6%E3%83%B3%E3%83%AD%E3%83%BC%E3%83%89-Mac%EF%BC%88Intel%EF%BC%89%20286%20MB-d9744f?style=for-the-badge&logo=apple&logoColor=white" alt="ダウンロード Mac（Intel） 286 MB" height="36"></a>
+<a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.4.1/ViralMint-1.4.1-win.zip"><img src="https://img.shields.io/badge/%E3%83%80%E3%82%A6%E3%83%B3%E3%83%AD%E3%83%BC%E3%83%89-Windows%20309%20MB-d9744f?style=for-the-badge&logo=windows11&logoColor=white" alt="ダウンロード Windows 309 MB" height="36"></a>
+<a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.4.1/ViralMint-1.4.1-linux.tar.gz"><img src="https://img.shields.io/badge/%E3%83%80%E3%82%A6%E3%83%B3%E3%83%AD%E3%83%BC%E3%83%89-Linux%20394%20MB-d9744f?style=for-the-badge&logo=linux&logoColor=white" alt="ダウンロード Linux 394 MB" height="36"></a>
 
 <!-- The badges auto-update from GitHub. Glama and AlternativeTo link this
      project's entries there; awesome-list reviewers look for the license, CI
@@ -34,8 +34,6 @@ ViralMint は長い動画を、字幕付きの縦型クリップに切り出し�
 </div>
 
 **インストーラーは署名されていません。** そのため初回起動時に警告が出ます。Mac では ViralMint を一度開いてから、「システム設定 → プライバシーとセキュリティ」で**このまま開く**をクリックします（[Apple の手順](https://support.apple.com/ja-jp/102445)）。Windows では**詳細情報** → **実行**をクリックします。
-
-**v1.4.0 の既知の不具合：** YouTube からのダウンロードが失敗します（多くの場合 “The page needs to be reloaded” と表示されます）。ソースでは修正済みで、次のリリースに入ります。それまではソースからインストールするか、手元の動画ファイルを読み込んでください。
 
 ### コーディングエージェントにソースからインストールさせる
 
@@ -157,7 +155,7 @@ Don't ask for API keys in this chat. I add them myself under Settings.
 <td width="50%" valign="top">
 
 ### ⬇️ ユニバーサルダウンローダー
-内部は yt-dlp — YouTube・TikTok・Bilibili・Instagram・Twitter/X・SoundCloud・Vimeo、その他 **1,800以上のサイト** に対応。ウォーターマークなし、広告なし、上限なし。（v1.4.0 の次のリリースまで、YouTube のダウンロードにはソース版が必要です。）
+内部は yt-dlp — YouTube・TikTok・Bilibili・Instagram・Twitter/X・SoundCloud・Vimeo、その他 **1,800以上のサイト** に対応。ウォーターマークなし、広告なし、上限なし。
 
 </td>
 <td width="50%" valign="top">
@@ -251,7 +249,7 @@ ViralMint は `http://127.0.0.1:16888/mcp/` で [Model Context Protocol](https:/
 
 <img src="docs/demo/motion-from-claude-code.webp" alt="Claude Code が ViralMint の MCP サーバー経由で作ったアニメーションタイトル" width="640" />
 
-最初に **Settings → Motion Graphics** でエンジンをインストールします（約 350 MB）。v1.4.0 では、エージェントが始める前に Motion Graphics ページを一度開く必要もあります。ソース版では不要です。
+最初に **Settings → Motion Graphics** でエンジンをインストールします（約 350 MB）。
 
 ---
 

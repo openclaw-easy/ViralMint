@@ -12,10 +12,10 @@ ViralMint turns long videos into captioned, upright clips. It is free software (
 
 <sub>Real output of v1.4.0, not a mock-up: framed with the Crop tool, then cut and captioned in Clip Studio. Film: President Kennedy at Rice University, 12 September 1962, NASA, public domain. No endorsement implied.</sub>
 
-<a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.4.0/ViralMint-1.4.0-mac.dmg"><img src="https://img.shields.io/badge/Download%20for-Mac%20%28Apple%20chip%29%20282%20MB-d9744f?style=for-the-badge&logo=apple&logoColor=white" alt="Download for Mac (Apple chip) 282 MB" height="36"></a>
-<a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.4.0/ViralMint-1.4.0-mac-intel.dmg"><img src="https://img.shields.io/badge/Download%20for-Mac%20%28Intel%29%20315%20MB-d9744f?style=for-the-badge&logo=apple&logoColor=white" alt="Download for Mac (Intel) 315 MB" height="36"></a>
-<a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.4.0/ViralMint-1.4.0-win.zip"><img src="https://img.shields.io/badge/Download%20for-Windows%20312%20MB-d9744f?style=for-the-badge&logo=windows11&logoColor=white" alt="Download for Windows 312 MB" height="36"></a>
-<a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.4.0/ViralMint-1.4.0-linux.tar.gz"><img src="https://img.shields.io/badge/Download%20for-Linux%20412%20MB-d9744f?style=for-the-badge&logo=linux&logoColor=white" alt="Download for Linux 412 MB" height="36"></a>
+<a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.4.1/ViralMint-1.4.1-mac.dmg"><img src="https://img.shields.io/badge/Download%20for-Mac%20%28Apple%20chip%29%20259%20MB-d9744f?style=for-the-badge&logo=apple&logoColor=white" alt="Download for Mac (Apple chip) 259 MB" height="36"></a>
+<a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.4.1/ViralMint-1.4.1-mac-intel.dmg"><img src="https://img.shields.io/badge/Download%20for-Mac%20%28Intel%29%20286%20MB-d9744f?style=for-the-badge&logo=apple&logoColor=white" alt="Download for Mac (Intel) 286 MB" height="36"></a>
+<a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.4.1/ViralMint-1.4.1-win.zip"><img src="https://img.shields.io/badge/Download%20for-Windows%20309%20MB-d9744f?style=for-the-badge&logo=windows11&logoColor=white" alt="Download for Windows 309 MB" height="36"></a>
+<a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.4.1/ViralMint-1.4.1-linux.tar.gz"><img src="https://img.shields.io/badge/Download%20for-Linux%20394%20MB-d9744f?style=for-the-badge&logo=linux&logoColor=white" alt="Download for Linux 394 MB" height="36"></a>
 
 <!-- The badges auto-update from GitHub. Glama and AlternativeTo link this
      project's entries there; awesome-list reviewers look for the license, CI
@@ -34,8 +34,6 @@ ViralMint turns long videos into captioned, upright clips. It is free software (
 </div>
 
 **The installers are not signed**, so your computer will warn you the first time. On a Mac, open ViralMint once, then go to System Settings → Privacy & Security and click **Open Anyway** ([Apple's steps](https://support.apple.com/en-us/102445)). On Windows, click **More info** → **Run anyway**.
-
-**Known fault in v1.4.0:** downloading from YouTube fails, often with "The page needs to be reloaded". It is fixed in the source and will be in the next release. Until then, install from source, or import a video file you already have.
 
 ### Or let your coding agent install it from source
 
@@ -157,7 +155,7 @@ Two-way chat from your phone via **Telegram, WhatsApp, Discord, Slack** — conn
 <td width="50%" valign="top">
 
 ### ⬇️ Universal downloader
-yt-dlp under the hood — YouTube, TikTok, Bilibili, Instagram, Twitter/X, SoundCloud, Vimeo, and **1,800+ other sites**. No watermarks, no ads, no cap. (YouTube needs the source version until the release after v1.4.0.) Pick quality, container, subtitles, cover art and metadata; a stalled or failing download says why instead of hanging, and Cancel really stops it.
+yt-dlp under the hood — YouTube, TikTok, Bilibili, Instagram, Twitter/X, SoundCloud, Vimeo, and **1,800+ other sites**. No watermarks, no ads, no cap. Pick quality, container, subtitles, cover art and metadata; a stalled or failing download says why instead of hanging, and Cancel really stops it.
 
 </td>
 <td width="50%" valign="top">
@@ -251,7 +249,7 @@ ViralMint serves the [Model Context Protocol](https://modelcontextprotocol.io) a
 
 <img src="docs/demo/motion-from-claude-code.webp" alt="An animated title made by Claude Code through the ViralMint MCP server" width="640" />
 
-Install the engine once under Settings → Motion Graphics (about 350 MB). In v1.4.0, also open the Motion Graphics page once before your agent starts; the source no longer needs that.
+Install the engine once under Settings → Motion Graphics (about 350 MB).
 
 ---
 
