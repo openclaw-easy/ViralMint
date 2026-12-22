@@ -1042,6 +1042,7 @@ async def run_suggest_clips(
         _raise_if_cancelled,
         _remove_overlapping_clips,
         _select_clip_windows_with_retries,
+        _snap_to_sentence_boundaries,
     )
     from sqlalchemy import select
 
@@ -1117,6 +1118,10 @@ async def run_suggest_clips(
                 continue
             clean.append({**w, "start": start, "end": end})
 
+        # The same snap extraction applies: a proposal is cut verbatim, so one that stops inside a
+        # sentence ships that way (6 of 9 did when measured).
+        clean = _snap_to_sentence_boundaries(
+            clean, segments, max_duration=opts.max_duration, min_duration=opts.min_duration)
         clean = _remove_overlapping_clips(clean)
         if not clean:
             raise ValueError(

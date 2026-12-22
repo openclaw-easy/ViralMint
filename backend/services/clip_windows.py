@@ -321,6 +321,28 @@ def _parse_segments(raw: str | None, video_id: str) -> list[dict] | None:
 # user's pinned min/max itself rather than trusting the slide to be small.
 _MAX_BOUNDARY_SLIDE_SEC = 2.0
 
+# How much further a clip may GROW to take in the whole sentence it cuts into. Outward only: pulling an end
+# back to the previous sentence is what loses the punchline (a pick explained by its last line stopped
+# 5.7 s before that line was finished).
+_MAX_SENTENCE_REACH_SEC = 8.0
+_SENTENCE_END = re.compile(r"""[.!?。！？؟।]["'”’»）)\]]*$""")
+
+
+def _sentence_edges(segments: list[dict]) -> tuple[list[float], list[float]]:
+    """(starts, ends) of sentences. A Whisper segment is a LINE: it often breaks mid-sentence, so an end
+    counts only where the text closes a sentence, and a start only right after such an end."""
+    starts, ends, closed = [], [], True
+    for s in segments:
+        if s.get("start") is None or s.get("end") is None:
+            continue
+        if closed:
+            starts.append(float(s["start"]))
+        closed = bool(_SENTENCE_END.search((s.get("text") or "").strip()))
+        if closed:
+            ends.append(float(s["end"]))
+    # No closing punctuation anywhere (some languages, some models): nothing here knows a sentence.
+    return (starts, ends) if ends else ([], [])
+
 
 def _snap_to_sentence_boundaries(
     windows: list[dict], segments: list[dict],
@@ -330,9 +352,10 @@ def _snap_to_sentence_boundaries(
     """Nudge each clip's start/end onto the nearest Whisper segment edge if
     one is within ±_MAX_BOUNDARY_SLIDE_SEC.
 
-    Whisper produces segments at sentence-like boundaries (utterance pauses,
-    punctuation), so snapping to a segment edge is equivalent to snapping
-    to a natural sentence boundary.
+    A real sentence edge (`_sentence_edges`) comes first: the nearest within
+    the slide, else the next one OUTWARD within _MAX_SENTENCE_REACH_SEC, as
+    long as the clip does not grow into another one. A transcript without
+    punctuation has no such edges and gets the plain segment snap.
 
     `max_duration` is the user's pinned ceiling, when they set one. Each end
     may slide up to ±_MAX_BOUNDARY_SLIDE_SEC, so a two-sided snap can add up
@@ -367,27 +390,79 @@ def _snap_to_sentence_boundaries(
         best = min(candidates, key=lambda c: abs(c - target))
         return best if abs(best - target) <= _MAX_BOUNDARY_SLIDE_SEC else None
 
-    snapped = []
-    for w in windows:
+    sent_starts, sent_ends = _sentence_edges(segments)
+
+    def _inside_sentence(t: float) -> bool:
+        """False in a pause between two sentences (applause, music): nothing is cut there, so nothing
+        has to grow."""
+        begun = max((s for s in sent_starts if s <= t), default=None)
+        return begun is not None and not any(begun < e <= t for e in sent_ends)
+
+    def _sentence_start(t: float) -> float | None:
+        near = _nearest(t, sent_starts)
+        if near is not None:
+            return near
+        if not _inside_sentence(t):
+            return None
+        return max((s for s in sent_starts if t - _MAX_SENTENCE_REACH_SEC <= s < t), default=None)
+
+    def _sentence_end(t: float) -> float | None:
+        near = _nearest(t, sent_ends)
+        if near is not None:
+            return near
+        if not _inside_sentence(t):
+            return None
+        return min((e for e in sent_ends if t < e <= t + _MAX_SENTENCE_REACH_SEC), default=None)
+
+    def _bounds(w) -> tuple[float, float] | None:
         try:
-            orig_start = float(w["start"])
-            orig_end = float(w["end"])
+            return float(w["start"]), float(w["end"])
         except (KeyError, TypeError, ValueError):
+            return None
+
+    # Where every clip currently sits; updated as each one is snapped, so two neighbours cannot both
+    # grow into the gap between them.
+    placed = [_bounds(w) for w in windows]
+
+    snapped = []
+    for i, w in enumerate(windows):
+        if placed[i] is None:
             snapped.append(w)
             continue
+        orig_start, orig_end = placed[i]
 
         new_start = _nearest(orig_start, starts)
         new_end = _nearest(orig_end, ends)
+        s_start = _sentence_start(orig_start)
+        s_end = _sentence_end(orig_end)
+
+        def _grows_into_another(a: float, b: float) -> bool:
+            return any(
+                j != i and o is not None and min(b, o[1]) - max(a, o[0])
+                > max(0.0, min(orig_end, o[1]) - max(orig_start, o[0])) + 1e-6
+                for j, o in enumerate(placed)
+            )
 
         orig_len = orig_end - orig_start
         # Candidates in preference order: both ends, end-only, start-only.
         # The original is the implicit last resort below.
-        candidates = [
+        plain_start = new_start if new_start is not None else orig_start
+        plain_end = new_end if new_end is not None else orig_end
+        sentence = []
+        if s_start is not None and s_end is not None:
+            sentence.append((s_start, s_end))
+        if s_end is not None:
+            sentence += [(plain_start, s_end), (orig_start, s_end)]
+        if s_start is not None:
+            sentence += [(s_start, plain_end), (s_start, orig_end)]
+        candidates = sentence + [
             (new_start if new_start is not None else orig_start,
              new_end if new_end is not None else orig_end),
             (orig_start, new_end if new_end is not None else orig_end),
             (new_start if new_start is not None else orig_start, orig_end),
         ]
+        # The bench refuses any overlap, so no candidate may create one, the plain segment edge included.
+        candidates = [c for c in candidates if not _grows_into_another(*c)]
 
         chosen = None
         for cand_start, cand_end in candidates:
@@ -413,6 +488,7 @@ def _snap_to_sentence_boundaries(
         nw = dict(w)
         nw["start"] = round(chosen[0], 1)
         nw["end"] = round(chosen[1], 1)
+        placed[i] = (nw["start"], nw["end"])
         snapped.append(nw)
 
     return snapped

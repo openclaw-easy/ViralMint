@@ -112,10 +112,15 @@ class TestSnapToSentenceBoundaries:
         out = CE._snap_to_sentence_boundaries([_w(5.4, 19.6)], SEGS)
         assert out[0]["start"] == 5.0 and out[0]["end"] == 20.0
 
-    def test_a_far_boundary_is_left_alone(self):
-        """The slide budget stops a snap from growing a clip past the user's
-        max_duration."""
+    def test_a_clip_cut_inside_two_sentences_grows_to_take_them_whole(self):
+        """Both edges sit inside a sentence, further than the plain slide: the
+        clip grows outward to the sentences' own edges (within reach)."""
         out = CE._snap_to_sentence_boundaries([_w(8.0, 15.0)], SEGS)
+        assert out[0]["start"] == 5.0 and out[0]["end"] == 20.0
+
+    def test_a_far_boundary_is_left_alone_under_a_pinned_maximum(self):
+        """The user's max_duration stops a snap from growing a clip past it."""
+        out = CE._snap_to_sentence_boundaries([_w(8.0, 15.0)], SEGS, max_duration=7.0)
         assert out[0]["start"] == 8.0 and out[0]["end"] == 15.0
 
     def test_the_input_is_not_mutated(self):
