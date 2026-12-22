@@ -1,22 +1,24 @@
 # Web
 fastapi==0.141.1
 uvicorn[standard]==0.52.4
-python-multipart==0.0.34
+python-multipart==0.0.37  # 0.0.35-0.0.37: stricter multipart parsing (CR/LF in boundaries, bare LF in part headers, preamble) and form-field limits
 # websockets is a uvicorn[standard] extra — nothing here imports it directly,
 # so the pin exists only to keep the WS transport reproducible.
-websockets==17.1
+# 17.4: recv() refuses a message split into more than 4096 frames (a security fix);
+# yt-dlp 2026.12.12's own `pin` extra locks 17.4 too.
+websockets==17.4
 # MCP server mounted at /mcp (backend/mcp/). 3.x for the http_app() API
 # (2.x called it streamable_http_app); it brings the `mcp` client the /mcp
 # page's "Test connection" uses.
 fastmcp==3.4.4
 
 # DB
-sqlalchemy[asyncio]==2.0.58
+sqlalchemy[asyncio]==2.0.59  # its aiosqlite fix: a task cancelled mid-statement no longer leaves the database file locked
 aiosqlite==0.22.1
 alembic==1.19.1
 
 # Security
-cryptography>=50.0.1,<51
+cryptography>=51.0.1,<52  # never 51.0.0: it broke Fernet/MultiFernet, 51.0.1 fixed it
 python-dotenv==1.2.3
 pydantic-settings==2.15.0
 
@@ -40,7 +42,7 @@ anthropic>=1.2.0,<2.0
 openai>=3.6.0,<4.0
 
 # Scout
-google-api-python-client==2.199.0
+google-api-python-client==2.204.1
 google-auth-oauthlib==1.4.1
 pytrends==4.9.2
 
@@ -78,13 +80,15 @@ pytrends==4.9.2
 # `pin-curl-cffi` extra locks 0.17 (runtime range <0.18); 2026.10.21 caps it
 # <0.17. The self-update floor in backend/download/health.py moves with it.
 #
+# Floor raised 2026.11.23 → 2026.12.12 (2026-12-22, latest stable; YouTube's default clients and player JS
+# reworked upstream). Not a fix for a known break: 2026.11.23 still downloads.
 # Floor raised 2026.10.26 → 2026.11.23 (2026-11-26, latest stable). YouTube changes upstream: `web` is
 # temporarily out of the default clients, `web_embedded` is deprioritized, `tv` is the default
 # player_js_variant, a new `ios_producer` client. They reach us because the app sends no player-client list
 # of its own any more, so yt-dlp's defaults are what runs. No option we pass was renamed or removed; its
 # `pin-curl-cffi` extra still locks curl-cffi 0.17, so the pair is unchanged. Not a fix for a known break:
 # 2026.10.26 still downloaded YouTube that day.
-yt-dlp>=2026.11.23
+yt-dlp>=2026.12.12
 curl-cffi>=0.17,<0.18
 
 # certifi — explicit SECURITY floor (GHSA-6q48-6c7w-9gw2: older certifi
