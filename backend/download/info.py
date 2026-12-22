@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (c) 2025-2026 ViralMint Contributors
 """Metadata without a download: one video's info, a channel's listing, and
-just the caption track. Same options and cookie jar as a download (`opts`,
-`cookies`); a failure that ends one of these is worded by `engine.terminal_exception`.
+just the caption track. Same options and the same site cookies as a download
+(`opts`, `cookies`); a failure that ends one of these is worded by `engine.terminal_exception`.
 """
 from __future__ import annotations
 
@@ -27,9 +27,21 @@ logger = logging.getLogger(__name__)
 
 
 def _ydl_opts(url: str | None, **overrides) -> dict:
-    """Options for one metadata call, with the cookie jar. Call it on the pool
-    thread: getting the jar may read the browser."""
-    return dl_opts.build(url, jar=cookies.store().jar_for_attempt(), **overrides)
+    """Options for ONE metadata call, with the cookies of `url`'s site (a new
+    stream each time). Call it on the pool thread: getting them may read the browser."""
+    return dl_opts.build(url, jar=cookies.store().jar_for_attempt(url), **overrides)
+
+
+def _extract(url: str, opts: dict, *, download: bool = False):
+    """One yt-dlp call. A success that carried the site's cookies keeps them
+    fresh, as a download's does (`CookieStore.renew`)."""
+    import yt_dlp
+    carried = "cookiefile" in opts
+    with yt_dlp.YoutubeDL(opts) as ydl:
+        info = ydl.extract_info(url, download=download)
+    if carried:
+        cookies.store().renew(url)
+    return info
 
 
 # ── Subtitles only (no video, no audio) ─────────────────────────────────────
@@ -138,13 +150,10 @@ async def extract_subtitles_only(
         return _ydl_opts(url, skip_download=True, noplaylist=True, **extra)
 
     def _do_extract(drop_cookies: bool) -> dict:
-        import yt_dlp
-
         probe_opts = _base_opts(socket_timeout=15)
         if drop_cookies:
-            dl_opts.drop_cookies(probe_opts)
-        with yt_dlp.YoutubeDL(probe_opts) as ydl:
-            info = ydl.extract_info(url, download=False)
+            dl_opts.with_jar(probe_opts, None)
+        info = _extract(url, probe_opts)
         if not info:
             raise VideoUnavailableError("yt-dlp could not resolve the URL.")
         if info.get("entries") is not None or info.get("_type") == "playlist":
@@ -177,9 +186,8 @@ async def extract_subtitles_only(
             outtmpl=str(output_dir / stem) + ".%(ext)s",
         )
         if drop_cookies:
-            dl_opts.drop_cookies(fetch_opts)
-        with yt_dlp.YoutubeDL(fetch_opts) as ydl:
-            ydl.extract_info(url, download=True)
+            dl_opts.with_jar(fetch_opts, None)
+        _extract(url, fetch_opts, download=True)
 
         for ext in ("srt", "vtt"):
             candidate = output_dir / f"{stem}.{track}.{ext}"
@@ -258,14 +266,11 @@ async def get_video_info(url: str, flat: bool = False, max_entries: int | None =
     that read one title. Returns {} on any failure, as before.
     """
     def _info():
-        import yt_dlp
         if not flat:
             extra = dict(dl_opts.ONE_ITEM)
         else:
             extra = {"playlistend": max_entries} if max_entries else {}
-        opts = _ydl_opts(url, extract_flat=flat, socket_timeout=15, **extra)
-        with yt_dlp.YoutubeDL(opts) as ydl:
-            info = ydl.extract_info(url, download=False)
+        info = _extract(url, _ydl_opts(url, extract_flat=flat, socket_timeout=15, **extra))
         return info if flat else dl_opts.single_video_info(info)
 
     try:
@@ -325,15 +330,13 @@ async def list_channel_videos(url: str, max_videos: int = 5,
     url = normalize_youtube_channel_url(url)
 
     def _list():
-        import yt_dlp
         opts = _ydl_opts(
             url,
             extract_flat=True,           # Don't download, just list
             playlistend=max_videos,      # Limit number of videos
             socket_timeout=30,
         )
-        with yt_dlp.YoutubeDL(opts) as ydl:
-            info = ydl.extract_info(url, download=False)
+        info = _extract(url, opts)
 
         if not info:
             return []

@@ -87,6 +87,18 @@ async def lifespan(app: FastAPI):
 
     await init_db()
 
+    # Older releases kept every site's browser cookies in TMP_DIR as plain
+    # text. At every start: the download sites in it (cookie_sites.FAMILIES)
+    # move into the encrypted per-site store, then the file goes, also when
+    # moving fails (backend/download/cookies.py).
+    try:
+        import asyncio as _asyncio
+        from backend.download.cookies import migrate_legacy_jar
+        await _asyncio.to_thread(migrate_legacy_jar, settings.TMP_DIR)
+    except Exception as e:  # noqa: BLE001 — never a reason to stop the app starting
+        import logging
+        logging.getLogger(__name__).warning("Old cookie file cleanup skipped: %s", type(e).__name__)
+
     # Watch the running/pending jobs the boot sweep left alone (a fresh
     # heartbeat means possibly a predecessor instance still draining them
     # through a restart handoff). Background — must never block startup.

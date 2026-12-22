@@ -1742,8 +1742,8 @@ async def extract_filmstrip(
 
         return await asyncio.to_thread(_tile)
     finally:
-        # Clean up our own scratch explicitly — TMP_DIR holds yt-dlp's cookie
-        # jar and uploaded media, so it has no blanket purge to fall back on.
+        # Clean up our own scratch explicitly — TMP_DIR holds uploaded media
+        # and other tools' in-flight scratch, so it has no blanket purge to fall back on.
         def _cleanup():
             for p in work.glob("*"):
                 p.unlink(missing_ok=True)

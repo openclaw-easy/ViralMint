@@ -121,7 +121,7 @@ async def _once(req: engine.Request) -> dict:
         await asyncio.sleep(wait)
 
     probed = await engine.probe(req.url, max_duration_s=engine.VIDEO_MAX_DURATION_S)
-    result = await engine.run(req, force_generic=probed.force_generic)
+    result = await engine.run(req, force_generic=probed.force_generic, landed=probed.landed)
     result["url"] = req.url
     return result
 

@@ -51,11 +51,13 @@ async def upload_media(file: UploadFile = File(...)):
 async def serve_media(filename: str):
     """Serve an uploaded media file."""
     # Sanitize filename to prevent path traversal, then serve ONLY the image
-    # types the upload above writes. TMP_DIR is shared scratch: it also holds
-    # yt-dlp's browser_cookies.txt — the user's logged-in YouTube/TikTok
-    # session — and this route used to hand it to anyone who asked for it by
-    # name. A page the user visits cannot read the response cross-origin, but
-    # the app's own UI can, and so can any local process.
+    # types the upload above writes. TMP_DIR is shared scratch: older releases
+    # kept yt-dlp's browser_cookies.txt there — every site's logged-in session —
+    # and this route used to hand it to anyone who asked for it by name. A page
+    # the user visits cannot read the response cross-origin, but the app's own
+    # UI can, and so can any local process. The download cookies now live
+    # encrypted in DATA_DIR/site_cookies/, outside TMP_DIR; `Path(...).name`
+    # and the type check would keep them out too.
     safe_name = Path(filename).name
     if Path(safe_name).suffix.lower() not in ALLOWED_IMAGE_EXTS:
         raise HTTPException(404, "File not found")

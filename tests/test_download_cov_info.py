@@ -32,9 +32,9 @@ def _run(coro):
 def no_browser_cookies(monkeypatch, tmp_path):
     """Every yt-dlp call in `info` asks the cookie store for the jar. This one
     is switched off, so no test can reach a real browser or Keychain."""
-    def never(browser, dest):
+    def never(browser):
         raise AssertionError("a test tried to read a real browser's cookies")
-    store = CookieStore(tmp_path / "cookies" / "browser_cookies.txt", extract=never,
+    store = CookieStore(tmp_path / "site_cookies", extract=never,
                         detect=lambda: None, diagnose=lambda b: "error", disabled=lambda: True)
     monkeypatch.setattr(cookies_mod, "_store", store)
 

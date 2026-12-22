@@ -62,19 +62,20 @@ from backend.core.exceptions import (
     VideoUnavailableError,
 )
 from backend.core.executors import download_pool
-from backend.download import cookies, health, messages, opts, outputs, progress
-from backend.download.classify import ErrorClass, classify
+from backend.download import cookie_sites, cookies, health, messages, opts, outputs, progress
+from backend.download.classify import ErrorClass, classify, extractor_of
 from backend.download.policy import (
     DROP_COOKIES, DROP_EXTRAS, DROP_SUBTITLES, MANUAL_MERGE, REFRESH_COOKIES,
     Budget, LadderState, Outcome, ProbeVerdict, Step, StepKind, decide, probe_verdict,
 )
-from backend.download.util import host_of
+from backend.download.util import host_of, short_link_target
 
 logger = logging.getLogger(__name__)
 
 VIDEO_MAX_DURATION_S = 7200       # 2 h: longer video sources are archived streams
 PROBE_TIMEOUT_S = 120             # YouTube's player-client cascade can take 60-90 s; do not raise this again
 GENERIC_PROBE_TIMEOUT_S = 30
+SHORT_LINK_TIMEOUT_S = 5          # resolving a short link before the probe (its cookies only)
 SUBTITLE_LANGS = ["en", "zh", "ja", "ko", "es", "fr", "de", "pt", "ru", "ar"]
 
 
@@ -96,6 +97,10 @@ class Request:
 class ProbeResult:
     force_generic: bool = False        # only the generic extractor saw the video
     info: dict | None = None           # the metadata, when the probe got any
+    # Where the link leads, for its cookies: the metadata's webpage_url, else a short
+    # link's target, else the site of the extractor that failed. `run(landed=)` carries
+    # that site's cookies too when it is another site than the link's.
+    landed: str | None = None
 
 
 def _tag(exc: Exception, error_class: ErrorClass, raw: object) -> Exception:
@@ -146,15 +151,35 @@ def terminal_exception(error: BaseException, url: str) -> Exception:
 
 # ── The probe ────────────────────────────────────────────────────────────────
 
-def _probe_once(url: str, *, with_cookies: bool, generic: bool) -> dict | None:
+def _probe_once(url: str, *, with_cookies: bool, generic: bool, also: str | None = None) -> dict | None:
     import yt_dlp
-    jar = cookies.store().jar_for_attempt() if with_cookies else None
+    store = cookies.store()
+    jar = store.jar_for_attempt(url, also) if with_cookies else None
     o = opts.build(url, jar=jar, socket_timeout=15, extractor_retries=1, retries=1, **opts.ONE_ITEM)
     if generic:
         # yt-dlp's generic extractor finds plain HLS/DASH and embedded players.
         o["force_generic_extractor"] = True
     with yt_dlp.YoutubeDL(o) as ydl:
-        return opts.single_video_info(ydl.extract_info(url, download=False))
+        info = opts.single_video_info(ydl.extract_info(url, download=False))
+    if jar is not None:
+        store.renew(url, also)                 # only what this call carried counts as fresh
+    return info
+
+
+async def _short_link_landing(url: str) -> str | None:
+    """Where a known short link (t.co, bit.ly, …) leads, so the probe can carry
+    that site's cookies: one request without cookies, bounded; None on
+    anything else, and the download goes on with the link as it is."""
+    if not cookie_sites.is_short_link(url) or cookies.store().off():
+        return None
+    try:
+        # On the download pool, never the shared default executor: the socket
+        # timeout does not bound the name lookup, and `wait_for` cannot stop a
+        # thread that hangs there (backend/core/executors.py).
+        return await asyncio.wait_for(download_pool.run(short_link_target, url, SHORT_LINK_TIMEOUT_S),
+                                      timeout=SHORT_LINK_TIMEOUT_S + 1)
+    except Exception:  # noqa: BLE001 — a short link we can't resolve is downloaded as it is
+        return None
 
 
 async def probe(url: str, *, max_duration_s: float) -> ProbeResult:
@@ -167,12 +192,13 @@ async def probe(url: str, *, max_duration_s: float) -> ProbeResult:
     Never waits between tries (`Budget.probe`).
     """
     with_cookies, generic, info = True, False, None
+    landed = await _short_link_landing(url)
     async with _probe_semaphore:
         for _ in range(Budget.probe().max_attempts):
             timeout = GENERIC_PROBE_TIMEOUT_S if generic else PROBE_TIMEOUT_S
             try:
                 info = await asyncio.wait_for(
-                    download_pool.run(_probe_once, url, with_cookies=with_cookies, generic=generic),
+                    download_pool.run(_probe_once, url, with_cookies=with_cookies, generic=generic, also=landed),
                     timeout=timeout,
                 )
                 break
@@ -188,6 +214,8 @@ async def probe(url: str, *, max_duration_s: float) -> ProbeResult:
             except Exception as e:  # noqa: BLE001 — every probe error is read by the classifier
                 error_class = classify(e, url)
                 verdict = probe_verdict(error_class)
+                # A sign-in wall of the site the link led to: that site's cookies go along from here.
+                landed = landed or cookie_sites.site_of_extractor(extractor_of(e))
                 logger.info("[DOWNLOAD_STEP] probe host=%s class=%s verdict=%s",
                             host_of(url), error_class.value, verdict.value)
                 if generic:
@@ -220,7 +248,8 @@ async def probe(url: str, *, max_duration_s: float) -> ProbeResult:
                 f"{max_duration_s / 3600:g} hours. Very long recordings (archived "
                 f"livestreams, multi-hour streams) are not supported."),
                 ErrorClass.UNAVAILABLE, "too long")
-    return ProbeResult(force_generic=generic and info is not None, info=info)
+    return ProbeResult(force_generic=generic and info is not None, info=info,
+                       landed=(info or {}).get("webpage_url") or landed)
 
 
 # ── The download ─────────────────────────────────────────────────────────────
@@ -228,7 +257,8 @@ async def probe(url: str, *, max_duration_s: float) -> ProbeResult:
 class _Attempts:
     """The ladder for one request. Lives on a `download_pool` thread."""
 
-    def __init__(self, req: Request, *, force_generic: bool, loop, hooks: tuple, abandoned: threading.Event):
+    def __init__(self, req: Request, *, force_generic: bool, loop, hooks: tuple, abandoned: threading.Event,
+                 landed: str | None = None):
         from backend.services import download_options
         self.req, self.loop = req, loop
         self.url, self.dir, self.stem = req.url, req.output_dir, req.stem
@@ -239,7 +269,12 @@ class _Attempts:
         # can't be stopped mid-call, but it starts nothing new and keeps no file.
         self.abandoned = abandoned
 
-        jar = self.store.jar_for_attempt()
+        # The site's cookies, or None. Held here, not in `self.base`: every
+        # attempt gets them as a stream of its own (`_attempt`). Where the link
+        # leads to another site (`landed`), that site's cookies go along.
+        self.also = landed
+        self.generation = self.store.generation         # a `forget` after this: the refresh stores nothing
+        self.jar = self.store.jar_for_attempt(self.url, self.also)
         progress_hook, pp_hook = hooks
         common = dict(
             outtmpl=str(self.dir / self.stem) + ".%(ext)s",
@@ -256,7 +291,7 @@ class _Attempts:
         self.extras = overrides.pop("_vm_postprocessors", [])
         self.chain = download_options.format_chain(req.options) or list(opts.FORMAT_CHAIN)
         self.base = opts.build(
-            self.url, jar=jar, socket_timeout=60, extract_flat=False,
+            self.url, jar=None, socket_timeout=60, extract_flat=False,
             # Spaces yt-dlp's own requests out; sites rate-limit bursts.
             sleep_interval=3, max_sleep_interval=8, sleep_interval_requests=1,
             writesubtitles=True, writeautomaticsub=True,
@@ -275,8 +310,8 @@ class _Attempts:
         self.state = LadderState(
             budget=budget,
             formats_left=len(self.chain) - 1,
-            has_cookies=jar is not None,
-            can_refresh_cookies=self.store.refresh_allowed(),
+            has_cookies=self.jar is not None,
+            can_refresh_cookies=self.store.refresh_allowed(self.url),
             subtitles_on=bool(self.base.get("writesubtitles")),
             extras_attached=bool(self.extras),
         )
@@ -285,7 +320,7 @@ class _Attempts:
 
     def _attempt(self, fmt: str) -> tuple[dict, Path]:
         import yt_dlp
-        o = {**self.base, "format": fmt}
+        o = opts.with_jar({**self.base, "format": fmt}, self.jar)       # a new cookie stream per attempt
         if self.state.budget.attempts > 1:
             # A retry checks the chosen format's URL first: catches stale
             # signed URLs that "succeed" and then trickle.
@@ -308,7 +343,7 @@ class _Attempts:
         """After a manual merge: the info dict, without downloading again."""
         import yt_dlp
         try:
-            o = opts.build(self.url, jar=self.store.jar_for_attempt(), **opts.ONE_ITEM)
+            o = opts.build(self.url, jar=self.jar, **opts.ONE_ITEM)
             with yt_dlp.YoutubeDL(o) as ydl:
                 return opts.single_video_info(ydl.extract_info(self.url, download=False)) or {"id": self.stem}
         except Exception:  # noqa: BLE001 — the file is what matters; metadata is a bonus
@@ -366,6 +401,8 @@ class _Attempts:
                 self._stop_if_abandoned()                 # nobody is waiting: no step, no wait
                 error_class = classify(error, self.url)
                 failed = (error_class, error)
+                # The site whose extractor failed, when the link led there: its cookies go with a refresh.
+                self.also = self.also or cookie_sites.site_of_extractor(extractor_of(error))
                 if progress.job_cancelled_from_thread(self.req.job_id, self.loop):
                     self._raise_cancelled(error_class, error)
 
@@ -385,7 +422,7 @@ class _Attempts:
                 self._apply(step)
                 self.state.record(error_class, step)
                 if REFRESH_COOKIES in step.do:
-                    self.state.has_cookies = "cookiefile" in self.base
+                    self.state.has_cookies = self.jar is not None
 
                 if step.kind in (StepKind.ESCALATE, StepKind.STOP):
                     self._fail(step, error_class, error, from_ytdlp)
@@ -427,12 +464,10 @@ class _Attempts:
     def _apply(self, step: Step) -> None:
         """Change the options for the next attempt, as the step says."""
         if DROP_COOKIES in step.do:
-            opts.drop_cookies(self.base)
+            self.jar = None
         if REFRESH_COOKIES in step.do:
-            opts.drop_cookies(self.base)
-            jar = self.store.refresh()
-            if jar is not None:
-                self.base["cookiefile"] = str(jar)
+            # None: the next attempt goes without.
+            self.jar = self.store.refresh(self.url, self.also, generation=self.generation)
         if DROP_SUBTITLES in step.do:
             self.base["writesubtitles"] = False
             self.base["writeautomaticsub"] = False
@@ -461,6 +496,7 @@ class _Attempts:
 
     def _succeed(self, info: dict, path: Path) -> dict:
         health.record_success(self.url)
+        self.store.renew(self.url, self.also)
         b = self.state.budget
         logger.info("[DOWNLOAD_OK] host=%s attempts=%d waited_s=%.0f elapsed_s=%.0f",
                     host_of(self.url), b.attempts, b.waited_s,
@@ -514,9 +550,10 @@ class _Attempts:
         }
 
 
-async def run(req: Request, *, force_generic: bool = False) -> dict:
+async def run(req: Request, *, force_generic: bool = False, landed: str | None = None) -> dict:
     """Download `req` with yt-dlp: runs the ladder on the download pool and
-    watches it for progress."""
+    watches it for progress. `landed` (the probe's) is where the link leads:
+    when that is another site, its cookies go along."""
     if not req.stem or "%" in req.stem:
         raise ValueError("Request.stem must be a concrete file stem")
     loop = asyncio.get_running_loop()
@@ -533,7 +570,8 @@ async def run(req: Request, *, force_generic: bool = False) -> dict:
     )
 
     def work() -> dict:
-        return _Attempts(req, force_generic=force_generic, loop=loop, hooks=hooks, abandoned=abandoned).run()
+        return _Attempts(req, force_generic=force_generic, loop=loop, hooks=hooks, abandoned=abandoned,
+                         landed=landed).run()
 
     def footprint() -> int:
         # Everything the attempt writes sits under its stem, in the output

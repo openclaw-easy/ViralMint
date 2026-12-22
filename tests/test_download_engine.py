@@ -54,7 +54,10 @@ async def test_a_clean_video_download_returns_the_file_and_its_metadata(ytdlp, t
     assert result["category"] == "Music" and result["option_postprocessors_dropped"] is False
     assert len(ytdlp.calls) == 1 and ytdlp.waits == []
     first = ytdlp.calls[0]
-    assert first["cookiefile"].endswith("browser_cookies.txt") and "cookiesfrombrowser" not in first
+    # The site's cookies only, as an in-memory stream (no file): YouTube's, not Google's or X's.
+    sent = first["cookiefile"].getvalue()
+    assert "yt-sapisid" in sent and "google-sid" not in sent and "x-token" not in sent and "value0" not in sent
+    assert "cookiesfrombrowser" not in first
     # Up to 1080 on the picture's SHORT side: a portrait by its width, the rest by height (2026-12-01).
     assert first["format"].startswith("bestvideo[aspect_ratio<1][width<=1080]+bestaudio/bestvideo[height<=1080]")
     assert first["playlist_items"] == "1" and first["format_sort"][:2] == ["lang", "res:1080"]
@@ -102,7 +105,7 @@ async def test_2026_10_25_a_403_that_survives_everything_escalates_after_three_r
     assert "refused the download (HTTP 403 Forbidden)" in str(err.value)
     assert err.value.error_class is E.HTTP_403
     assert len(ytdlp.calls) == 6 and ytdlp.waits == [8.0]   # still bounded: the four below, then one try on each remaining format, no more waiting
-    assert ytdlp.browser_reads == 2                         # the first jar, then one refresh
+    assert ytdlp.browser_reads == 1                         # the first jar; the refresh seconds later reuses it
     assert ["cookiefile" in c for c in ytdlp.calls] == [True, True, False, False, False, False]
     assert [c["format"] for c in ytdlp.calls] == [*[opts.FORMAT_CHAIN[0]] * 4, opts.FORMAT_CHAIN[1], opts.FORMAT_CHAIN[2]]
 
@@ -165,7 +168,7 @@ async def test_bot_check_gets_one_cookie_refresh_then_the_sign_in_message(ytdlp,
     with pytest.raises(BotDetectionError) as err:
         await engine.run(video(tmp_path))
     assert "YouTube requires browser sign-in" in str(err.value)
-    assert len(ytdlp.calls) == 2 and ytdlp.browser_reads == 2
+    assert len(ytdlp.calls) == 2 and ytdlp.browser_reads == 1      # the refresh reused the read seconds old
 
 
 async def test_bot_check_when_the_browser_cannot_be_read_explains_that_instead(ytdlp, tmp_path):

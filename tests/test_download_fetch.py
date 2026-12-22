@@ -152,7 +152,7 @@ async def test_sign_in_rate_limit_network_and_cookie_failures_never_reach_the_li
 
 
 async def test_an_abandoned_download_is_never_retried_by_the_fixer(world, tmp_path, monkeypatch):
-    async def stalled(req, *, force_generic=False):
+    async def stalled(req, *, force_generic=False, landed=None):
         raise DownloadStalledError("Download stalled: no data for 10 minutes (0.0 MB received).")
     monkeypatch.setattr(engine, "run", stalled)
     world.fix_to = "https://other.example/x"

@@ -18,11 +18,6 @@ from backend.download import cookie_jar, cookies, engine
 from tests import download_fakes
 from tests.download_fakes import jar_text
 
-
-def _domains(path: Path) -> list[str]:
-    """The domain column of every cookie row (comments included as written)."""
-    return [ln.split("\t", 1)[0] for ln in path.read_text().splitlines() if "\t" in ln]
-
 ytdlp = download_fakes.ytdlp        # the scripted yt-dlp fixture, re-exported for this module
 
 
@@ -40,7 +35,7 @@ class TestNormalizeCookieExpiration:
 
     def test_chrome_microseconds_converted(self):
         # Chrome stores expirations as microseconds since 1601-01-01.
-        # 13453825375953964 ≈ year 2027.
+        # 13453825375953964 ≈ year 2027 (from CLAUDE.md example).
         out = cookie_jar.normalize_expiry("13453825375953964")
         assert out is not None
         # Result is the unix-seconds equivalent.
@@ -59,81 +54,50 @@ class TestNormalizeCookieExpiration:
         assert out is None
 
 
-class TestSanitizeCookiesFile:
-    def test_no_file_returns_zero(self, tmp_path):
-        # Missing file → no work, no error.
-        assert cookie_jar.sanitize(tmp_path / "missing.txt") == 0
-
-    def test_valid_file_unchanged(self, tmp_path):
-        f = tmp_path / "cookies.txt"
-        f.write_text(
+class TestSanitizeCookieText:
+    def test_valid_text_unchanged(self):
+        text, dropped, converted = cookie_jar.sanitize_text(
             "# Netscape HTTP Cookie File\n"
             ".example.com\tTRUE\t/\tFALSE\t1800000000\tsession\tabc123\n"
         )
-        dropped = cookie_jar.sanitize(f)
-        assert dropped == 0
-        # Comments + valid rows preserved.
-        assert ".example.com" in _domains(f)
+        assert (dropped, converted) == (0, 0) and ".example.com" in text
 
-    def test_converts_chrome_microseconds(self, tmp_path):
-        f = tmp_path / "cookies.txt"
-        f.write_text(
+    def test_converts_chrome_microseconds(self):
+        text, _, converted = cookie_jar.sanitize_text(
             ".example.com\tTRUE\t/\tFALSE\t13453825375953964\tsession\tabc\n"
         )
-        cookie_jar.sanitize(f)
-        # After conversion, expiration field is a plausible unix timestamp.
-        line = f.read_text().splitlines()[0]
-        exp = line.split("\t")[4]
-        assert int(exp) < cookie_jar._PLAUSIBLE_UNIX_MAX
+        exp = text.splitlines()[0].split("\t")[4]
+        assert converted == 1 and int(exp) < cookie_jar._PLAUSIBLE_UNIX_MAX
 
-    def test_drops_unrecoverable_lines(self, tmp_path):
-        f = tmp_path / "cookies.txt"
-        f.write_text(
+    def test_drops_unrecoverable_lines(self):
+        text, dropped, _ = cookie_jar.sanitize_text(
             ".example.com\tTRUE\t/\tFALSE\t-999\tses\tabc\n"
             ".good.com\tTRUE\t/\tFALSE\t1800000000\tses\txyz\n"
         )
-        dropped = cookie_jar.sanitize(f)
-        assert dropped == 1
-        # The good row survives; the bad one is gone.
-        assert ".good.com" in _domains(f)
-        assert ".example.com" not in _domains(f)
+        assert dropped == 1 and ".good.com" in text and ".example.com" not in text
 
-    def test_preserves_comments_and_httponly_prefix(self, tmp_path):
-        f = tmp_path / "cookies.txt"
-        f.write_text(
+    def test_preserves_comments_and_httponly_prefix(self):
+        text, _, _ = cookie_jar.sanitize_text(
             "# Netscape HTTP Cookie File\n"
             "#HttpOnly_.example.com\tTRUE\t/\tFALSE\t1800000000\tses\tabc\n"
         )
-        cookie_jar.sanitize(f)
-        text = f.read_text()
-        # Real comment preserved.
-        assert "# Netscape" in text
         # #HttpOnly_ prefix is a domain marker — must NOT be treated as comment.
-        assert "#HttpOnly_" in text
+        assert "# Netscape" in text and "#HttpOnly_" in text
 
 
 class TestCountRealCookieLines:
-    def test_counts_only_valid_rows(self, tmp_path):
-        f = tmp_path / "cookies.txt"
-        f.write_text(
+    def test_counts_only_valid_rows(self):
+        assert cookie_jar.count_text(
             "# comment\n"
             "\n"
             ".example.com\tTRUE\t/\tFALSE\t1800000000\tses\tabc\n"
             "malformed line\n"
             ".other.com\tTRUE\t/\tFALSE\t1800000000\tses\txyz\n"
-        )
-        assert cookie_jar.count_cookies(f) == 2
+        ) == 2
 
-    def test_missing_file_returns_zero(self, tmp_path):
-        assert cookie_jar.count_cookies(tmp_path / "missing") == 0
-
-    def test_httponly_prefix_counts(self, tmp_path):
-        f = tmp_path / "cookies.txt"
-        f.write_text(
-            "#HttpOnly_.example.com\tTRUE\t/\tFALSE\t1800000000\tses\tabc\n"
-        )
+    def test_httponly_prefix_counts(self):
         # `#HttpOnly_<domain>` is a real data line, not a comment.
-        assert cookie_jar.count_cookies(f) == 1
+        assert cookie_jar.count_text("#HttpOnly_.example.com\tTRUE\t/\tFALSE\t1800000000\tses\tabc\n") == 1
 
 
 # ── _atomic_write_text ─────────────────────────────────────────────────────
@@ -222,15 +186,15 @@ class TestDetectCookieBrowser:
 
         monkeypatch.setattr(cookies.shutil, "which", which)
         store = cookies.CookieStore(
-            tmp_path / "browser_cookies.txt", detect=cookies.detect_browser,
-            extract=lambda browser, dest: dest.write_text(jar_text()),
+            tmp_path / "site_cookies", detect=cookies.detect_browser,
+            extract=lambda browser: jar_text(),
             diagnose=lambda b: "error", disabled=lambda: False,
         )
         assert store.status().browser == "chrome"
         before = calls["n"]
         assert before > 0
         assert store.status().browser == "chrome"
-        assert store.jar_for_attempt() == store.jar_path
+        assert store.jar_for_attempt("https://www.youtube.com/watch?v=abc").site == "youtube"
         assert calls["n"] == before, "second call must hit the store's cache"
 
 
@@ -245,12 +209,12 @@ async def test_refresh_pops_stale_cookie_keys_before_reapply(ytdlp, tmp_path):
            "Use --cookies-from-browser or --cookies for the authentication.")
     ytdlp.script = [bot, "ok"]
     refreshes = []
-    ytdlp.store.refresh = lambda: refreshes.append(1)        # the refresh yields nothing usable (None)
+    ytdlp.store.refresh = lambda url, also=None, generation=None: refreshes.append(url)  # nothing usable (None)
+    url = "https://www.youtube.com/watch?v=abc"
     result = await engine.run(engine.Request(
-        url="https://www.youtube.com/watch?v=abc", output_dir=tmp_path,
-        stem="vid1", extract_audio=False))
+        url=url, output_dir=tmp_path, stem="vid1", extract_audio=False))
     first, second = ytdlp.calls
-    assert refreshes == [1]
-    assert first["cookiefile"] == str(ytdlp.store.jar_path)
+    assert refreshes == [url]
+    assert "LOGIN_INFO" in first["cookiefile"].getvalue()    # YouTube's cookies, as a stream
     assert "cookiefile" not in second and "cookiesfrombrowser" not in second
     assert Path(result["video_path"]).exists()

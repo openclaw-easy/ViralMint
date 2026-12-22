@@ -14,8 +14,10 @@ Inside, every failure is read once and answered by one table:
   engine.py      the one attempt loop: the probe and the download
   fetch.py       cooldown → probe → engine → one link fix
   info.py        metadata, channel listings, subtitles only
-  cookies.py     CookieStore: what an attempt gets, and whether we may ask the browser again
-  cookie_jar.py  the jar file: cleaning, counting, permissions
+  cookies.py     CookieStore: the site's cookies an attempt gets (stored encrypted, handed
+                 to yt-dlp as a stream), and whether we may ask the browser again
+  cookie_sites.py  which cookies belong to which site (the family table)
+  cookie_jar.py  Netscape cookie text: cleaning, counting, splitting; the private file writer
   opts.py        yt-dlp options, always built the same way
   progress.py    the stall watchdog and the cancel checks
   outputs.py     finding, checking, repairing and cleaning what a download leaves on disk

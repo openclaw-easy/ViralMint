@@ -10,6 +10,7 @@ from backend.core.exceptions import VideoUnavailableError
 from backend.download import health, messages, opts
 from backend.download.classify import ErrorClass as E
 from backend.download.classify import headline, unavailable_kind
+from backend.download.cookies import SiteJar
 
 URL = "https://www.youtube.com/watch?v=abc"
 
@@ -23,16 +24,29 @@ def test_build_has_every_layer_and_no_cookie_key_without_a_jar():
     assert "cookiefile" not in o and "cookiesfrombrowser" not in o
 
 
-def test_build_uses_the_jar_and_never_a_live_browser_read(tmp_path):
-    jar = tmp_path / "jar.txt"
-    o = opts.build(URL, jar=jar, cookiesfrombrowser=("chrome",))     # even if a caller asks for one
-    assert o["cookiefile"] == str(jar) and "cookiesfrombrowser" not in o
+JAR = SiteJar("youtube", "# Netscape HTTP Cookie File\n\n.youtube.com\tTRUE\t/\tTRUE\t0\tSID\tv\n", 1)
 
 
-def test_drop_cookies_reports_whether_anything_was_set(tmp_path):
-    o = opts.build(URL, jar=tmp_path / "jar.txt")
-    assert opts.drop_cookies(o) is True and "cookiefile" not in o
-    assert opts.drop_cookies(o) is False
+def test_build_uses_the_jar_and_never_a_live_browser_read():
+    o = opts.build(URL, jar=JAR, cookiesfrombrowser=("chrome",))     # even if a caller asks for one
+    assert o["cookiefile"].getvalue() == JAR.text and "cookiesfrombrowser" not in o
+
+
+def test_every_call_gets_a_stream_of_its_own_at_the_start():
+    # yt-dlp reads `cookiefile` from where the stream stands and writes its jar
+    # back into it on close: a stream handed to a second call would be spent.
+    first, second = opts.build(URL, jar=JAR)["cookiefile"], opts.build(URL, jar=JAR)["cookiefile"]
+    first.read()
+    assert first is not second and second.tell() == 0 and second.read() == JAR.text
+    base = {"format": "best"}
+    a, b = opts.with_jar(dict(base), JAR)["cookiefile"], opts.with_jar(dict(base), JAR)["cookiefile"]
+    assert a is not b and "cookiefile" not in opts.with_jar(dict(base, cookiefile=a), None)
+
+
+def test_with_no_jar_every_cookie_source_is_removed():
+    o = opts.build(URL, jar=JAR)
+    o["cookiesfrombrowser"] = ("chrome",)
+    assert "cookiefile" not in opts.with_jar(o, None) and "cookiesfrombrowser" not in o
 
 
 def test_x_links_get_the_referer_their_cdn_checks():

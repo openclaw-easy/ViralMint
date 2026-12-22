@@ -77,8 +77,8 @@ def world(monkeypatch, ytdlp, tmp_path):  # noqa: F811
 
 
 def no_browser(monkeypatch, tmp_path, ytdlp):  # noqa: F811
-    store = CookieStore(tmp_path / "cookies2" / "browser_cookies.txt",
-                        extract=lambda browser, dest: dest.write_text(jar_text()),
+    store = CookieStore(tmp_path / "cookies2",
+                        extract=lambda browser: jar_text(),
                         detect=lambda: None, diagnose=lambda b: "error", disabled=lambda: False)
     monkeypatch.setattr(cookies_mod, "_store", store)
     ytdlp.store = store
@@ -199,12 +199,12 @@ async def test_a_site_only_the_generic_extractor_reads_is_downloaded_with_it(wor
 # permanent first, so a stale jar never got its refresh.
 
 @pytest.mark.asyncio
-async def test_an_age_gate_met_with_a_stale_jar_gets_its_refresh_and_the_download_works(world, tmp_path):
+async def test_an_age_gate_gets_one_refresh_and_one_more_try(world, tmp_path):
     world.ytdlp.probe_script = [AGE]
     world.ytdlp.script = [AGE, "ok"]
     result = await get_video(tmp_path)
     assert Path(result["video_path"]).exists()
-    assert world.ytdlp.browser_reads == 2                   # the first jar, then exactly one refresh
+    assert world.ytdlp.browser_reads == 1                   # the first jar; the one refresh reuses it (seconds old)
     assert len(world.ytdlp.probe_calls) == 1 and len(world.ytdlp.calls) == 2
 
 
@@ -215,7 +215,7 @@ async def test_an_age_gate_the_refresh_does_not_open_ends_once_as_unavailable(wo
     with pytest.raises(VideoUnavailableError) as err:
         await get_video(tmp_path)
     assert str(err.value) == "This video is age-restricted and needs a signed-in account."
-    assert world.ytdlp.browser_reads == 2
+    assert world.ytdlp.browser_reads == 1
     assert len(world.ytdlp.calls) == 2                      # refreshed once, one more try, no loop
     assert world.fix_calls == []
 
@@ -263,7 +263,7 @@ async def test_a_bot_wall_a_fresh_jar_cannot_pass_ends_after_one_refresh(world, 
     world.ytdlp.script = [BOT]
     with pytest.raises(BotDetectionError):
         await get_video(tmp_path)
-    assert world.ytdlp.browser_reads == 2 and len(world.ytdlp.calls) == 2
+    assert world.ytdlp.browser_reads == 1 and len(world.ytdlp.calls) == 2
     assert world.ytdlp.waits == [3.0]
 
 

@@ -626,15 +626,13 @@ class ScoutAgent:
                 "no_warnings": True,
                 "socket_timeout": 30,
             }
-            # Apply the user's browser cookie jar (BYOK) — yt-dlp's HTTP layer
-            # scopes cookies by domain, so this is safe on every search backend
-            # (ytsearch, scsearch, bilisearch, nicosearch, etc.). For sites that
-            # need auth (Bilibili 412 without session cookies) the jar carries
-            # them automatically.
+            # The searched site's cookies only (the search key names the site:
+            # bilisearch → Bilibili, which answers 412 without its session
+            # cookies; ytsearch → YouTube). A new stream for every YoutubeDL
+            # below: yt-dlp writes the jar back into it on close.
             from backend.download import cookies
-            cookie_file = cookies.store().jar_for_attempt()
-            if cookie_file:
-                base_opts["cookiefile"] = str(cookie_file)
+            from backend.download.opts import with_jar
+            jar = cookies.store().jar_for_attempt(search_query)
 
             # YouTube search (ytsearch) returns rich entries — title, views,
             # thumbnail, uploader — even in flat mode, because YouTube exposes
@@ -643,7 +641,7 @@ class ScoutAgent:
             # mode → empty cards. So: flat for ytsearch fallback (fast, rich
             # data); full extract for native non-YouTube searches.
             if is_fallback:
-                with yt_dlp.YoutubeDL({**base_opts, "extract_flat": True}) as ydl:
+                with yt_dlp.YoutubeDL(with_jar({**base_opts, "extract_flat": True}, jar)) as ydl:
                     return ydl.extract_info(search_query, download=False)
 
             # Native search path. Defenses against per-entry failures:
@@ -660,7 +658,7 @@ class ScoutAgent:
                 "extractor_retries": 1,
                 "retries": 0,
             }
-            with yt_dlp.YoutubeDL(full_opts) as ydl:
+            with yt_dlp.YoutubeDL(with_jar(full_opts, jar)) as ydl:
                 info = ydl.extract_info(search_query, download=False)
 
             # If full extract gave us zero usable entries (every video errored,
@@ -673,7 +671,7 @@ class ScoutAgent:
                     f"{platform} full extract returned 0 usable entries "
                     f"(likely auth/WBI failures) — retrying in flat mode"
                 )
-                with yt_dlp.YoutubeDL({**base_opts, "extract_flat": True}) as ydl:
+                with yt_dlp.YoutubeDL(with_jar({**base_opts, "extract_flat": True}, jar)) as ydl:
                     info = ydl.extract_info(search_query, download=False)
             return info
 

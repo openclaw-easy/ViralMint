@@ -371,8 +371,8 @@ async def get_health():
     health["thread_pools"] = all_pool_stats()
 
     # Do downloads have the browser's cookies, and if not, why: the first
-    # thing to look at when a sign-in-walled download fails. Reads the jar
-    # file only, never the browser.
+    # thing to look at when a sign-in-walled download fails. Reads the stored
+    # files' ages only, never the browser and never a cookie.
     try:
         from backend.download import cookies as download_cookies
         st = download_cookies.store().status()

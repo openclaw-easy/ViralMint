@@ -151,7 +151,9 @@ def fake_ytdlp(monkeypatch):
     monkeypatch.setattr(yt_dlp, "YoutubeDL", _FakeYDL)
     # No cookie extraction (it would touch the browser / Keychain).
     from types import SimpleNamespace
-    monkeypatch.setattr(ys.cookies, "store", lambda: SimpleNamespace(jar_for_attempt=lambda: Path("/x"), hint=lambda: None))
+    jar = ys.cookies.SiteJar("x.test", "# Netscape HTTP Cookie File\n\n.x.test\tTRUE\t/\tTRUE\t0\tsid\tv\n", 1)
+    monkeypatch.setattr(ys.cookies, "store", lambda: SimpleNamespace(
+        jar_for_attempt=lambda *a, **k: jar, renew=lambda *a, **k: None, hint=lambda: None))
     monkeypatch.setattr(ys.asyncio, "sleep", AsyncMock())
 
     pool_calls: list = []

@@ -58,7 +58,8 @@ def fake(monkeypatch, tmp_path):
     _Fake.out_dir = tmp_path
     monkeypatch.setattr(yt_dlp, "YoutubeDL", _Fake)
     from types import SimpleNamespace
-    monkeypatch.setattr(ytdlp_service.cookies, "store", lambda: SimpleNamespace(jar_for_attempt=lambda: None, hint=lambda: None))
+    monkeypatch.setattr(ytdlp_service.cookies, "store", lambda: SimpleNamespace(
+        jar_for_attempt=lambda *a, **k: None, renew=lambda *a, **k: None, hint=lambda: None))
     return _Fake
 
 

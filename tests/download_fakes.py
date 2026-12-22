@@ -24,9 +24,33 @@ INFO = {"id": "vid1", "title": "A title", "duration": 42, "uploader": "Someone",
         "view_count": 10, "like_count": 2, "comment_count": 1, "tags": ["a"], "categories": ["Music"]}
 
 
+# A browser signed in to several sites: what a download of one of them may
+# carry is that site's lines only (cookies.CookieStore, cookie_sites).
+SITE_LINES = (
+    ".youtube.com\tTRUE\t/\tTRUE\t1999999999\tSAPISID\tyt-sapisid\n"
+    "#HttpOnly_.youtube.com\tTRUE\t/\tTRUE\t1999999999\tLOGIN_INFO\tyt-login\n"
+    ".google.com\tTRUE\t/\tTRUE\t1999999999\tSID\tgoogle-sid\n"
+    "#HttpOnly_.x.com\tTRUE\t/\tTRUE\t1999999999\tauth_token\tx-token\n"
+    ".some-site.example\tTRUE\t/\tTRUE\t1999999999\tsess\tsite-sess\n"
+    ".notyoutube.com\tTRUE\t/\tTRUE\t1999999999\tlook\tlookalike-1\n"
+    "youtube.com.evil.com\tFALSE\t/\tTRUE\t1999999999\tlook\tlookalike-2\n"
+)
+
+
 def jar_text(n: int = 25) -> str:
-    return "# Netscape HTTP Cookie File\n\n" + "".join(
+    """The whole browser's cookies as Netscape text (what the browser read returns)."""
+    return "# Netscape HTTP Cookie File\n\n" + SITE_LINES + "".join(
         f".example{i}.com\tTRUE\t/\tTRUE\t1999999999\tname{i}\tvalue{i}\n" for i in range(n))
+
+
+def seed_site(store: CookieStore, target: str, text: str, at: float) -> Path:
+    """Store `target`'s site's part of `text`, read at `at` (an earlier run's file); no other site."""
+    from backend.download import cookie_jar, cookie_sites
+    site = cookie_sites.site_for(target)
+    assert store._prepare_folder()
+    with store._state:
+        store._write(site, cookie_jar.only(text, site.owns)[0], used=at, at=at)
+    return store._file(site)
 
 
 class Scripted:
@@ -91,13 +115,13 @@ def ytdlp(monkeypatch, tmp_path):
 
     monkeypatch.setattr(yt_dlp, "YoutubeDL", FakeYDL)
 
-    def fake_browser(browser, dest):
+    def fake_browser(browser):
         s.browser_reads += 1
         if s.browser_error:
             raise s.browser_error
-        dest.write_text(jar_text())
+        return jar_text()
 
-    store = CookieStore(tmp_path / "cookies" / "browser_cookies.txt", extract=fake_browser,
+    store = CookieStore(tmp_path / "site_cookies", extract=fake_browser,
                         detect=lambda: "chrome", diagnose=lambda b: "no_access",
                         disabled=lambda: False)
     monkeypatch.setattr(cookies_mod, "_store", store)

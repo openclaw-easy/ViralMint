@@ -3,20 +3,24 @@
 """yt-dlp options: every call gets the same four layers.
 
 Base options (impersonation, retries, timeouts), JS runtime options, browser-like
-headers for the URL host, and the cookie jar. A caller that forgets a layer
+headers for the URL host, and the site's cookies. A caller that forgets a layer
 silently degrades extraction, so `build()` is the only way options are made.
-Cookies come in as an argument (from `CookieStore`); this module never looks
-for them.
+Cookies come in as an argument (a `cookies.SiteJar`, from `CookieStore`) and go
+to yt-dlp as an in-memory stream, a new one per call (`with_jar`); this module
+never looks for them and nothing here writes them to disk.
 """
 from __future__ import annotations
 
 import logging
 import shutil
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 from backend.core.exceptions import VideoUnavailableError
 from backend.core.http_utils import get_user_agent
 from backend.services import download_options
+
+if TYPE_CHECKING:
+    from backend.download.cookies import SiteJar
 
 logger = logging.getLogger(__name__)
 
@@ -331,26 +335,25 @@ def site_opts(url: str | None) -> dict:
     return {}
 
 
-def build(url: str | None, *, jar: Path | None, **overrides) -> dict:
-    """Options for one yt-dlp call: the standard layers, the site's own needs,
-    then `overrides`, then the cookie jar (or no cookie key at all when `jar` is None)."""
-    opts = {
+def build(url: str | None, *, jar: "SiteJar | None", **overrides) -> dict:
+    """Options for ONE yt-dlp call: the standard layers, the site's own needs,
+    then `overrides`, then the site's cookies (or no cookie key at all when `jar` is None)."""
+    return with_jar({
         **base_opts(),
         **js_opts(),
         "http_headers": http_headers(url),
         **site_opts(url),
         **overrides,
-    }
-    drop_cookies(opts)
+    }, jar)
+
+
+def with_jar(opts: dict, jar: "SiteJar | None") -> dict:
+    """`opts` for one YoutubeDL with `jar`'s cookies as a NEW in-memory stream
+    (yt-dlp's `cookiefile` takes a text stream, reads it once and writes the
+    jar back into it on close, so a stream must never serve two calls), or
+    with no cookie source at all. Changes `opts` in place and returns it."""
+    opts.pop("cookiefile", None)
+    opts.pop("cookiesfrombrowser", None)
     if jar is not None:
-        opts["cookiefile"] = str(jar)
+        opts["cookiefile"] = jar.stream()
     return opts
-
-
-def drop_cookies(opts: dict) -> bool:
-    """Remove every cookie source from `opts`. True if one was set."""
-    dropped = False
-    for key in ("cookiefile", "cookiesfrombrowser"):
-        if opts.pop(key, None) is not None:
-            dropped = True
-    return dropped

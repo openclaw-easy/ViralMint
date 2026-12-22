@@ -18,6 +18,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   in about a second instead of after a long wait.
 
 ### Fixed
+- **A download carries only its own site's sign-in, and your browser
+  cookies are no longer left on disk in plain text.** Every download, link
+  lookup and Scout search used to read the cookies of every site you are
+  signed in to and hand all of them to yt-dlp, and the whole set stayed in
+  the app's temp folder as a readable text file. Now a YouTube download
+  carries YouTube's cookies, an X download X's, and a link that leads to
+  another site (a Reddit post of a YouTube video, a short link) carries both
+  and nothing more. What is kept is encrypted with the app's key, one file
+  per site, readable only by you, and a site nobody downloads from for 30
+  days is dropped. The old plain file is moved into the encrypted store at
+  the next start and then deleted. Reading the browser also happens less:
+  one read serves every site for a while, and a download that succeeds keeps
+  its site's cookies fresh, so a Mac asks for the Keychain once per stretch
+  of use instead of every half hour.
 - **A video with no speech no longer stalls transcription.** A silent
   track, a hum, a test tone or steady noise used to keep Whisper busy for
   minutes (20 seconds of silence took up to 2.5 minutes, and could come back

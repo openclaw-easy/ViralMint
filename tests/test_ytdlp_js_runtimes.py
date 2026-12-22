@@ -88,20 +88,20 @@ class TestResolveJsRuntimes:
 
 
 class TestDropCookiesFor403:
-    def test_drops_a_cookie_file_and_reports_the_change(self):
-        opts = {"cookiefile": "/tmp/c.txt", "format": "best"}
-        assert ys.drop_cookies(opts) is True
+    """Going without cookies is `with_jar(opts, None)`: every cookie source
+    goes, and nothing else changes."""
+
+    def test_drops_a_cookie_stream_and_nothing_else(self):
+        import io
+        opts = {"cookiefile": io.StringIO("# Netscape HTTP Cookie File\n"), "format": "best"}
+        assert ys.with_jar(opts, None) is opts
         assert "cookiefile" not in opts
         assert opts["format"] == "best"          # nothing else touched
 
     def test_drops_a_browser_jar(self):
         opts = {"cookiesfrombrowser": ("chrome",)}
-        assert ys.drop_cookies(opts) is True
-        assert opts == {}
+        assert ys.with_jar(opts, None) == {}
 
-    def test_reports_no_change_when_there_were_no_cookies(self):
-        """Nothing to escalate — the caller must fall through to its other
-        rungs instead of burning an attempt on an identical request."""
+    def test_no_cookies_stays_no_cookies(self):
         opts = {"format": "best"}
-        assert ys.drop_cookies(opts) is False
-        assert opts == {"format": "best"}
+        assert ys.with_jar(opts, None) == {"format": "best"}

@@ -246,3 +246,26 @@ def is_raw_ytdlp_text(error: str | BaseException) -> bool:
     """Is this yt-dlp's own output (possibly wrapped by old code) and not a
     sentence we wrote for a person?"""
     return "ERROR:" in str(error)
+
+
+def extractor_of(error: BaseException | None) -> str | None:
+    """The yt-dlp extractor that raised `error` (its IE_NAME, e.g. "youtube"),
+    read from the error object, never its text: yt-dlp's ExtractorError carries
+    `.ie`, and its DownloadError carries that error in `.exc_info`. None when
+    nothing says."""
+    seen: set[int] = set()
+    todo = [error]
+    while todo:
+        e = todo.pop(0)
+        if e is None or id(e) in seen:
+            continue
+        seen.add(id(e))
+        ie = getattr(e, "ie", None)
+        if isinstance(ie, str) and ie:
+            return ie
+        exc_info = getattr(e, "exc_info", None)
+        if isinstance(exc_info, tuple) and len(exc_info) > 1 and isinstance(exc_info[1], BaseException):
+            todo.append(exc_info[1])
+        if isinstance(e, BaseException):
+            todo += [e.__cause__, e.__context__]
+    return None

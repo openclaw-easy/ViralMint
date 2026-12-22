@@ -84,7 +84,7 @@ class LadderState:
     """What one download has already tried."""
     budget: Budget
     formats_left: int = 0            # rungs BELOW the current one
-    has_cookies: bool = False        # the attempt's options carry a cookie jar
+    has_cookies: bool = False        # the attempt carries the site's cookies
     can_refresh_cookies: bool = False
     subtitles_on: bool = False
     extras_attached: bool = False

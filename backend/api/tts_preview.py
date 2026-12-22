@@ -47,8 +47,8 @@ _SAMPLES = [
 # Every click writes a fresh mp3 (the sample text is fresh, so caching would
 # defeat the point). Left alone that is an unbounded scratch tree with no owner
 # and no sweeper — the same shape as the bench's frame cache before it got one.
-# TMP_DIR itself must never be blanket-purged (it holds yt-dlp's cookie jar and
-# uploaded media), so this prunes its OWN directory and nothing else.
+# TMP_DIR itself must never be blanket-purged (it holds uploaded media and
+# other tools' in-flight scratch), so this prunes its OWN directory and nothing else.
 _KEEP_PREVIEWS = 24
 
 

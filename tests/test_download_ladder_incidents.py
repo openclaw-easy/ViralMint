@@ -24,7 +24,7 @@ from backend.download import engine, health, opts, outputs
 from backend.download.classify import ErrorClass as E
 from backend.download.classify import classify
 from backend.download.cookies import CookieState, CookieStore
-from tests.download_fakes import VIDEO_BYTES, jar_text, ytdlp  # noqa: F401  (fixture)
+from tests.download_fakes import VIDEO_BYTES, jar_text, seed_site, ytdlp  # noqa: F401  (fixture)
 
 URL = "https://www.youtube.com/watch?v=abc"
 COOKIE_DB = 'ERROR: could not find chrome cookies database in "/Users/x/Library/Application Support/Google/Chrome"'
@@ -55,10 +55,10 @@ def leftovers(tmp_path):
 
 def use_store(monkeypatch, tmp_path, ytdlp, *, detect="chrome", disabled=False):  # noqa: F811
     """Swap the scripted store for one with no browser, or with cookies off."""
-    def fake_browser(browser, dest):
+    def fake_browser(browser):
         ytdlp.browser_reads += 1
-        dest.write_text(jar_text())
-    store = CookieStore(tmp_path / "cookies2" / "browser_cookies.txt", extract=fake_browser,
+        return jar_text()
+    store = CookieStore(tmp_path / "cookies2", extract=fake_browser,
                         detect=lambda: detect, diagnose=lambda b: "no_access",
                         disabled=lambda: disabled)
     monkeypatch.setattr(cookies_mod, "_store", store)
@@ -110,12 +110,14 @@ async def test_2026_10_25_a_hand_merge_that_is_not_a_video_is_never_a_success_or
 # ── Sign-in walls ────────────────────────────────────────────────────────────
 
 @pytest.mark.asyncio
-async def test_a_bot_check_caused_by_stale_cookies_is_fixed_by_one_refresh(ytdlp, tmp_path):
+async def test_a_bot_check_met_with_stored_cookies_is_fixed_by_one_refresh(ytdlp, tmp_path):
+    import time
+    seed_site(ytdlp.store, URL, jar_text(), time.time() - 1200)   # stored 20 minutes ago: used as it is
     ytdlp.script = [BOT, "ok"]
     result = await engine.run(video(tmp_path))
     assert Path(result["video_path"]).exists()
     assert len(ytdlp.calls) == 2 and ytdlp.waits == [3.0]
-    assert ytdlp.browser_reads == 2                         # the first jar, then the refresh
+    assert ytdlp.browser_reads == 1                         # the refresh, and only it
     assert "cookiefile" in ytdlp.calls[1]
 
 
@@ -135,11 +137,11 @@ async def test_a_site_that_keeps_asking_for_sign_in_reads_the_browser_once_not_o
     ytdlp.script = [BOT]
     with pytest.raises(BotDetectionError):
         await engine.run(video(tmp_path))
-    assert ytdlp.browser_reads == 2 and len(ytdlp.calls) == 2
+    assert ytdlp.browser_reads == 1 and len(ytdlp.calls) == 2     # the refresh reused the read seconds old
     for stem in ("vid2", "vid3"):
         with pytest.raises(BotDetectionError):
             await engine.run(video(tmp_path, stem=stem))
-    assert ytdlp.browser_reads == 2                         # inside the refresh cooldown: no new prompt
+    assert ytdlp.browser_reads == 1                         # no new prompt
     assert len(ytdlp.calls) == 4                            # and no pointless second try either
 
 
@@ -345,23 +347,24 @@ def test_an_attempt_is_never_handed_a_live_browser_read_when_the_jar_cannot_be_m
     # The shipped build fell back to `cookiesfrombrowser`, which failed the
     # same way on every call.
     ytdlp.browser_error = Exception(COOKIE_DB)
-    jar = ytdlp.store.jar_for_attempt()
-    assert jar is None and ytdlp.store.status().state is CookieState.UNREADABLE
+    jar = ytdlp.store.jar_for_attempt(URL)
+    assert jar is None and ytdlp.store.status(URL).state is CookieState.UNREADABLE
     built = opts.build(URL, jar=jar)
     assert "cookiesfrombrowser" not in built and "cookiefile" not in built
-    assert ytdlp.store.jar_for_attempt() is None and ytdlp.browser_reads == 1      # not asked again
+    assert ytdlp.store.jar_for_attempt(URL) is None and ytdlp.browser_reads == 1      # not asked again
 
 
 
 @pytest.mark.asyncio
 async def test_a_refresh_while_the_browser_is_unreadable_keeps_the_jar_and_reads_nothing(ytdlp, tmp_path):
-    ytdlp.store.jar_for_attempt()                           # a good jar from before
-    before = ytdlp.store.jar_path.read_text()
+    ytdlp.store.jar_for_attempt(URL)                        # a good jar from before
+    stored = list(ytdlp.store.folder.iterdir())
+    before = [p.read_bytes() for p in stored]
     ytdlp.store.mark_unreadable(Exception(COOKIE_DB))
     ytdlp.script = [E403, "ok"]
     await engine.run(video(tmp_path))
     assert ytdlp.browser_reads == 1                         # the 403's cookie step did not ask the browser
-    assert ytdlp.store.jar_path.read_text() == before
+    assert [p.read_bytes() for p in stored] == before
     assert "cookiefile" not in ytdlp.calls[1]               # it went straight to "without cookies"
 
 

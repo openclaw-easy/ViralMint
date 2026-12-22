@@ -21,7 +21,7 @@ safe:
   * Render scratch (`TMP_DIR/studio_render_<job>`) older than RENDER_SCRATCH_HOURS
     whose render job isn't pending/running — a render killed mid-way (crash,
     quit) never reached its own cleanup. Only these folders: TMP_DIR as a
-    whole is never purged (it holds yt-dlp's cookie jar and media uploads).
+    whole is never purged (it holds media uploads and other tools' scratch).
 
 Nothing here touches the Library, generated videos or a live project's files.
 """
