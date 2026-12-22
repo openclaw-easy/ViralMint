@@ -38,6 +38,10 @@ REQUIRED = tuple(rel for rel in (
     "justext/stoplists/English.txt",
     "tld/res/effective_tld_names.dat.txt",
     "yt_dlp/extractor/youtube/jsc/_builtin/vendor/yt.solver.core.js",
+    # OpenCC's t2s tables: Mandarin transcripts in Simplified characters (whisper_service._simplified_converter).
+    "opencc/config/t2s.json",
+    "opencc/dictionary/TSPhrases.txt",
+    "opencc/dictionary/TSCharacters.txt",
     "backend/services/caption_fonts/NotoEmoji-Bold.ttf",
 ) if rel not in _OPTIONAL or importlib.util.find_spec(_OPTIONAL[rel]) is not None)
 

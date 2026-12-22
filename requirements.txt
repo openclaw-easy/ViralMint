@@ -109,6 +109,11 @@ faster-whisper
 # on 19. av 17.0.1 and 18.x accept the kwarg; tests/test_whisper_av_compat.py
 # notices a drift. Lift only when a faster-whisper release stops passing it.
 av>=17,<19
+# Mandarin transcripts in Simplified characters: Whisper's "zh" writes some clips in Traditional, and
+# whisper_service converts them with OpenCC's t2s tables. This is the pure-Python port (Apache-2.0; its
+# dictionaries are package data, bundled by viralmint.spec's collect_data_files("opencc")). Its import
+# name is `opencc`, the same as OpenCC's own C++ binding: never install both.
+opencc-python-reimplemented==0.1.7
 
 # Video generation
 # This used to be `moviepy==1.0.3`, which nothing imported — it was four

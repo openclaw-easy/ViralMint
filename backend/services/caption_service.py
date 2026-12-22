@@ -525,7 +525,12 @@ def align_script_to_segments(script: str, segments: list[dict]) -> list[dict]:
     if not asr_chars or not script_chars:
         return segments
 
-    sm = difflib.SequenceMatcher(a=asr_chars, b=script_chars, autojunk=False)
+    # Compared in Simplified characters, one for one (whisper_service.fold_for_compare): Whisper writes
+    # Mandarin in Simplified, and a script typed in Traditional must still match it. Indexes stay the
+    # same, so the captions below are built from the script's OWN characters.
+    from backend.services.whisper_service import fold_tokens_for_compare
+    sm = difflib.SequenceMatcher(a=fold_tokens_for_compare(asr_chars), b=fold_tokens_for_compare(script_chars),
+                                 autojunk=False)
     if sm.ratio() < 0.5:
         logger.warning(
             "Caption script alignment skipped — ASR/script similarity %.2f too low",

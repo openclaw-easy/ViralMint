@@ -181,6 +181,12 @@ for p in ("trafilatura", "justext", "tld"):
     datas += collect_data_files(p)
 # yt-dlp's built-in JS solver for YouTube's signature challenges.
 datas += collect_data_files("yt_dlp", includes=["extractor/youtube/jsc/_builtin/vendor/*.js"])
+# OpenCC's tables (config/*.json, dictionary/*.txt), read from beside opencc.py: whisper_service writes Mandarin
+# transcripts in Simplified characters with them. pyinstaller-hooks-contrib's hook-opencc.py already collects the
+# same files; these lines are a safeguard in case that hook changes or goes (check_frozen_data.py checks the
+# result). Imported lazily, so listed as a hidden import too.
+datas += collect_data_files("opencc")
+hiddenimports += ["opencc", "opencc.opencc"]
 
 # Ship the entire backend/ tree so dynamic imports (services, agents,
 # messaging channels, models) work in the frozen bundle.

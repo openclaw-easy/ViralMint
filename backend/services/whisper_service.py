@@ -4,6 +4,7 @@
 import asyncio
 import logging
 import os
+import re
 import threading
 import time
 from pathlib import Path
@@ -33,6 +34,119 @@ WHISPER_MODEL_SIZES = {
 # base/small are cheap enough to keep hot for the process lifetime.
 _HEAVY_MODELS = {"medium", "large-v3"}
 _IDLE_EVICT_SECONDS = 600  # 10 min
+
+# ── Mandarin in Simplified characters (2026-12-15) ────────────────────────────
+#
+# Whisper's language code "zh" covers both scripts, and on its own it writes Mandarin in TRADITIONAL
+# characters on some clips: 3 of 8 Simplified-voice clips (macOS Tingting, the "small" model) came back
+# as 視頻/這裡/們. Every transcription goes through `transcribe`, so this is the one place that pins it.
+# OpenCC t2s is phrase-aware and leaves Simplified text as it is. Not "tw2s": this port's Taiwan tables
+# turn Simplified 什么 into 什幺 and 抬头 into 擡头. Left alone: "yue" (Cantonese is written in
+# Traditional), "ja", and a segment with kana (kanji would be "simplified" into Chinese forms).
+#
+# ⚠️ So a Taiwan or Hong Kong user gets Simplified characters for text only Whisper wrote (subtitles,
+# transcripts, heard lyrics): no caller can ask Whisper for Traditional (faster-whisper takes bare codes
+# only), and `_TRADITIONAL_HINT` below only guards a request that names a Traditional variant. Text the
+# person wrote themselves keeps their characters: a script aligned to Whisper's timings is compared
+# through `fold_for_compare` and shown as written.
+_HAN = re.compile(r"[\u3400-\u9fff]")      # CJK ideographs (Extension A + the main block)
+_KANA = re.compile(r"[\u3040-\u30ff]")     # hiragana + katakana
+_TRADITIONAL_HINT = re.compile(r"hant|zh-tw|zh-hk|zh-mo|taiwan|hong ?kong|traditional|cantonese|yue", re.I)
+_zh_lock = threading.Lock()
+_zh_converter = None          # an opencc.OpenCC("t2s"), made on first use
+_zh_unavailable = False       # the import or the tables failed: logged once, text stays as Whisper wrote it
+
+
+def _simplified_converter():
+    global _zh_converter, _zh_unavailable
+    if _zh_converter is not None or _zh_unavailable:
+        return _zh_converter
+    with _zh_lock:
+        if _zh_converter is None and not _zh_unavailable:
+            try:
+                import opencc    # opencc-python-reimplemented (Apache-2.0): pure Python, tables are package data
+                _zh_converter = opencc.OpenCC("t2s")
+            except Exception as exc:      # noqa: BLE001: a missing converter never fails a transcription
+                _zh_unavailable = True
+                logger.warning("Chinese script converter unavailable (%s: %s); Mandarin transcripts keep "
+                               "the script Whisper wrote", type(exc).__name__, exc)
+    return _zh_converter
+
+
+def fold_for_compare(text: str) -> str:
+    """`text` in Simplified characters, ONE CHARACTER FOR ONE CHARACTER, for comparing what a person wrote
+    with what Whisper heard. Never for display: the caller indexes its own text with the same positions.
+
+    t2s keeps every length (no entry of TSPhrases or TSCharacters changes one: tests pin it); if a
+    conversion ever did, or there is no converter, the text comes back unchanged."""
+    if not text or not _HAN.search(text):
+        return text
+    conv = _simplified_converter()
+    if conv is None:
+        return text
+    try:
+        folded = conv.convert(text)
+    except Exception:                     # noqa: BLE001: a comparison falls back to the raw text
+        return text
+    return folded if len(folded) == len(text) else text
+
+
+def fold_tokens_for_compare(tokens: list[str]) -> list[str]:
+    """`fold_for_compare` over a token list, converted as one string so a phrase split across tokens folds
+    as a phrase; each token keeps its length (and position)."""
+    joined = "".join(tokens)
+    folded = fold_for_compare(joined)
+    if folded == joined:
+        return list(tokens)
+    out, at = [], 0
+    for t in tokens:
+        out.append(folded[at:at + len(t)])
+        at += len(t)
+    return out
+
+
+def _pin_simplified(result: dict, requested: str | None) -> dict:
+    """Write a "zh" transcript's text, segment texts and word texts in Simplified characters, in place.
+
+    Times and the word list are never touched. A segment with kana is left as written; the others are
+    converted. The words of a segment are converted as one string and cut back at the same lengths (so a
+    phrase split across two words reads the same as in the segment text); if a conversion ever changed
+    the length, each word is converted on its own instead. `text` is rebuilt the way `transcribe` builds
+    it, the segment texts joined by a space."""
+    if result.get("language") != "zh" or _TRADITIONAL_HINT.search(requested or ""):
+        return result
+    segs = result.get("segments") or []
+    todo = [seg for seg in segs if _HAN.search(seg.get("text") or "") and not _KANA.search(seg.get("text") or "")]
+    if not todo:
+        return result
+    conv = _simplified_converter()
+    if conv is None:
+        return result
+    try:
+        out = conv.convert
+        done = []
+        for seg in todo:
+            raw = [w.get("word") or "" for w in seg.get("words") or []]
+            joined = out("".join(raw))
+            if len(joined) == sum(len(r) for r in raw):
+                cut, at = [], 0
+                for r in raw:
+                    cut.append(joined[at:at + len(r)])
+                    at += len(r)
+            else:
+                cut = [out(r) for r in raw]
+            done.append((seg, out(seg.get("text") or ""), cut))
+    except Exception as exc:              # noqa: BLE001: same rule as a missing converter
+        logger.warning("Chinese script conversion failed (%s); the transcript keeps Whisper's script",
+                       type(exc).__name__)
+        return result
+    for seg, seg_text, cut in done:
+        seg["text"] = seg_text
+        for w, new in zip(seg.get("words") or [], cut):
+            w["word"] = new
+    result["text"] = " ".join(seg.get("text") or "" for seg in segs)
+    return result
+
 
 # Min seconds between on_progress emissions during a streaming transcription.
 # Module-level so tests can shrink it instead of monkeypatching time.monotonic
@@ -471,7 +585,8 @@ class WhisperService:
                 if gate is not None:
                     gate.release()
             text = " ".join([s.text.strip() for s in segments])
-            return {
+            # A "zh" transcript comes back in Simplified characters (`_pin_simplified`).
+            return _pin_simplified({
                 "text": text,
                 "language": info.language,
                 "language_probability": info.language_probability,
@@ -487,7 +602,7 @@ class WhisperService:
                     }
                     for s in segments
                 ],
-            }
+            }, language)
 
         try:
             # Whisper has no internal wall clock, so it runs on its own pool: a
