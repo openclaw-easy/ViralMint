@@ -275,6 +275,9 @@ class _Attempts:
         self.also = landed
         self.generation = self.store.generation         # a `forget` after this: the refresh stores nothing
         self.jar = self.store.jar_for_attempt(self.url, self.also)
+        # True once the ladder dropped the cookies: a success after that proves nothing about the
+        # stored ones. Not `self.jar is None`, which also means a site the browser has no cookies for.
+        self.cookies_dropped = False
         progress_hook, pp_hook = hooks
         common = dict(
             outtmpl=str(self.dir / self.stem) + ".%(ext)s",
@@ -465,9 +468,11 @@ class _Attempts:
         """Change the options for the next attempt, as the step says."""
         if DROP_COOKIES in step.do:
             self.jar = None
+            self.cookies_dropped = True
         if REFRESH_COOKIES in step.do:
             # None: the next attempt goes without.
             self.jar = self.store.refresh(self.url, self.also, generation=self.generation)
+            self.cookies_dropped = self.jar is None    # a refresh that stored nothing new carries nothing
         if DROP_SUBTITLES in step.do:
             self.base["writesubtitles"] = False
             self.base["writeautomaticsub"] = False
@@ -496,7 +501,8 @@ class _Attempts:
 
     def _succeed(self, info: dict, path: Path) -> dict:
         health.record_success(self.url)
-        self.store.renew(self.url, self.also)
+        if not self.cookies_dropped:
+            self.store.renew(self.url, self.also)    # a success after dropping the cookies proves nothing about them
         b = self.state.budget
         logger.info("[DOWNLOAD_OK] host=%s attempts=%d waited_s=%.0f elapsed_s=%.0f",
                     host_of(self.url), b.attempts, b.waited_s,

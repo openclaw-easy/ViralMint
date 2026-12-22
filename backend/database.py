@@ -284,9 +284,9 @@ async def _one_settings_row_per_user(conn) -> int:
     on; a NULL counts as oldest), ties to the lowest id; with no
     `updated_at` column, the lowest id. A column the kept row has empty
     (NULL) is filled from the removed rows, newest first, so a value that
-    landed on a copy (a sign-in token, a niche) is not lost. The kept row's
+    landed on a copy (an API key, a niche) is not lost. The kept row's
     own non-NULL values win, so a removed copy's non-default choice (say
-    bridge_off=1) is dropped: the WARNING names each removed row's
+    sfx_enabled=0) is dropped: the WARNING names each removed row's
     non-default COLUMNS (never values: some are encrypted secrets) so it can
     be found. A user_id with one row is never touched; NULL user_ids are not
     duplicates of each other. Idempotent: on a clean DB it deletes nothing
@@ -317,7 +317,7 @@ async def _one_settings_row_per_user(conn) -> int:
             keep, drop = ids[0], ids[1:]
             # What each removed copy held beyond the defaults, by column NAME
             # only (some columns are encrypted secrets): a choice that lived
-            # only on a copy (bridge_off, onboarding_completed) can be found
+            # only on a copy (sfx_enabled, caption_enabled) can be found
             # in the log, since the kept row's own non-NULL values win.
             changed = {other: await _non_default_settings_columns(conn, other, UserSettings)
                        for other in drop}

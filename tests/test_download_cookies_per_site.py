@@ -692,6 +692,60 @@ def test_only_a_call_that_carried_the_cookies_keeps_them_fresh(ytdlp, tmp_path, 
     assert store.status(YT).jar_age_s == 0
 
 
+@pytest.mark.asyncio
+async def test_a_download_that_only_worked_without_cookies_does_not_keep_them_fresh(ytdlp, tmp_path, monkeypatch):  # noqa: F811
+    clock = [1_800_000_000.0]
+    store = install(monkeypatch, ytdlp, tmp_path)
+    store._clock = lambda: clock[0]
+    store.jar_for_attempt(YT)
+    clock[0] += 1700
+    ytdlp.script = ["ERROR: [youtube] abc: No video formats found!", "ok"]   # works only once the cookies are dropped
+    await engine.run(video(tmp_path))
+    assert any("cookiefile" in c for c in ytdlp.calls) and "cookiefile" not in ytdlp.calls[-1]
+    assert store.status(YT).jar_age_s == 1700
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("url", [YT, "https://www.dailymotion.com/video/x8abc"])   # cookies stored; none in the browser
+async def test_steady_downloads_read_the_browser_once(ytdlp, tmp_path, monkeypatch, url):  # noqa: F811
+    clock = [1_800_000_000.0]
+    store = install(monkeypatch, ytdlp, tmp_path)
+    store._clock = lambda: clock[0]
+    for n in range(18):                                     # three hours, one download every 10 minutes
+        await engine.run(video(tmp_path, url=url, stem=f"v{n}"))
+        clock[0] += 600
+    assert ytdlp.browser.reads == 1
+
+
+@pytest.mark.asyncio
+async def test_a_scout_search_that_worked_keeps_the_cookies_fresh(ytdlp, tmp_path, monkeypatch):  # noqa: F811
+    from backend.agents.scout import ScoutAgent
+    clock = [1_800_000_000.0]
+    store = install(monkeypatch, ytdlp, tmp_path)
+    store._clock = lambda: clock[0]
+    monkeypatch.setattr("backend.core.ws_manager.ws_manager.send_constraint_warning", AsyncMock())
+    store.jar_for_attempt(YT)
+    clock[0] += 1700
+    await ScoutAgent()._scout_via_ytdlp_search("instagram", "cats")     # YouTube's search, with its cookies
+    assert "cookiefile" in ytdlp.probe_calls[0]
+    assert store.status(YT).jar_age_s == 0
+
+
+def test_an_old_plain_cookie_file_that_cannot_be_deleted_is_logged(tmp_path, monkeypatch, caplog):
+    legacy = tmp_path / "browser_cookies.txt"
+    legacy.write_text("# Netscape HTTP Cookie File\n")
+    real_unlink = Path.unlink
+
+    def refuse(self, *a, **k):
+        if self.name == "browser_cookies.txt":
+            raise PermissionError("in use")
+        return real_unlink(self, *a, **k)
+    monkeypatch.setattr(Path, "unlink", refuse)
+    caplog.set_level("WARNING")
+    remove_legacy_jar(tmp_path)
+    assert legacy.exists() and "browser_cookies.txt" in caplog.text
+
+
 # ── The smaller fixes ────────────────────────────────────────────────────────
 
 def test_international_names_are_punycode_and_never_share_a_file(tmp_path):

@@ -642,7 +642,10 @@ class ScoutAgent:
             # data); full extract for native non-YouTube searches.
             if is_fallback:
                 with yt_dlp.YoutubeDL(with_jar({**base_opts, "extract_flat": True}, jar)) as ydl:
-                    return ydl.extract_info(search_query, download=False)
+                    info = ydl.extract_info(search_query, download=False)
+                if info:
+                    cookies.store().renew(search_query)
+                return info
 
             # Native search path. Defenses against per-entry failures:
             # - `ignoreerrors=True` — skip 412'd entries instead of aborting
@@ -673,6 +676,10 @@ class ScoutAgent:
                 )
                 with yt_dlp.YoutubeDL(with_jar({**base_opts, "extract_flat": True}, jar)) as ydl:
                     info = ydl.extract_info(search_query, download=False)
+            if info:
+                # A search that worked keeps the site's stored cookies fresh, as a download does
+                # (a search never drops them mid-call; a site with none still counts as read).
+                cookies.store().renew(search_query)
             return info
 
         # Hard ceiling on the whole search — yt-dlp's per-extractor retry

@@ -236,8 +236,9 @@ def remove_legacy_jar(tmp_dir: Path) -> int:
         try:
             path.unlink()
             removed += 1
-        except OSError:
-            pass
+        except OSError as e:
+            # Tried again at every start; say so, since this file is plain text.
+            logger.warning("Could not delete the old plain-text cookie file %s: %s", path.name, e)
     if removed:
         logger.info("Removed the old plain-text browser cookie file (%d file(s))", removed)
     return removed

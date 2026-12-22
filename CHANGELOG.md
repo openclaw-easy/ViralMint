@@ -26,9 +26,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   carries YouTube's cookies, an X download X's, and a link that leads to
   another site (a Reddit post of a YouTube video, a short link) carries both
   and nothing more. What is kept is encrypted with the app's key, one file
-  per site, readable only by you, and a site nobody downloads from for 30
-  days is dropped. The old plain file is moved into the encrypted store at
-  the next start and then deleted. Reading the browser also happens less:
+  per site, readable only by you. The main video and social sites are
+  stored at each browser read; any other site's cookies are dropped once
+  nothing has been downloaded from it for 30 days. The old plain file is
+  moved into the encrypted store at the next start and then deleted. Reading the browser also happens less:
   one read serves every site for a while, and a download that succeeds keeps
   its site's cookies fresh, so a Mac asks for the Keychain once per stretch
   of use instead of every half hour.
@@ -180,9 +181,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Chinese transcripts stay in Simplified Chinese.** Whisper sometimes
   wrote a Mandarin video in Traditional characters, so its captions and
   subtitles came out in the wrong script. A Mandarin transcript is now
-  written in Simplified characters (unless you asked for Traditional), and
-  captions still line up with either script. Cantonese and Japanese are
-  left as they are.
+  written in Simplified characters, and captions still line up with either
+  script. Cantonese and Japanese are left as they are.
 - **Clips start and end on whole sentences.** A clip was snapped to the
   nearest transcript line, and a line often breaks mid-sentence, so a clip
   could stop just before its punchline. Clips now reach to the end of the
