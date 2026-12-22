@@ -163,6 +163,29 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   cut. With no AI key set (or if the check fails or takes longer than 40
   seconds) the silences are still removed and the Clipper tells you the
   fillers weren't checked.
+- **Chinese transcripts stay in Simplified Chinese.** Whisper sometimes
+  wrote a Mandarin video in Traditional characters, so its captions and
+  subtitles came out in the wrong script. A Mandarin transcript is now
+  written in Simplified characters (unless you asked for Traditional), and
+  captions still line up with either script. Cantonese and Japanese are
+  left as they are.
+- **Clips start and end on whole sentences.** A clip was snapped to the
+  nearest transcript line, and a line often breaks mid-sentence, so a clip
+  could stop just before its punchline. Clips now reach to the end of the
+  sentence they cut into (up to 8 seconds, never into the next clip and
+  never past a maximum length you set), and the Clipper's suggested clips,
+  which were never snapped at all, are snapped the same way.
+- **A failed tool job is reported once.** A tool page showed its error and a
+  pop-up said the same thing again; the pop-up now appears only when you
+  have left the page.
+- **Two first-start requests can no longer create two settings rows.**
+  Settings and the chat setup steps could each create your settings at the
+  same moment, leaving two rows and later changes landing on the wrong one.
+  There is now one row per user. An install that already has two keeps the
+  one changed last and fills its empty settings from the other.
+- **Smaller fixes.** The Clipper no longer shows an empty clip bar under
+  its "pick a source" message, and Scout's empty results look like the rest
+  of the app.
 
 ## [1.4.1] — 2026-12-20
 
