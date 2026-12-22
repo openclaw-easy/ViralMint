@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react"
 import { ws } from "../api/websocket"
 import http from "../api/http"
 import useAppStore from "../store/appStore"
+import { isJobOnPage } from "./useJobOnPage"
 
 // Smart Video Studio job types (backend/core/tasks/studio.py: studio_plan,
 // studio_voice, …). They are editor housekeeping: the Activity panel tracks
@@ -251,6 +252,8 @@ export default function useWebSocket() {
           role: "system",
           content: `Job failed: ${msg.error || "Unknown error"}`,
         })
+        // A tool page on screen that follows this job already says why, with Try again beside it.
+        if (isJobOnPage(msg.job_id)) return
         showSnackbar(msg.error || "A job failed — check chat for details", "error")
       }),
 

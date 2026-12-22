@@ -15,6 +15,7 @@ import ChevronLeftIcon from "@mui/icons-material/ChevronLeft"
 import WarningAmberIcon from "@mui/icons-material/WarningAmber"
 import http from "../../api/http"
 import useAppStore from "../../store/appStore"
+import useJobOnPage from "../../hooks/useJobOnPage"
 import { toolJobTypeFor } from "./toolJobType"
 import ToolInputContext from "./ToolInputContext"
 import PageHero from "../PageHero"
@@ -158,6 +159,8 @@ export default function ToolRunner({
   const startJob = useAppStore((s) => s.startJob)
   const activeJobs = useAppStore((s) => s.activeJobs)
   const job = useAppStore((s) => (jobId ? s.activeJobs[jobId] : null))
+  // This page says a failure itself (the alert below, with Try again), so the global toast stays quiet for it.
+  useJobOnPage(jobId)
   const inputRef = useRef(null)
   // Generated output lives in a right-edge rail (a non-modal overlay), not
   // inline — so a tall image / video result never changes the height of the
