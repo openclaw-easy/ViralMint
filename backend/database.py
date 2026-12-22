@@ -66,6 +66,12 @@ async def init_db():
         video_project,
     )
     async with engine.begin() as conn:
+        # One settings row per user: first-boot callers racing could each
+        # insert one, after which every single-row read failed. Removes the
+        # duplicates, then adds the unique index that stops it. Before
+        # create_all, so nothing there ever meets the duplicates; a no-op
+        # when the table doesn't exist yet (create_all makes it, index included).
+        await _one_settings_row_per_user(conn)
         await conn.run_sync(Base.metadata.create_all)
         # Read each table's columns ONCE and skip ALTERs for columns that
         # already exist, instead of firing an ALTER-and-catch per column on
@@ -266,6 +272,107 @@ async def _table_columns(conn, table: str) -> set[str]:
         return {r[1] for r in rows.fetchall()}
     except Exception:
         return set()
+
+
+async def _one_settings_row_per_user(conn) -> int:
+    """Leave one `user_settings` row per user_id, then make user_id UNIQUE.
+
+    Rows exist in twos only from the first-boot race (every creation site
+    read "no row" at once); after that every single-row write raised
+    MultipleResultsFound, so all copies were written in that same moment and
+    none since. Kept: the newest `updated_at` (the row a write last landed
+    on; a NULL counts as oldest), ties to the lowest id; with no
+    `updated_at` column, the lowest id. A column the kept row has empty
+    (NULL) is filled from the removed rows, newest first, so a value that
+    landed on a copy (a sign-in token, a niche) is not lost. The kept row's
+    own non-NULL values win, so a removed copy's non-default choice (say
+    bridge_off=1) is dropped: the WARNING names each removed row's
+    non-default COLUMNS (never values: some are encrypted secrets) so it can
+    be found. A user_id with one row is never touched; NULL user_ids are not
+    duplicates of each other. Idempotent: on a clean DB it deletes nothing
+    and the index already exists; with no table it does nothing. Returns the
+    number of rows removed. Never raises: a failure here must not stop the
+    app from starting; a failed index is logged at ERROR (creation is then
+    not race-safe).
+    """
+    from backend.models.user_settings import SETTINGS_UNIQUE_INDEX, UserSettings
+
+    cols = await _table_columns(conn, "user_settings")
+    if "user_id" not in cols or "id" not in cols:
+        return 0
+    removed = 0
+    try:
+        groups = (await conn.execute(text(
+            "SELECT user_id FROM user_settings WHERE user_id IS NOT NULL "
+            "GROUP BY user_id HAVING COUNT(*) > 1"
+        ))).scalars().all()
+        order = "updated_at IS NULL, updated_at DESC, id ASC" if "updated_at" in cols else "id ASC"
+        fillable = sorted(cols - {"id", "user_id"})
+        for user_id in groups:
+            ids = (await conn.execute(text(
+                f"SELECT id FROM user_settings WHERE user_id = :u ORDER BY {order}"
+            ), {"u": user_id})).scalars().all()
+            if len(ids) < 2:
+                continue
+            keep, drop = ids[0], ids[1:]
+            # What each removed copy held beyond the defaults, by column NAME
+            # only (some columns are encrypted secrets): a choice that lived
+            # only on a copy (bridge_off, onboarding_completed) can be found
+            # in the log, since the kept row's own non-NULL values win.
+            changed = {other: await _non_default_settings_columns(conn, other, UserSettings)
+                       for other in drop}
+            for other in drop:  # newest first: the first value found wins
+                for col in fillable:
+                    await conn.execute(text(
+                        f'UPDATE user_settings SET "{col}" = (SELECT "{col}" FROM user_settings WHERE id = :o) '
+                        f'WHERE id = :k AND "{col}" IS NULL'
+                    ), {"o": other, "k": keep})
+            for other in drop:
+                await conn.execute(text("DELETE FROM user_settings WHERE id = :o"), {"o": other})
+            removed += len(drop)
+            logger.warning(
+                "user_settings: kept row %s for user_id %r, removed %d duplicate(s): %s",
+                keep, user_id, len(drop),
+                "; ".join(f"row {o} non-default columns: {', '.join(changed[o]) or 'none'}" for o in drop),
+            )
+    except Exception as e:  # noqa: BLE001: boot goes on; reads see what they saw before
+        logger.warning("user_settings duplicate cleanup failed (non-fatal): %s", e)
+    if removed:
+        logger.warning("user_settings: removed %d duplicate row(s) in total", removed)
+    try:
+        await conn.execute(text(
+            f"CREATE UNIQUE INDEX IF NOT EXISTS {SETTINGS_UNIQUE_INDEX} ON user_settings (user_id)"
+        ))
+    except Exception as e:  # noqa: BLE001
+        logger.error(
+            "user_settings: could not create the unique index %s (%s): settings creation is NO "
+            "LONGER race-safe, and callers racing on a first write can make duplicate rows",
+            SETTINGS_UNIQUE_INDEX, e,
+        )
+    return removed
+
+
+async def _non_default_settings_columns(conn, row_id: int, model) -> list[str]:
+    """Names of the columns of user_settings row `row_id` that hold something
+    other than the model's default (NULL when the model gives none). Names
+    only, never values. Bookkeeping columns are left out."""
+    row = (await conn.execute(
+        text("SELECT * FROM user_settings WHERE id = :i"), {"i": row_id}
+    )).mappings().first()
+    if row is None:
+        return []
+    defaults = {}
+    for c in model.__table__.columns:
+        d = c.default
+        defaults[c.name] = d.arg if d is not None and getattr(d, "is_scalar", False) else None
+    names = []
+    for name, value in row.items():
+        if name in ("id", "user_id", "created_at", "updated_at") or value is None:
+            continue
+        if name in defaults and value == defaults[name]:
+            continue
+        names.append(name)
+    return sorted(names)
 
 
 async def _add_column_if_missing(conn, table: str, column: str, col_type: str, *, existing=None):

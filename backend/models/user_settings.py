@@ -1,12 +1,25 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (c) 2025-2026 ViralMint Contributors
-from sqlalchemy import Column, Integer, String, Boolean, DateTime, Text, Float
+import logging
+
+from sqlalchemy import Column, Integer, String, Boolean, DateTime, Text, Float, Index, select
+from sqlalchemy.exc import IntegrityError
 from backend.database import Base
 from backend.models.base import TimestampMixin
+
+logger = logging.getLogger(__name__)
+
+# One row per user. Without it, first-boot callers that each read "no row"
+# inserted one apiece, and every later scalar_one_or_none() read raised
+# MultipleResultsFound. A fresh DB gets the index from create_all; an
+# existing one from backend/database.py's _one_settings_row_per_user, which
+# removes duplicates first.
+SETTINGS_UNIQUE_INDEX = "uq_user_settings_user_id"
 
 
 class UserSettings(Base, TimestampMixin):
     __tablename__ = "user_settings"
+    __table_args__ = (Index(SETTINGS_UNIQUE_INDEX, "user_id", unique=True),)
 
     id = Column(Integer, primary_key=True, autoincrement=True)
     user_id = Column(String(36), default="local", index=True)  # SaaS-ready
@@ -72,3 +85,37 @@ class UserSettings(Base, TimestampMixin):
     upload_to_youtube = Column(Boolean, default=True)
     upload_to_tiktok = Column(Boolean, default=False)
     tiktok_default_privacy = Column(String(30), default="PUBLIC_TO_EVERYONE")
+
+
+async def get_or_create_settings(db, user_id: str = "local") -> UserSettings:
+    """The user's settings row, created if there is none yet. Race-safe.
+
+    The ONE get-or-create for `user_settings`: two callers that both read
+    "no row" used to insert one each. Here the insert runs in a SAVEPOINT
+    against the unique index on `user_id`; the loser of a race rolls back to
+    it and reads the winner's row.
+
+    ⚠️ A NEW row is COMMITTED here, not only flushed: with SQLite (pysqlite /
+    aiosqlite) the read before it opens no transaction, so the SAVEPOINT is
+    the outermost one and its RELEASE commits. The caller then sets its fields
+    and commits them as before; if the caller rolls back instead, only its
+    field writes are undone and a default row stays (the same row the next
+    caller would create). Call it before adding anything else to the session:
+    that would be committed with the new row.
+    """
+    query = select(UserSettings).where(UserSettings.user_id == user_id).order_by(UserSettings.id).limit(1)
+    row = (await db.execute(query)).scalar_one_or_none()  # limit(1): never MultipleResultsFound
+    if row is not None:
+        return row
+    try:
+        async with db.begin_nested():
+            row = UserSettings(user_id=user_id)
+            db.add(row)
+            await db.flush()  # inside the savepoint, so a lost race rolls back only this
+    except IntegrityError:
+        # Another caller created it between our read and our insert.
+        logger.debug("user_settings row for %r was created concurrently; using that one", user_id)
+        row = (await db.execute(query)).scalar_one_or_none()  # limit(1): never MultipleResultsFound
+        if row is None:
+            raise
+    return row

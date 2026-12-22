@@ -10,7 +10,7 @@ from typing import Optional
 from sqlalchemy import select
 
 from backend.database import AsyncSessionLocal
-from backend.models.user_settings import UserSettings
+from backend.models.user_settings import UserSettings, get_or_create_settings
 from backend.core.crypto import encrypt
 from backend.core.http_utils import get_user_agent
 from backend.config import settings as app_settings
@@ -142,13 +142,7 @@ async def update_settings(update: SettingsUpdate):
             raise HTTPException(status_code=400, detail=str(e))
 
     async with AsyncSessionLocal() as db:
-        result = await db.execute(
-            select(UserSettings).where(UserSettings.user_id == "local")
-        )
-        s = result.scalar_one_or_none()
-        if not s:
-            s = UserSettings(user_id="local")
-            db.add(s)
+        s = await get_or_create_settings(db, "local")
 
         # AI provider preference (BYOK)
         if update.ai_provider is not None:
@@ -217,13 +211,7 @@ async def youtube_callback(code: str = Query(...), state: str = Query(None)):
         channel_title = result.get("channel_title", "")
 
         async with AsyncSessionLocal() as db:
-            res = await db.execute(
-                select(UserSettings).where(UserSettings.user_id == "local")
-            )
-            s = res.scalar_one_or_none()
-            if not s:
-                s = UserSettings(user_id="local")
-                db.add(s)
+            s = await get_or_create_settings(db, "local")
             import json
             s.youtube_credentials_json_encrypted = encrypt(json.dumps(creds_json))
             s.youtube_channel_title = channel_title
@@ -253,13 +241,7 @@ async def tiktok_upload_callback(code: str = Query(...), state: str = Query(None
         result = await exchange_tiktok_code(code)
 
         async with AsyncSessionLocal() as db:
-            res = await db.execute(
-                select(UserSettings).where(UserSettings.user_id == "local")
-            )
-            s = res.scalar_one_or_none()
-            if not s:
-                s = UserSettings(user_id="local")
-                db.add(s)
+            s = await get_or_create_settings(db, "local")
             s.tiktok_upload_token_encrypted = encrypt(result["access_token"])
             if result.get("refresh_token"):
                 s.tiktok_upload_refresh_token_encrypted = encrypt(result["refresh_token"])

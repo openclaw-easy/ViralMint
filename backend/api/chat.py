@@ -9,7 +9,7 @@ from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 from sqlalchemy import select
 
 from backend.database import AsyncSessionLocal
-from backend.models.user_settings import UserSettings
+from backend.models.user_settings import UserSettings, get_or_create_settings
 from backend.models.chat_session import ChatSession, ChatMessage as ChatMessageModel
 from backend.core.ws_manager import ws_manager
 from backend.core.chat_history import CHAT_SESSION
@@ -319,13 +319,7 @@ async def _handle_wizard_step(msg: dict, user_id: str):
         return
 
     async with AsyncSessionLocal() as db:
-        result = await db.execute(
-            select(UserSettings).where(UserSettings.user_id == user_id)
-        )
-        settings = result.scalar_one_or_none()
-        if not settings:
-            settings = UserSettings(user_id=user_id)
-            db.add(settings)
+        settings = await get_or_create_settings(db, user_id)
 
         if is_encrypted:
             col_name, timestamp_col = encrypted_field_map[field]
