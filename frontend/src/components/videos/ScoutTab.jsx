@@ -1,5 +1,7 @@
 import { useState } from "react"
-import { Box, Typography, Chip, Stack, TablePagination } from "@mui/material"
+import { Box, Chip, Stack, TablePagination } from "@mui/material"
+import TravelExploreIcon from "@mui/icons-material/TravelExploreOutlined"
+import EmptyState from "../EmptyState"
 import ScoutResults from "../scout/ScoutResults"
 
 export default function ScoutTab({ jobs, scoutResults, scoutTotal = 0, onFetchResults, page = 0, rowsPerPage = 50, onPageChange, onRowsPerPageChange }) {
@@ -48,10 +50,12 @@ export default function ScoutTab({ jobs, scoutResults, scoutTotal = 0, onFetchRe
           />
         </>
       ) : (
-        <Box sx={{ textAlign: "center", py: 8, color: "text.secondary" }}>
-          <Typography variant="h6" sx={{ mb: 0.5 }}>No scout results yet</Typography>
-          <Typography variant="body2">Ask the chat assistant to scout trending videos for your niche.</Typography>
-        </Box>
+        // The app's one empty-state look (Clipper, Library…), with Scout's own icon from the sidebar.
+        <EmptyState
+          icon={<TravelExploreIcon />}
+          title="No scout results yet"
+          description="Ask the chat assistant to scout trending videos for your niche."
+        />
       )}
     </Box>
   )

@@ -1308,7 +1308,11 @@ export default function ClipStudio() {
           )}
 
           {/* ── Bottom: Clip Filmstrip ────────────────────────── */}
-          <Box sx={{
+          {/* Nothing to list yet (no source, no clip): the strip stays out of the way of the empty state
+              above, which already says what to do; a "Collapse · Clips" bar over "pick a source on the
+              left" pointed at a list that was empty too. */}
+          <Box data-testid="clip-filmstrip" sx={{
+            display: clips.length || sources.length ? "block" : "none",
             flexShrink: 0,
             borderTop: 1, borderColor: "divider",
             bgcolor: (t) => t.palette.mode === "dark" ? "rgba(0,0,0,0.2)" : "rgba(0,0,0,0.02)",

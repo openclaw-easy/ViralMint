@@ -82,3 +82,7 @@ desktop/build/*
 __MACOSX/
 .AppleDouble
 .LSOverride
+
+# Runtime data the app or its tests write where they were started: never commit.
+/site_cookies/
+/.venv-*/
