@@ -4,18 +4,33 @@
 
 # ViralMint
 
-### 自分のパソコンで動く、オープンソースのオールインワン動画制作ツール
+### 自分のパソコンで動く、オープンソースの Opus Clip 代替ツール
 
-トレンド動画を見つける、1,000以上のサイトからダウンロードする、長い動画を字幕付きショートに切り出す、台本を完成動画に仕上げる、モーショングラフィックスを作る、22の内蔵ツールで編集する。そのすべてを、アプリの画面からも、チャットからも、Claude Code・Codex・Cursor からも操作できます。
+**Opus Clip は月 15〜29 ドル。ViralMint は 0 ドルです。透かしなし、月ごとの制限なし、動画は自分のパソコンに残ります。**
 
-ViralMint はフリーソフトウェア（AGPL-3.0）で、透かしなし、月ごとの制限なし、利用データの収集なし。AI 機能には自分のキーを使います。ダウンロード、文字起こし、手動での切り出し、ほとんどのツールにはキーが要りません。
+<img src="docs/demo/long-video-to-clip.webp" alt="ビフォーアフター：1962年の演説フィルムと、ViralMint が切り出した字幕付き縦型クリップ" width="900" />
 
-<img src="docs/demo/all-in-one.webp" alt="ViralMint の4つの機能：Clipper、Video Studio、Motion Graphics、Library" width="900" />
+<sub>合成イメージではなく v1.4.0 の実際の出力です。Crop ツールで構図を決め、Clipper で切り出して字幕を付けました。フィルム：ライス大学でのケネディ大統領、1962年9月12日、NASA、パブリックドメイン。推奨や提携を示すものではありません。</sub>
 
 <a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.5.0/ViralMint-1.5.0-mac.dmg"><img src="https://img.shields.io/badge/%E3%83%80%E3%82%A6%E3%83%B3%E3%83%AD%E3%83%BC%E3%83%89-Mac%EF%BC%88Apple%20%E3%82%B7%E3%83%AA%E3%82%B3%E3%83%B3%EF%BC%89%20261%20MB-d9744f?style=for-the-badge&logo=apple&logoColor=white" alt="ダウンロード Mac（Apple シリコン） 261 MB" height="36"></a>
 <a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.5.0/ViralMint-1.5.0-mac-intel.dmg"><img src="https://img.shields.io/badge/%E3%83%80%E3%82%A6%E3%83%B3%E3%83%AD%E3%83%BC%E3%83%89-Mac%EF%BC%88Intel%EF%BC%89%20288%20MB-d9744f?style=for-the-badge&logo=apple&logoColor=white" alt="ダウンロード Mac（Intel） 288 MB" height="36"></a>
 <a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.5.0/ViralMint-1.5.0-win.zip"><img src="https://img.shields.io/badge/%E3%83%80%E3%82%A6%E3%83%B3%E3%83%AD%E3%83%BC%E3%83%89-Windows%20312%20MB-d9744f?style=for-the-badge&logo=windows11&logoColor=white" alt="ダウンロード Windows 312 MB" height="36"></a>
 <a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.5.0/ViralMint-1.5.0-linux.tar.gz"><img src="https://img.shields.io/badge/%E3%83%80%E3%82%A6%E3%83%B3%E3%83%AD%E3%83%BC%E3%83%89-Linux%20396%20MB-d9744f?style=for-the-badge&logo=linux&logoColor=white" alt="ダウンロード Linux 396 MB" height="36"></a>
+
+|  | ViralMint（このリポジトリ） | Opus Clip 無料プラン | Opus Clip Starter | Opus Clip Pro |
+|:--|:--|:--|:--|:--|
+| **価格** | **$0** | $0 | 月 $15 | 月 $29 |
+| **透かし** | なし | あり | なし | なし |
+| **クリップを書き出せる期間** | 無期限（自分のディスクにあります） | 3日間 | 30日間 | 無期限 |
+| **動画の置き場所** | 自分のパソコン | 相手のクラウドで処理 | 相手のクラウドで処理 | 相手のクラウドで処理 |
+| **見どころを選ぶ AI** | 自分のキー、またはローカルモデル | 料金に含む | 料金に含む | 料金に含む |
+| **ソースコード** | 公開（AGPL-3.0） | 非公開 | 非公開 | 非公開 |
+
+<sub>Opus Clip の料金と制限は [opus.pro/pricing](https://www.opus.pro/pricing) より（2026年12月24日に確認）。Opus Clip のほうが優れている点：設定が要らず、AI が料金に含まれ、話している人に自動で構図を合わせます。ViralMint では切り抜き枠を自分で描くか、ぼかした余白を使います。</sub>
+
+**クリップ作成だけではありません。オールインワンの動画制作ツールです。** トレンド動画を見つける、1,000以上のサイトからダウンロードする、長い動画を字幕付きショートに切り出す、台本を完成動画に仕上げる、モーショングラフィックスを作る、22の内蔵ツールで編集する。そのすべてを、アプリの画面からも、チャットからも、Claude Code・Codex・Cursor からも操作できます。
+
+ViralMint はフリーソフトウェア（AGPL-3.0）で、透かしなし、月ごとの制限なし、利用データの収集なし。AI 機能には自分のキーを使います。ダウンロード、文字起こし、手動での切り出し、ほとんどのツールにはキーが要りません。
 
 <!-- The badges auto-update from GitHub. Glama and AlternativeTo link this
      project's entries there; awesome-list reviewers look for the license, CI
@@ -36,6 +51,8 @@ ViralMint はフリーソフトウェア（AGPL-3.0）で、透かしなし、�
 **インストーラーは署名されていません。** そのため初回起動時に警告が出ます。Mac では ViralMint を一度開いてから、「システム設定 → プライバシーとセキュリティ」で**このまま開く**をクリックします（[Apple の手順](https://support.apple.com/ja-jp/102445)）。Windows では**詳細情報** → **実行**をクリックします。
 
 ## 🎯 機能
+
+<img src="docs/demo/all-in-one.webp" alt="ViralMint の4つの機能：Clipper、Video Studio、Motion Graphics、Library" width="900" />
 
 <table>
 <tr>
@@ -117,12 +134,6 @@ ViralMint はフリーソフトウェア（AGPL-3.0）で、透かしなし、�
 **⬇️ ダウンローダー。** YouTube、TikTok、Bilibili、Instagram、X、SoundCloud、Vimeo、ほか **1,000以上のサイト**に yt-dlp で対応します。画質、形式、字幕、カバー画像を選べます。失敗したときは理由を表示し、キャンセルすれば本当に止まります。
 
 **🧠 Analyze。** Whisper が自分のパソコン上で文字起こしします。そのあと AI がフック、構成、トーン、弱い部分を場面ごとに説明し、タイトルを提案します。
-
-### 長い動画からクリップへ
-
-<img src="docs/demo/long-video-to-clip.webp" alt="ビフォーアフター：1962年の演説フィルムと、ViralMint が切り出した字幕付き縦型クリップ" width="860" />
-
-<sub>合成イメージではなく v1.4.0 の実際の出力です。Crop ツールで構図を決め、Clipper で切り出して字幕を付けました。フィルム：ライス大学でのケネディ大統領、1962年9月12日、NASA、パブリックドメイン。推奨や提携を示すものではありません。</sub>
 
 ## ✨ ViralMint を選ぶ理由
 

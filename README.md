@@ -4,18 +4,33 @@
 
 # ViralMint
 
-### The open-source, all-in-one video pipeline that runs on your own computer
+### The open-source Opus Clip alternative that runs on your own computer
 
-Find trending videos, download from 1,000+ sites, cut long videos into captioned shorts, turn a script into a finished video, design motion graphics, and edit with 22 built-in tools. Work in the app, by chat, or from Claude Code, Codex and Cursor.
+**Opus Clip costs $15 to $29 a month. This costs $0: no watermark, no monthly limit, and your videos stay on your computer.**
 
-ViralMint is free software (AGPL-3.0): no watermark, no monthly limit, no telemetry. AI features run on your own key. Downloading, transcribing, cutting by hand and most of the tools need none.
+<img src="docs/demo/long-video-to-clip.webp" alt="Before and after: a 1962 film of a speech, and the upright captioned clip ViralMint cut from it" width="900" />
 
-<img src="docs/demo/all-in-one.webp" alt="Four parts of ViralMint: the Clipper, Video Studio, Motion Graphics and the Library" width="900" />
+<sub>Real output of v1.4.0, not a mock-up: framed with the Crop tool, then cut and captioned in the Clipper. Film: President Kennedy at Rice University, 12 September 1962, NASA, public domain. No endorsement implied.</sub>
 
 <a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.5.0/ViralMint-1.5.0-mac.dmg"><img src="https://img.shields.io/badge/Download%20for-Mac%20%28Apple%20chip%29%20261%20MB-d9744f?style=for-the-badge&logo=apple&logoColor=white" alt="Download for Mac (Apple chip) 261 MB" height="36"></a>
 <a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.5.0/ViralMint-1.5.0-mac-intel.dmg"><img src="https://img.shields.io/badge/Download%20for-Mac%20%28Intel%29%20288%20MB-d9744f?style=for-the-badge&logo=apple&logoColor=white" alt="Download for Mac (Intel) 288 MB" height="36"></a>
 <a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.5.0/ViralMint-1.5.0-win.zip"><img src="https://img.shields.io/badge/Download%20for-Windows%20312%20MB-d9744f?style=for-the-badge&logo=windows11&logoColor=white" alt="Download for Windows 312 MB" height="36"></a>
 <a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.5.0/ViralMint-1.5.0-linux.tar.gz"><img src="https://img.shields.io/badge/Download%20for-Linux%20396%20MB-d9744f?style=for-the-badge&logo=linux&logoColor=white" alt="Download for Linux 396 MB" height="36"></a>
+
+|  | ViralMint (this repository) | Opus Clip Free | Opus Clip Starter | Opus Clip Pro |
+|:--|:--|:--|:--|:--|
+| **Price** | **$0** | $0 | $15 a month | $29 a month |
+| **Watermark** | None | Yes | None | None |
+| **How long you can export a clip** | No limit, it is on your disk | 3 days | 30 days | No limit |
+| **Your video** | Stays on your computer | Processed in their cloud | Processed in their cloud | Processed in their cloud |
+| **The AI that picks the moments** | Your own key, or a local model | Included | Included | Included |
+| **Source code** | Open (AGPL-3.0) | Closed | Closed | Closed |
+
+<sub>Opus Clip's prices and limits are from [opus.pro/pricing](https://www.opus.pro/pricing), read on 24 December 2026. What Opus Clip does better: it needs no setup, the AI is included, and it frames the speaker by itself. Here you draw the crop box yourself, or get blurred bars.</sub>
+
+**And it is more than a clipper: an all-in-one video pipeline.** Find trending videos, download from 1,000+ sites, cut long videos into captioned shorts, turn a script into a finished video, design motion graphics, and edit with 22 built-in tools. Work in the app, by chat, or from Claude Code, Codex and Cursor.
+
+ViralMint is free software (AGPL-3.0): no watermark, no monthly limit, no telemetry. AI features run on your own key. Downloading, transcribing, cutting by hand and most of the tools need none.
 
 <!-- The badges auto-update from GitHub. Glama and AlternativeTo link this
      project's entries there; awesome-list reviewers look for the license, CI
@@ -36,6 +51,8 @@ ViralMint is free software (AGPL-3.0): no watermark, no monthly limit, no teleme
 **The installers are not signed**, so your computer will warn you the first time. On a Mac, open ViralMint once, then go to System Settings → Privacy & Security and click **Open Anyway** ([Apple's steps](https://support.apple.com/en-us/102445)). On Windows, click **More info** → **Run anyway**.
 
 ## 🎯 Features
+
+<img src="docs/demo/all-in-one.webp" alt="Four parts of ViralMint: the Clipper, Video Studio, Motion Graphics and the Library" width="900" />
 
 <table>
 <tr>
@@ -117,12 +134,6 @@ The same chat on your phone through **Telegram, WhatsApp, Discord or Slack**. A 
 **⬇️ Downloader.** YouTube, TikTok, Bilibili, Instagram, X, SoundCloud, Vimeo and **1,000+ other sites** through yt-dlp. Pick the quality, format, subtitles and cover art. A download that fails says why, and Cancel really stops it.
 
 **🧠 Analyze.** Whisper transcribes on your computer. Your AI then explains the hook, structure, tone and weak spots, segment by segment, and suggests titles.
-
-### From a long video to a clip
-
-<img src="docs/demo/long-video-to-clip.webp" alt="Before and after: a 1962 film of a speech, and the upright captioned clip ViralMint cut from it" width="860" />
-
-<sub>Real output of v1.4.0, not a mock-up: framed with the Crop tool, then cut and captioned in the Clipper. Film: President Kennedy at Rice University, 12 September 1962, NASA, public domain. No endorsement implied.</sub>
 
 ## ✨ Why ViralMint
 

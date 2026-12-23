@@ -4,18 +4,33 @@
 
 # ViralMint
 
-### 在你自己电脑上运行的开源一站式视频创作工具
+### 在你自己电脑上运行的开源 Opus Clip 替代品
 
-发现热门视频，从 1,000 多个网站下载，把长视频剪成带字幕的短视频，把脚本做成完整的视频，设计动态图形，还有 22 个内置工具可用来编辑。可以在应用里操作，可以用聊天指挥，也可以从 Claude Code、Codex 和 Cursor 里调用。
+**Opus Clip 每月 15 到 29 美元。ViralMint 是 0 美元：没有水印，没有每月限额，视频留在你自己的电脑上。**
 
-ViralMint 是自由软件（AGPL-3.0）：没有水印，没有每月限额，不收集任何使用数据。AI 功能用你自己的密钥；下载、转写、手动剪辑和大多数工具都不需要密钥。
+<img src="docs/demo/long-video-to-clip.webp" alt="前后对比：1962 年的演讲影片，以及 ViralMint 从中剪出的带字幕竖屏短片" width="900" />
 
-<img src="docs/demo/all-in-one.webp" alt="ViralMint 的四个部分：Clipper、Video Studio、Motion Graphics 和素材库" width="900" />
+<sub>这是 v1.4.0 的真实输出，不是效果图：先用「裁切画面」工具取景，再在 Clipper 里剪切并加字幕。影片：肯尼迪总统在莱斯大学的演讲，1962 年 9 月 12 日，NASA，公有领域。不代表任何形式的背书。</sub>
 
 <a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.5.0/ViralMint-1.5.0-mac.dmg"><img src="https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD-Mac%EF%BC%88Apple%20%E8%8A%AF%E7%89%87%EF%BC%89%20261%20MB-d9744f?style=for-the-badge&logo=apple&logoColor=white" alt="下载 Mac（Apple 芯片） 261 MB" height="36"></a>
 <a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.5.0/ViralMint-1.5.0-mac-intel.dmg"><img src="https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD-Mac%EF%BC%88Intel%EF%BC%89%20288%20MB-d9744f?style=for-the-badge&logo=apple&logoColor=white" alt="下载 Mac（Intel） 288 MB" height="36"></a>
 <a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.5.0/ViralMint-1.5.0-win.zip"><img src="https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD-Windows%20312%20MB-d9744f?style=for-the-badge&logo=windows11&logoColor=white" alt="下载 Windows 312 MB" height="36"></a>
 <a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.5.0/ViralMint-1.5.0-linux.tar.gz"><img src="https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD-Linux%20396%20MB-d9744f?style=for-the-badge&logo=linux&logoColor=white" alt="下载 Linux 396 MB" height="36"></a>
+
+|  | ViralMint（本仓库） | Opus Clip 免费版 | Opus Clip Starter | Opus Clip Pro |
+|:--|:--|:--|:--|:--|
+| **价格** | **$0** | $0 | 每月 $15 | 每月 $29 |
+| **水印** | 没有 | 有 | 没有 | 没有 |
+| **片段可导出的期限** | 不限，文件就在你的硬盘上 | 3 天 | 30 天 | 不限 |
+| **你的视频** | 留在你的电脑上 | 在对方的云端处理 | 在对方的云端处理 | 在对方的云端处理 |
+| **挑选精彩片段的 AI** | 用你自己的密钥，或本地模型 | 已包含 | 已包含 | 已包含 |
+| **源代码** | 开源（AGPL-3.0） | 闭源 | 闭源 | 闭源 |
+
+<sub>Opus Clip 的价格和限制来自 [opus.pro/pricing](https://www.opus.pro/pricing)，读取于 2026 年 12 月 24 日。Opus Clip 做得更好的地方：不用配置，AI 已包含在价格里，还会自动把画面对准说话的人。在这里要自己画裁切框，或者用模糊背景补边。</sub>
+
+**而且不只是剪片：它是一站式视频创作工具。** 发现热门视频，从 1,000 多个网站下载，把长视频剪成带字幕的短视频，把脚本做成完整的视频，设计动态图形，还有 22 个内置工具可用来编辑。可以在应用里操作，可以用聊天指挥，也可以从 Claude Code、Codex 和 Cursor 里调用。
+
+ViralMint 是自由软件（AGPL-3.0）：没有水印，没有每月限额，不收集任何使用数据。AI 功能用你自己的密钥；下载、转写、手动剪辑和大多数工具都不需要密钥。
 
 <!-- The badges auto-update from GitHub. Glama and AlternativeTo link this
      project's entries there; awesome-list reviewers look for the license, CI
@@ -36,6 +51,8 @@ ViralMint 是自由软件（AGPL-3.0）：没有水印，没有每月限额，�
 **安装包没有签名**，第一次打开时系统会提示警告。Mac：先打开一次 ViralMint，再到「系统设置 → 隐私与安全性」点击**仍要打开**（[Apple 官方说明](https://support.apple.com/zh-cn/102445)）。Windows：点击**更多信息** → **仍要运行**。
 
 ## 🎯 功能特性
+
+<img src="docs/demo/all-in-one.webp" alt="ViralMint 的四个部分：Clipper、Video Studio、Motion Graphics 和素材库" width="900" />
 
 <table>
 <tr>
@@ -117,12 +134,6 @@ ViralMint 是自由软件（AGPL-3.0）：没有水印，没有每月限额，�
 **⬇️ 下载器。** 通过 yt-dlp 支持 YouTube、TikTok、Bilibili、Instagram、X、SoundCloud、Vimeo 以及 **1,000 多个其他网站**。可选画质、格式、字幕和封面。下载失败会说明原因，点取消就会真正停止。
 
 **🧠 Analyze（分析）。** Whisper 在你的电脑上转写。随后你的 AI 会逐段解释钩子、结构、语气和薄弱之处，并建议标题。
-
-### 从长视频到短片
-
-<img src="docs/demo/long-video-to-clip.webp" alt="前后对比：1962 年的演讲影片，以及 ViralMint 从中剪出的带字幕竖屏短片" width="860" />
-
-<sub>这是 v1.4.0 的真实输出，不是效果图：先用「裁切画面」工具取景，再在 Clipper 里剪切并加字幕。影片：肯尼迪总统在莱斯大学的演讲，1962 年 9 月 12 日，NASA，公有领域。不代表任何形式的背书。</sub>
 
 ## ✨ 为什么选择 ViralMint
 
