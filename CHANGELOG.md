@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+- **A Motion Graphics install that fails offline says so.** The message ended
+  with npm's advice about proxy settings; it now gives the server npm could
+  not reach.
+
 ## [1.5.0] — 2026-12-23
 
 ### Added

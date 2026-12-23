@@ -225,3 +225,21 @@ async def test_a_failed_npm_install_repeats_what_npm_said(step, tmp_path):
     step.setattr(svc, "_npm_cli_js", lambda: tmp_path / "npm-cli.js")
     await S._step_npm_install()
     assert "sh: node: command not found" in S._install_error and "complete log" not in S._install_error
+
+
+NPM_OFFLINE = """npm error code ENOTFOUND
+npm error syscall getaddrinfo
+npm error errno ENOTFOUND
+npm error network request to https://registry.npmjs.org/hyperframes failed, reason: getaddrinfo ENOTFOUND registry.npmjs.org
+npm error network This is a problem related to network connectivity.
+npm error network In most cases you are behind a proxy or have bad network settings.
+npm error network
+npm error network If you are behind a proxy, please make sure that the
+npm error network 'proxy' config is set properly.  See: 'npm help config'
+npm error A complete log of this run can be found in: /x""".splitlines()
+
+
+def test_npms_reason():
+    assert svc._npm_reason(NPM_OFFLINE).endswith("failed, reason: getaddrinfo ENOTFOUND registry.npmjs.org")
+    assert svc._npm_reason(["npm error command failed", "npm error sh: node: command not found"]) == "sh: node: command not found"
+    assert svc._npm_reason([]) == "no output"

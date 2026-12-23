@@ -74,6 +74,18 @@ _PERCENT = re.compile(r"(\d{1,3})%")
 _PRUNABLE_MODULES = ("onnxruntime-node",)
 
 
+def _npm_reason(tail: list[str]) -> str:
+    """The one line of npm's output that says what went wrong.
+
+    Offline, npm explains proxies for five lines after it; otherwise the reason
+    is the last line before the one that says where the log is.
+    """
+    lines = [line.removeprefix("npm error").strip() for line in tail]
+    lines = [line for line in lines if line and "complete log of this run" not in line]
+    reason = next((line for line in lines if "reason:" in line), lines[-1] if lines else "no output")
+    return reason.rstrip(".")
+
+
 def _motion_dir() -> Path:
     return settings.MOTION_DIR
 
@@ -507,7 +519,7 @@ class HyperFramesService:
         try:
             rc, tail, timed_out = await run_capped(
                 cmd, cwd=str(hf_dir), env=env,
-                overall_timeout=_INSTALL_TIMEOUT_SECONDS, line_timeout=10.0,
+                overall_timeout=_INSTALL_TIMEOUT_SECONDS, line_timeout=10.0, tail_lines=20,
                 on_idle=cls._heartbeat_npm,
                 on_line=lambda line: logger.debug("npm install: %s", line),
             )
@@ -519,10 +531,8 @@ class HyperFramesService:
             cls._install_error = "npm install timed out. Check your connection and retry."
             return
         if rc != 0:
-            # npm ends with where its log is; the line before that is the reason.
-            said = [line for line in tail if "complete log of this run" not in line]
             cls._install_error = (
-                f"npm install failed (exit {rc}): {said[-1][:160] if said else 'no output'}. "
+                f"npm install failed (exit {rc}): {_npm_reason(tail)[:200]}. "
                 f"Check the connection, a proxy or the antivirus, and retry."
             )
             return
