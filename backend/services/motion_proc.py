@@ -14,10 +14,24 @@ and polls an HTTP endpoint instead of streaming stdout — a different pattern.
 """
 import asyncio
 import platform
+import re
 import time
+from collections import deque
 from typing import Callable, Optional
 
 __all__ = ["run_capped"]
+
+# What ends a piece of output: a line ending, or a jump back to the start of the
+# line. A progress spinner only ever does the second: it redraws one line and
+# never ends it, so waiting for "\n" sees nothing at all for the whole download.
+# A "\r" at the very end of the buffer is held back: it may be half of "\r\n".
+_BREAK = re.compile(rb"\r*\n|\r(?=[^\r\n])|\x1b\[1?G")
+_ANSI = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
+# The moving parts of a spinner: one leading glyph (o, O and 0 where the console
+# has no Unicode) and a run of trailing dots. Never a leading digit such as "7 / 90".
+_SPIN = re.compile(r"^(?:[^\w\s]|[oO0])\s+|[.\u2026\s]+$")
+_READ_BYTES = 8192
+_MAX_PIECE_BYTES = 64 * 1024
 
 
 async def _kill_tree(proc: asyncio.subprocess.Process) -> None:
@@ -60,7 +74,7 @@ async def run_capped(
     line_timeout: float = 15.0,
     silence_timeout: Optional[float] = None,
     tail_lines: int = 12,
-    on_line: Optional[Callable[[str], None]] = None,
+    on_line: Optional[Callable[[str], Optional[bool]]] = None,
     on_idle: Optional[Callable[[], None]] = None,
 ) -> tuple[int, list[str], bool]:
     """Run ``cmd`` to completion (or until the cap), streaming stdout.
@@ -71,7 +85,8 @@ async def run_capped(
                        killed); callers should treat this as a failure regardless
                        of ``returncode``.
 
-    ``on_line(line)`` fires for each non-empty line; ``on_idle()`` fires when a
+    ``on_line(line)`` fires for each non-empty line, and returning True ends the
+    process there (it said it failed, but goes on running); ``on_idle()`` fires when a
     read times out while the process is still running (e.g. to heartbeat a
     progress bar). Spawn failures propagate to the caller (wrap in try/except).
 
@@ -81,6 +96,10 @@ async def run_capped(
     video background legitimately renders for minutes, so a cap tight enough to
     catch a hang would kill healthy work, and a cap loose enough for the long
     job lets a hang sit there instead. Progress output resets the clock.
+
+    A line redrawn in place counts as output only when its text changed. A
+    spinner keeps turning while the download behind it is stuck, so its motion
+    alone says nothing; "12%" becoming "13%" does.
     """
     proc = await asyncio.create_subprocess_exec(
         *cmd,
@@ -94,6 +113,35 @@ async def run_capped(
     start = time.monotonic()
     last_output = start
     timed_out = False
+    buf = b""
+    # What a redrawn line said lately, without its spinner. More than the last
+    # one, because a line wider than 80 columns is redrawn as two pieces, the
+    # first ended by a newline like any finished line.
+    drawn: deque[str] = deque(maxlen=6)
+    redraws = open_line = stop = False   # open_line: tail[-1] is replaced by the next line
+
+    def take(raw: bytes, *, ended: bool) -> None:
+        nonlocal last_output, redraws, open_line, stop
+        line = _ANSI.sub("", raw.decode("utf-8", errors="replace")).strip()
+        if line and not ended:
+            redraws = True
+        if redraws:
+            text = _SPIN.sub("", line)
+            if not text or text in drawn:
+                return
+            drawn.append(text)
+        last_output = time.monotonic()
+        if not line:
+            return
+        if open_line:
+            tail.pop()
+        open_line = not ended
+        tail.append(line)
+        if len(tail) > tail_lines:
+            tail.pop(0)
+        if on_line and on_line(line):
+            stop = True
+
     while True:
         now = time.monotonic()
         if now - start > overall_timeout:
@@ -105,24 +153,31 @@ async def run_capped(
             timed_out = True
             break
         try:
-            line_bytes = await asyncio.wait_for(proc.stdout.readline(), timeout=line_timeout)
+            chunk = await asyncio.wait_for(proc.stdout.read(_READ_BYTES), timeout=line_timeout)
         except asyncio.TimeoutError:
             if proc.returncode is not None:
+                take(buf, ended=True)
                 break
             if on_idle:
                 on_idle()
             continue
-        if not line_bytes:
+        if not chunk:
+            take(buf, ended=True)
             break
-        last_output = time.monotonic()
-        line = line_bytes.decode("utf-8", errors="replace").strip()
-        if not line:
-            continue
-        tail.append(line)
-        if len(tail) > tail_lines:
-            tail.pop(0)
-        if on_line:
-            on_line(line)
+        buf += chunk
+        pos = 0
+        for m in _BREAK.finditer(buf):
+            take(buf[pos:m.start()], ended=m.group().endswith(b"\n"))
+            pos = m.end()
+            if stop:
+                break
+        buf = buf[pos:]
+        if len(buf) > _MAX_PIECE_BYTES:
+            take(buf, ended=True)
+            buf = b""
+        if stop:
+            await _kill_tree(proc)
+            break
 
     rc = proc.returncode if proc.returncode is not None else await proc.wait()
     return rc, tail, timed_out

@@ -1725,6 +1725,30 @@ def add_bundled_tools_to_path(bundle_root: Path) -> None:
     os.environ["PATH"] = os.pathsep.join([tools, *rest])
 
 
+def hide_child_consoles() -> None:
+    """Windows: start console programs without a console window of their own.
+
+    The packaged app is windowed, so it has no console to share, and Windows
+    opens a new one for every ffmpeg, ffprobe or node it runs: a flash for a
+    short job, a blank window that stays for a long one. Set in one place
+    because yt-dlp and other libraries start processes too, all through Popen.
+    """
+    if platform.system() != "Windows" or getattr(subprocess.Popen.__init__, "_no_console", False):
+        return
+    plain = subprocess.Popen.__init__
+    asks_for_its_own = subprocess.CREATE_NEW_CONSOLE | subprocess.DETACHED_PROCESS
+
+    @functools.wraps(plain)
+    def quiet(self, *args, **kwargs):
+        flags = kwargs.get("creationflags", 0)
+        if not flags & asks_for_its_own:
+            kwargs["creationflags"] = flags | subprocess.CREATE_NO_WINDOW
+        plain(self, *args, **kwargs)
+
+    quiet._no_console = True
+    subprocess.Popen.__init__ = quiet
+
+
 def _run_backend_server() -> None:
     """Backend child entry — invoked as `ViralMint --run-backend`.
 
@@ -1764,6 +1788,11 @@ def _run_backend_server() -> None:
 # ─── Entry point ───────────────────────────────────────────────────────────────
 
 if __name__ == "__main__":
+    # Both halves of the packaged app: the backend's tools, and the netstat and
+    # taskkill the tray runs.
+    if FROZEN:
+        hide_child_consoles()
+
     # Backend child dispatch (Option C self-reinvoke): when the launcher spawns
     # the bundled binary with --run-backend, run uvicorn instead of the tray.
     # This must come BEFORE the single-instance lock + tray setup below so the

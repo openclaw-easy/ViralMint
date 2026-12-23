@@ -23,6 +23,7 @@ import json
 import logging
 import os
 import platform
+import re
 import shutil
 import sys
 import tarfile
@@ -39,6 +40,7 @@ from backend.services.hyperframes_contract import (
     HYPERFRAMES_NPM_VERSION,
     NODE_VERSION,
     base_env,
+    browser_ensure_argv,
     resolve_cli_js,
 )
 from backend.services.motion_proc import run_capped
@@ -59,6 +61,11 @@ _NODE_DIST_BASE = "https://nodejs.org/dist"
 _APPROX_DOWNLOAD_MB = 350
 _MIN_FREE_DISK_MB = 1536
 _INSTALL_TIMEOUT_SECONDS = 600  # npm install + node download, generous
+# Chrome is a ~95 MB download from Google's servers, and slow is not stuck: what
+# ends it is no movement (its percentage standing still), the cap is a backstop.
+_BROWSER_TIMEOUT_SECONDS = 3600
+_BROWSER_SILENCE_SECONDS = 180
+_PERCENT = re.compile(r"(\d{1,3})%")
 
 # node_modules subtrees that exist only for HyperFrames' LOCAL AI features
 # (tts / transcribe / remove-background) — ViralMint uses its own TTS + Whisper,
@@ -314,6 +321,9 @@ class HyperFramesService:
                 if cls._install_error:
                     return
                 await cls._step_prune()
+                await cls._step_fetch_browser()
+                if cls._install_error:
+                    return
                 await cls._step_smoke_render()
                 if cls._install_error:
                     return
@@ -544,6 +554,64 @@ class HyperFramesService:
         cls._install_progress_pct = 80
 
     @classmethod
+    async def _step_fetch_browser(cls) -> None:
+        """Fetch the headless Chrome HyperFrames renders with, before the first
+        render needs it.
+
+        Left to the render, this download ran under the render's own limits, so
+        a connection that needed more than three minutes for it could never
+        finish an install. Here it shows how far it is, and only a download that
+        stopped moving is given up on. Instant when the browser is there.
+        """
+        label = "Downloading Chrome for rendering"
+        cls._install_step = f"{label}…"
+
+        failure = ""
+
+        def progress(line: str) -> bool:
+            nonlocal failure
+            # The CLI says this, then keeps its spinner turning for good. A line
+            # that ends in a colon has the reason on the next one.
+            if failure or "Failed to download" in line:
+                failure = f"{failure} {line}".strip()
+                return not failure.endswith(":")
+            m = _PERCENT.search(line)
+            if m:
+                pct = min(100, int(m.group(1)))
+                cls._install_step = f"{label}… {pct}%"
+                cls._install_progress_pct = 80 + pct // 10
+            return False
+
+        try:
+            rc, tail, timed_out = await run_capped(
+                browser_ensure_argv(_node_bin(), _cli_js()),
+                cwd=str(_motion_dir()), env=base_env(),
+                overall_timeout=_BROWSER_TIMEOUT_SECONDS,
+                silence_timeout=_BROWSER_SILENCE_SECONDS,
+                on_line=progress,
+            )
+        except Exception as e:
+            cls._install_error = f"Cannot start the Chrome download: {str(e)[:160]}"
+            return
+        if failure:
+            cls._install_error = (
+                f"Could not download Chrome for rendering: {failure[:300]}. "
+                "Check your connection and retry; what is already installed is kept."
+            )
+            return
+        if timed_out:
+            cls._install_error = (
+                "The Chrome download stopped moving. Check your connection and "
+                "retry; what is already installed is kept."
+            )
+            return
+        if rc != 0:
+            detail = " ".join(tail[-3:])[:200] or f"exit {rc}"
+            cls._install_error = f"Could not download Chrome for rendering: {detail}"
+            return
+        cls._install_progress_pct = 90
+
+    @classmethod
     async def _step_smoke_render(cls) -> None:
         """Render the bundled kinetic-hook template end to end before the marker
         is written, so a broken chain fails the INSTALL rather than the user's
@@ -551,10 +619,9 @@ class HyperFramesService:
 
         This is the step that exercises everything the earlier ones only staged:
         portable Node, the CLI, the pruned node_modules, the staged GSAP copy,
-        HyperFrames fetching its headless Chrome, and FFmpeg. On a first install
-        it is also the slowest step for exactly that reason.
+        the headless Chrome, and FFmpeg.
         """
-        cls._install_step = "Verifying render (first run also fetches Chrome)…"
+        cls._install_step = "Verifying render…"
         try:
             # Imported here to avoid a circular import at module load.
             from backend.services.motion_render_service import MotionRenderService

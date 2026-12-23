@@ -29,6 +29,8 @@ probing the installed CLI with `node <cli.js> <cmd> --help`:
   8. prune safety — render still works without onnxruntime-node
      (hyperframes_service._PRUNABLE_MODULES).
   9. preview bind — defaults to loopback; the _PREVIEW_HOST pin is still honored.
+     `browser ensure` still fetches the browser `render` uses, and its
+     progress line still carries a percentage (browser_ensure_argv).
  10. On a NODE_VERSION bump: nodejs.org still publishes
      dist/v<ver>/SHASUMS256.txt in `<sha256>  <filename>` format. The install
      integrity gate (hyperframes_service._fetch_node_sha256) verifies the
@@ -163,6 +165,14 @@ def render_argv(node_bin: Path, cli_js: Path, project_dir: Path, output: Path,
         "--quality", quality,
         "--variables", variables_json,
     ]
+
+
+def browser_ensure_argv(node_bin: Path, cli_js: Path) -> list[str]:
+    """argv to fetch the engine's own headless Chrome, or find the one it has.
+
+    The same browser `render` would fetch on first use, as a step of its own.
+    """
+    return [str(node_bin), str(cli_js), "browser", "ensure"]
 
 
 def preview_argv(node_bin: Path, cli_js: Path, project_dir: Path, port: int) -> list[str]:
