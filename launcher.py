@@ -1713,6 +1713,18 @@ def _install_signal_handlers():
             pass
 
 
+def add_bundled_tools_to_path(bundle_root: Path) -> None:
+    """Put the bundle's bin/ (ffmpeg, ffprobe) first on this process's PATH.
+
+    The backend and yt-dlp run both by plain name. An app opened from Finder
+    gets only the system folders on its PATH, and a Windows or Linux machine
+    may have no ffmpeg at all, so the copies in the bundle have to be found.
+    """
+    tools = str(bundle_root / "bin")
+    rest = [p for p in os.environ.get("PATH", "").split(os.pathsep) if p and p != tools]
+    os.environ["PATH"] = os.pathsep.join([tools, *rest])
+
+
 def _run_backend_server() -> None:
     """Backend child entry — invoked as `ViralMint --run-backend`.
 
@@ -1730,6 +1742,10 @@ def _run_backend_server() -> None:
         (data_dir / sub).mkdir(parents=True, exist_ok=True)
     # SQLite's "./viralmint.db", storage/ and .env all resolve under the data dir.
     os.chdir(data_dir)
+
+    # Before backend.main is imported: some services look for ffmpeg then.
+    if FROZEN:
+        add_bundled_tools_to_path(_BUNDLE_ROOT)
 
     if not os.environ.get("VIRALMINT_FRONTEND_DIST") and FROZEN:
         cand = _BUNDLE_ROOT / "frontend" / "dist"

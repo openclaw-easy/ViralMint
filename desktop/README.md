@@ -109,7 +109,8 @@ desktop/
 └── scripts/
     ├── build-app.sh                # entry point — runs the whole pipeline
     ├── fetch-ffprobe.sh            # downloads or builds the platform's ffprobe
-    ├── vendor/                     # ffprobe lands here (gitignored)
+    ├── smoke_ffmpeg.py             # cuts a video with the built app; every CI build runs it
+    ├── vendor/                     # ffmpeg and ffprobe land here (gitignored)
     └── viralmint.spec              # PyInstaller spec — single-bundle layout
 ```
 

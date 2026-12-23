@@ -149,6 +149,11 @@ jobs:
           [[ "$ok" == "1" ]] || { echo "FROZEN --run-backend did not serve /api/jobs"; exit 1; }
           echo "OK: frozen --run-backend booted and served the API"
 
+      - name: Cut a video with the built app (no ffmpeg on PATH)
+        # v1.4.1 shipped an ffmpeg the app couldn't find. Runs on all four.
+        shell: bash
+        run: python desktop/scripts/smoke_ffmpeg.py "${{ matrix.frozen_bin }}"
+
       - name: List artifacts
         shell: bash
         run: ls -lh desktop/release

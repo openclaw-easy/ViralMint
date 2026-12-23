@@ -309,7 +309,7 @@ async def lifespan(app: FastAPI):
 def create_app() -> FastAPI:
     app = FastAPI(
         title="ViralMint API",
-        version="1.4.1",
+        version="1.4.2",
         lifespan=lifespan,
         docs_url="/api/docs" if settings.DEBUG else None,
         redoc_url=None,

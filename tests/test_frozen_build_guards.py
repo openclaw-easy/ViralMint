@@ -169,7 +169,7 @@ def test_every_package_file_the_data_gate_asks_for_exists_in_the_install():
     gate = _load("check_frozen_data")
     roots = [Path(p) for p in site.getsitepackages()]
     for rel in gate.REQUIRED:
-        if not rel.startswith("backend/"):
+        if not rel.startswith(("backend/", "bin/")):     # bin/: viralmint.spec puts the two programs there
             assert any((root / rel).is_file() for root in roots), rel
 
 
