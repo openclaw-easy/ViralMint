@@ -6,8 +6,8 @@ The class of bug this guards: a dependency that only the frozen build relies
 on, so removing it passes every test and every local run, and the failure
 appears once — in a shipped binary, on a user's machine.
 
-`imageio_ffmpeg` is exactly that. Nothing imports it; the PyInstaller spec
-`collect_all`s it to bundle a static ffmpeg per platform, and the source tree
+`imageio_ffmpeg` is exactly that. The app never imports it; the PyInstaller spec
+copies the static ffmpeg it carries into the bundle's bin/, and the source tree
 finds ffmpeg on PATH instead. It used to arrive only as a transitive
 dependency of moviepy, which nothing imported either — so "drop the unused
 moviepy" would have quietly shipped an app with no ffmpeg.

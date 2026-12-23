@@ -33,6 +33,8 @@ _OPTIONAL = {
     "justext/stoplists/English.txt": "justext",
 }
 
+_EXE = ".exe" if sys.platform == "win32" else ""
+
 REQUIRED = tuple(rel for rel in (
     "trafilatura/settings.cfg",
     "justext/stoplists/English.txt",
@@ -43,6 +45,9 @@ REQUIRED = tuple(rel for rel in (
     "opencc/dictionary/TSPhrases.txt",
     "opencc/dictionary/TSCharacters.txt",
     "backend/services/caption_fonts/NotoEmoji-Bold.ttf",
+    # Programs, not data: every cut, caption and render runs these by name (launcher.add_bundled_tools_to_path).
+    f"bin/ffmpeg{_EXE}",
+    f"bin/ffprobe{_EXE}",
 ) if rel not in _OPTIONAL or importlib.util.find_spec(_OPTIONAL[rel]) is not None)
 
 
@@ -64,7 +69,8 @@ def main(argv: list[str]) -> int:
         print(f"ERROR: the frozen app at {internal} is missing runtime data files:", file=sys.stderr)
         for rel in lost:
             print(f"  {rel}", file=sys.stderr)
-        print("Add the package to collect_data_files in desktop/scripts/viralmint.spec.", file=sys.stderr)
+        print("desktop/scripts/viralmint.spec puts them there: collect_data_files for a package, `binaries` for bin/.",
+              file=sys.stderr)
         return 1
     print(f"OK: {len(REQUIRED)} runtime data files are in {internal}")
     return 0

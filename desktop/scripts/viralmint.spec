@@ -74,14 +74,32 @@ for meta_pkg in ("fastmcp", "mcp"):
     except Exception as exc:
         print(f"WARN: copy_metadata/collect_submodules({meta_pkg!r}) failed — the MCP server will not start in the packaged build: {exc}")
 
-# imageio_ffmpeg bundles a static ffmpeg per platform. It is a DIRECT
-# requirement (requirements.txt) — it used to arrive via moviepy, which was
-# dropped as unused; without the direct dep this collect_all finds nothing
-# and the packaged app ships with no ffmpeg.
-d, b, h = collect_all("imageio_ffmpeg")
-datas += d
-binaries += b
-hiddenimports += h
+# ffmpeg and ffprobe, side by side in bin/ under their plain names. The backend
+# runs them as "ffmpeg" and "ffprobe", and launcher.py puts bin/ on its PATH
+# (add_bundled_tools_to_path). v1.4.1 shipped both files but neither under a
+# name and folder the app looked in, so every cut failed unless the user had
+# an ffmpeg of their own. A missing one stops the build.
+#
+# ffmpeg is the static build inside imageio_ffmpeg, a DIRECT requirement
+# (requirements.txt), whose file name carries the platform and version.
+# ffprobe is not in that package: desktop/scripts/fetch-ffprobe.sh puts it in
+# vendor/ before this spec runs.
+import shutil
+import imageio_ffmpeg
+_exe_suffix = ".exe" if IS_WINDOWS else ""
+_vendor = os.path.join(PROJECT_ROOT, "desktop", "scripts", "vendor")
+_ffmpeg_src = os.path.join(_vendor, f"ffmpeg{_exe_suffix}")
+os.makedirs(_vendor, exist_ok=True)
+_ffmpeg_static = os.path.realpath(imageio_ffmpeg.get_ffmpeg_exe())
+if not _ffmpeg_static.startswith(os.path.dirname(os.path.realpath(imageio_ffmpeg.__file__)) + os.sep):
+    # IMAGEIO_FFMPEG_EXE, or a system ffmpeg when the wheel carries none: it may need libraries a user doesn't have.
+    raise SystemExit(f"ERROR: {_ffmpeg_static} is not the static ffmpeg inside imageio_ffmpeg.")
+shutil.copy2(_ffmpeg_static, _ffmpeg_src)
+os.chmod(_ffmpeg_src, 0o755)
+_ffprobe_src = os.path.join(_vendor, f"ffprobe{_exe_suffix}")
+if not os.path.exists(_ffprobe_src):
+    raise SystemExit(f"ERROR: {_ffprobe_src} is missing. Run desktop/scripts/fetch-ffprobe.sh first.")
+binaries += [(_ffmpeg_src, "bin"), (_ffprobe_src, "bin")]
 
 # Desktop tray launcher — launcher.py is the entry point (below). pystray picks
 # its platform backend via lazy import, so PyInstaller's static analysis misses
@@ -113,17 +131,6 @@ try:
     hiddenimports += ["playwright.async_api", "playwright.sync_api"]
 except Exception as exc:
     print(f"WARN: collect_all('playwright') failed: {exc}")
-
-# ffprobe is NOT shipped by imageio_ffmpeg — desktop/scripts/fetch-ffprobe.sh
-# vendors it before this spec runs. Bundle it as a top-level binary so
-# backend services (thumbnail_service, ffmpeg_service, backend/download,
-# clip_extractor) can find it on PATH at startup.
-_ffprobe_name = "ffprobe.exe" if os.name == "nt" else "ffprobe"
-_ffprobe_src = os.path.join(PROJECT_ROOT, "desktop", "scripts", "vendor", _ffprobe_name)
-if os.path.exists(_ffprobe_src):
-    binaries.append((_ffprobe_src, "."))
-else:
-    print(f"WARN: {_ffprobe_src} not found — falling back to system ffprobe in packaged build")
 
 # Frontend SPA — backend/main.py reads VIRALMINT_FRONTEND_DIST, which the
 # launcher's --run-backend child sets to _MEIPASS/frontend/dist at runtime.

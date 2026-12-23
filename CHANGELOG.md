@@ -211,6 +211,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   its "pick a source" message, and Scout's empty results look like the rest
   of the app.
 
+## [1.4.2] — 2026-12-23
+
+### Fixed
+- **The installed app cuts, captions and renders on a computer without
+  FFmpeg.** The installers carried their own FFmpeg, but the app never
+  looked where it was, so on a computer without another copy every cut,
+  caption, render and most tools failed with "No such file or directory:
+  'ffmpeg'". On a Mac this could happen with FFmpeg installed too, because an
+  app opened from Finder doesn't see Homebrew's folder. The app now uses the
+  copy it ships. Running from source was not affected. Every release build now
+  has to cut a real video, with no other FFmpeg around, before it is published.
+
 ## [1.4.1] — 2026-12-20
 
 ### Fixed
@@ -1436,7 +1448,9 @@ Initial open-source release.
 - All third-party credentials encrypted with Fernet (AES-256) before being written to SQLite.
 - No telemetry. No analytics. No cloud backend in the middle — keys go directly from your machine to the provider.
 
-[Unreleased]: https://github.com/openclaw-easy/ViralMint/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/openclaw-easy/ViralMint/compare/v1.4.2...HEAD
+[1.4.2]: https://github.com/openclaw-easy/ViralMint/compare/v1.4.1...v1.4.2
+[1.4.1]: https://github.com/openclaw-easy/ViralMint/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/openclaw-easy/ViralMint/compare/v1.3.1...v1.4.0
 [1.3.1]: https://github.com/openclaw-easy/ViralMint/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/openclaw-easy/ViralMint/compare/v1.2.0...v1.3.0
