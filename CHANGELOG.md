@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.5.0] — 2026-12-23
+
 ### Added
 - **My audio: make a video from your own recording.** Video Studio has a
   third way to start. Drop a voice memo, a voiceover or a podcast cut (or a
@@ -1477,7 +1479,8 @@ Initial open-source release.
 - All third-party credentials encrypted with Fernet (AES-256) before being written to SQLite.
 - No telemetry. No analytics. No cloud backend in the middle — keys go directly from your machine to the provider.
 
-[Unreleased]: https://github.com/openclaw-easy/ViralMint/compare/v1.4.2...HEAD
+[Unreleased]: https://github.com/openclaw-easy/ViralMint/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/openclaw-easy/ViralMint/compare/v1.4.2...v1.5.0
 [1.4.2]: https://github.com/openclaw-easy/ViralMint/compare/v1.4.1...v1.4.2
 [1.4.1]: https://github.com/openclaw-easy/ViralMint/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/openclaw-easy/ViralMint/compare/v1.3.1...v1.4.0

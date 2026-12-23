@@ -4,7 +4,7 @@
 
 [project]
 name = "viralmint"
-version = "1.4.2"
+version = "1.5.0"
 description = "Open-source, all-in-one video pipeline: scout trends, download, clip long videos, turn scripts into captioned videos, design motion graphics, 22 editing tools, MCP server. Local-first, BYOK."
 readme = "README.md"
 requires-python = ">=3.11"
