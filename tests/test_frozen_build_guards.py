@@ -169,7 +169,8 @@ def test_every_package_file_the_data_gate_asks_for_exists_in_the_install():
     gate = _load("check_frozen_data")
     roots = [Path(p) for p in site.getsitepackages()]
     for rel in gate.REQUIRED:
-        if not rel.startswith(("backend/", "bin/")):     # bin/: viralmint.spec puts the two programs there
+        # bin/ and pyproject.toml: viralmint.spec puts them there from the repo and the build machine.
+        if not rel.startswith(("backend/", "bin/")) and rel != "pyproject.toml":
             assert any((root / rel).is_file() for root in roots), rel
 
 
@@ -186,3 +187,51 @@ def test_a_lost_extractor_is_a_warning_not_a_debug_line(monkeypatch, caplog):
     with caplog.at_level(logging.WARNING, logger=news_scraper.logger.name):
         assert news_scraper._extract_with_trafilatura("<html></html>", "https://x.example/") == {}
     assert "trafilatura extraction error" in caplog.text
+
+
+# ---- the installed app's version (v1.5.0 and older showed none)
+
+def _launcher(monkeypatch, bundle=None):
+    """A fresh launcher module; with `bundle`, one that believes it runs from that PyInstaller folder."""
+    if bundle is not None:
+        monkeypatch.setattr(sys, "frozen", True, raising=False)
+        monkeypatch.setattr(sys, "_MEIPASS", str(bundle), raising=False)
+    spec = importlib.util.spec_from_file_location("launcher_under_test", REPO / "launcher.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_the_installed_app_reads_its_version_from_the_bundle(monkeypatch, tmp_path):
+    monkeypatch.setenv("VIRALMINT_DATA_DIR", str(tmp_path / "data"))
+    bundle = tmp_path / "_internal"
+    bundle.mkdir()
+    assert _launcher(monkeypatch, bundle).VERSION == ""
+    (bundle / "pyproject.toml").write_text('[project]\nname = "viralmint"\nversion = "9.8.7"\n', encoding="utf-8")
+    mod = _launcher(monkeypatch, bundle)
+    assert mod.VERSION == "9.8.7"
+    assert mod._tray_title_for("running").endswith("v9.8.7")
+
+
+def test_the_spec_ships_the_file_the_version_is_read_from():
+    src = (SCRIPTS / "viralmint.spec").read_text(encoding="utf-8")
+    assert 'datas.append((os.path.join(PROJECT_ROOT, "pyproject.toml"), "."))' in src
+    assert "pyproject.toml" in _load("check_frozen_data").REQUIRED
+
+
+@pytest.mark.parametrize("state", ["running", "starting", "stopped"])
+def test_the_first_line_of_the_tray_menu_shows_the_version(monkeypatch, state):
+    import types
+
+    class Menu(tuple):
+        SEPARATOR = None
+
+        def __new__(cls, *items):
+            return super().__new__(cls, items)
+    stub = types.SimpleNamespace(Menu=Menu, MenuItem=lambda text, action, **kw: text)
+    monkeypatch.setitem(sys.modules, "pystray", stub)
+    mod = _launcher(monkeypatch)
+    monkeypatch.setattr(mod, "VERSION", "9.8.7")
+    assert mod._build_tray_menu(state)[0].endswith(" · v9.8.7")
+    monkeypatch.setattr(mod, "VERSION", "")
+    assert "· v" not in mod._build_tray_menu(state)[0]

@@ -45,6 +45,8 @@ REQUIRED = tuple(rel for rel in (
     "opencc/dictionary/TSPhrases.txt",
     "opencc/dictionary/TSCharacters.txt",
     "backend/services/caption_fonts/NotoEmoji-Bold.ttf",
+    # The version in the tray menu and tooltip (launcher._read_version).
+    "pyproject.toml",
     # Programs, not data: every cut, caption and render runs these by name (launcher.add_bundled_tools_to_path).
     f"bin/ffmpeg{_EXE}",
     f"bin/ffprobe{_EXE}",

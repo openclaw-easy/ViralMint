@@ -31,7 +31,7 @@ body:
     id: version
     attributes:
       label: ViralMint version
-      description: It is in the name of the file you downloaded, for example ViralMint-1.5.0-win.zip. If you no longer have the file, write the date you downloaded it. If you run ViralMint from source, give the commit.
+      description: It is in the name of the file you downloaded, for example ViralMint-1.5.0-win.zip. On macOS and Windows, versions after 1.5.0 also show it in the first line of the menu behind the ViralMint icon in the menu bar or system tray. If you can't find it, write the date you downloaded the app. If you run ViralMint from source, give the commit.
       placeholder: "1.5.0"
     validations:
       required: true

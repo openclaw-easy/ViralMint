@@ -16,6 +16,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **A Motion Graphics install that fails offline says so.** The message ended
   with npm's advice about proxy settings; it now gives the server npm could
   not reach.
+- **The installed app shows its version** on macOS and Windows, in the first
+  line of the tray menu and when you hover over the icon. On Linux, where the
+  tray icon has no menu, it is in the line the app prints when you start it
+  from a terminal. The file with the number was missing from the installed app.
 
 ## [1.5.0] — 2026-12-23
 

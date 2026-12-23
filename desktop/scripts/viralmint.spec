@@ -205,6 +205,9 @@ _icon_src = os.path.join(PROJECT_ROOT, "frontend", "public", "icon-192.png")
 if os.path.exists(_icon_src):
     datas.append((_icon_src, "."))
 
+# The app's version: launcher._read_version reads it from here for the tray menu and tooltip.
+datas.append((os.path.join(PROJECT_ROOT, "pyproject.toml"), "."))
+
 block_cipher = None
 
 a = Analysis(

@@ -1195,7 +1195,7 @@ def _build_tray_menu(state):
     """Build a fresh tray menu reflecting service `state`.
 
     Layout (top → bottom):
-      [status header — disabled]
+      [status header with the version — disabled]
       Start / Stop  ·  Restart
       ─────────────
       Open WebUI  ·  Copy URL
@@ -1224,6 +1224,8 @@ def _build_tray_menu(state):
         header = f"🟠  Starting · port {PORT}"
     else:
         header = "○  Stopped"
+    if VERSION:
+        header += f" · v{VERSION}"   # bug reports ask for it
 
     is_running_state = state == "running"
     is_starting = state == "starting"
