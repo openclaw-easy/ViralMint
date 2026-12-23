@@ -12,10 +12,10 @@ ViralMint is free software (AGPL-3.0): no watermark, no monthly limit, no teleme
 
 <img src="docs/demo/all-in-one.webp" alt="Four parts of ViralMint: Clip Studio, Smart Video Studio, Motion Graphics and the Library" width="900" />
 
-<a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.4.1/ViralMint-1.4.1-mac.dmg"><img src="https://img.shields.io/badge/Download%20for-Mac%20%28Apple%20chip%29%20259%20MB-d9744f?style=for-the-badge&logo=apple&logoColor=white" alt="Download for Mac (Apple chip) 259 MB" height="36"></a>
-<a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.4.1/ViralMint-1.4.1-mac-intel.dmg"><img src="https://img.shields.io/badge/Download%20for-Mac%20%28Intel%29%20286%20MB-d9744f?style=for-the-badge&logo=apple&logoColor=white" alt="Download for Mac (Intel) 286 MB" height="36"></a>
-<a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.4.1/ViralMint-1.4.1-win.zip"><img src="https://img.shields.io/badge/Download%20for-Windows%20309%20MB-d9744f?style=for-the-badge&logo=windows11&logoColor=white" alt="Download for Windows 309 MB" height="36"></a>
-<a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.4.1/ViralMint-1.4.1-linux.tar.gz"><img src="https://img.shields.io/badge/Download%20for-Linux%20394%20MB-d9744f?style=for-the-badge&logo=linux&logoColor=white" alt="Download for Linux 394 MB" height="36"></a>
+<a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.4.2/ViralMint-1.4.2-mac.dmg"><img src="https://img.shields.io/badge/Download%20for-Mac%20%28Apple%20chip%29%20259%20MB-d9744f?style=for-the-badge&logo=apple&logoColor=white" alt="Download for Mac (Apple chip) 259 MB" height="36"></a>
+<a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.4.2/ViralMint-1.4.2-mac-intel.dmg"><img src="https://img.shields.io/badge/Download%20for-Mac%20%28Intel%29%20286%20MB-d9744f?style=for-the-badge&logo=apple&logoColor=white" alt="Download for Mac (Intel) 286 MB" height="36"></a>
+<a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.4.2/ViralMint-1.4.2-win.zip"><img src="https://img.shields.io/badge/Download%20for-Windows%20310%20MB-d9744f?style=for-the-badge&logo=windows11&logoColor=white" alt="Download for Windows 310 MB" height="36"></a>
+<a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.4.2/ViralMint-1.4.2-linux.tar.gz"><img src="https://img.shields.io/badge/Download%20for-Linux%20394%20MB-d9744f?style=for-the-badge&logo=linux&logoColor=white" alt="Download for Linux 394 MB" height="36"></a>
 
 <!-- The badges auto-update from GitHub. Glama and AlternativeTo link this
      project's entries there; awesome-list reviewers look for the license, CI
