@@ -35,23 +35,14 @@ body:
       placeholder: "1.5.0"
     validations:
       required: true
-  - type: dropdown
+  - type: input
     id: os
     attributes:
-      label: Operating system
-      options:
-        - Windows
-        - macOS (Apple chip)
-        - macOS (Intel)
-        - Linux
-        - Other
+      label: Operating system and its version
+      description: On a Mac, please also say whether it has an Apple chip or an Intel processor.
+      placeholder: "Windows 11, macOS 15 with Apple chip, Ubuntu 24.04"
     validations:
       required: true
-  - type: input
-    id: os-version
-    attributes:
-      label: Operating system version
-      placeholder: "Windows 11, macOS 15, Ubuntu 24.04"
   - type: textarea
     id: logs
     attributes:
