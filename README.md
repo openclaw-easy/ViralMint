@@ -366,7 +366,7 @@ ViralMint/
 Pull requests welcome — bug fixes, new platforms, additional messaging channels, performance work, docs, anything. Read [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow and house style, and the [Code of Conduct](CODE_OF_CONDUCT.md) before opening your first issue.
 
 - 📋 **Recent changes:** [CHANGELOG.md](CHANGELOG.md)
-- 🐛 **Report a bug:** [open an issue](https://github.com/openclaw-easy/ViralMint/issues/new?template=bug_report.md)
+- 🐛 **Report a bug:** [open an issue](https://github.com/openclaw-easy/ViralMint/issues/new?template=bug_report.yml)
 - 💡 **Request a feature:** [open an issue](https://github.com/openclaw-easy/ViralMint/issues/new?template=feature_request.md)
 - 🔐 **Security vulnerability:** [SECURITY.md](SECURITY.md) — **do not** file a public issue.
 

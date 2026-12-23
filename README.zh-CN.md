@@ -366,7 +366,7 @@ ViralMint/
 欢迎提交 Pull Request——修 bug、加新平台、加新消息通道、性能优化、文档，什么都行。请先读 [CONTRIBUTING.md](CONTRIBUTING.md) 了解流程与代码风格，并在提第一个 issue 前查阅 [行为准则](CODE_OF_CONDUCT.md)。
 
 - 📋 **最近变更：** [CHANGELOG.md](CHANGELOG.md)
-- 🐛 **报告 bug：** [新建 issue](https://github.com/openclaw-easy/ViralMint/issues/new?template=bug_report.md)
+- 🐛 **报告 bug：** [新建 issue](https://github.com/openclaw-easy/ViralMint/issues/new?template=bug_report.yml)
 - 💡 **提功能需求：** [新建 issue](https://github.com/openclaw-easy/ViralMint/issues/new?template=feature_request.md)
 - 🔐 **安全漏洞：** [SECURITY.md](SECURITY.md)——**请勿** 公开提 issue。
 

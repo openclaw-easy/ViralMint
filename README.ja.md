@@ -366,7 +366,7 @@ ViralMint/
 プルリクエスト歓迎 — バグ修正、新プラットフォーム、追加のメッセージングチャンネル、パフォーマンス改善、ドキュメント、何でも。ワークフローとハウススタイルは [CONTRIBUTING.md](CONTRIBUTING.md) を、最初の issue を立てる前に [行動規範](CODE_OF_CONDUCT.md) をご確認ください。
 
 - 📋 **最近の変更:** [CHANGELOG.md](CHANGELOG.md)
-- 🐛 **バグ報告:** [issue を作成](https://github.com/openclaw-easy/ViralMint/issues/new?template=bug_report.md)
+- 🐛 **バグ報告:** [issue を作成](https://github.com/openclaw-easy/ViralMint/issues/new?template=bug_report.yml)
 - 💡 **機能リクエスト:** [issue を作成](https://github.com/openclaw-easy/ViralMint/issues/new?template=feature_request.md)
 - 🔐 **セキュリティ脆弱性:** [SECURITY.md](SECURITY.md) — 公開 issue は **立てないでください**。
 

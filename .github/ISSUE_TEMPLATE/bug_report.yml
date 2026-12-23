@@ -1,0 +1,65 @@
+name: Bug report
+description: Report something that doesn't work as expected
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Please check first whether it still happens in the [newest version](https://github.com/openclaw-easy/ViralMint/releases/latest).
+        Found a security problem? Please [report it privately](https://github.com/openclaw-easy/ViralMint/security/advisories/new) instead of here.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you do, and what went wrong? Screenshots help, you can paste them here.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect to happen?
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1.
+        2.
+        3.
+  - type: input
+    id: version
+    attributes:
+      label: ViralMint version
+      description: It is in the name of the file you downloaded, for example ViralMint-1.5.0-win.zip. If you no longer have the file, write the date you downloaded it. If you run ViralMint from source, give the commit.
+      placeholder: "1.5.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Windows
+        - macOS (Apple chip)
+        - macOS (Intel)
+        - Linux
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: os-version
+    attributes:
+      label: Operating system version
+      placeholder: "Windows 11, macOS 15, Ubuntu 24.04"
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or error messages
+      description: Please remove API keys and anything private before you paste.
+      render: text
+  - type: input
+    id: source-versions
+    attributes:
+      label: Python and Node.js version
+      description: Only if you run ViralMint from source.
