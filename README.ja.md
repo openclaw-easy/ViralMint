@@ -4,13 +4,15 @@
 
 # ViralMint
 
-### 自分のパソコンで動く、オープンソースの Opus Clip 代替
+### 自分のパソコンで動く、オープンソースのオールインワン動画制作ツール
 
-ViralMint は長い動画を、字幕付きの縦型クリップに切り出します。フリーソフトウェア（AGPL-3.0）で、透かしなし、月ごとの制限なし、利用データの収集なし。AI 機能には自分のキーを使います。AI を使わず手動で切ることもできます。
+トレンド動画を見つける、1,800以上のサイトからダウンロードする、長い動画を字幕付きショートに切り出す、台本を完成動画に仕上げる、モーショングラフィックスを作る、22の内蔵ツールで編集する。そのすべてを、アプリの画面からも、チャットからも、Claude Code・Codex・Cursor からも操作できます。
+
+ViralMint はフリーソフトウェア（AGPL-3.0）で、透かしなし、月ごとの制限なし、利用データの収集なし。AI 機能には自分のキーを使います。ダウンロード、文字起こし、手動での切り出し、ほとんどのツールにはキーが要りません。
 
 <img src="docs/demo/long-video-to-clip.webp" alt="ビフォーアフター：1962年の演説フィルムと、ViralMint が切り出した字幕付き縦型クリップ" width="860" />
 
-<sub>合成イメージではなく v1.4.0 の実際の出力です。Crop ツールで構図を決め、Clip Studio で切り出して字幕を付けました。フィルム：ライス大学でのケネディ大統領、1962年9月12日、NASA、パブリックドメイン。推奨や提携を示すものではありません。</sub>
+<sub>一例として、長い動画から切り出したクリップです。合成イメージではなく v1.4.0 の実際の出力です。Crop ツールで構図を決め、Clip Studio で切り出して字幕を付けました。フィルム：ライス大学でのケネディ大統領、1962年9月12日、NASA、パブリックドメイン。推奨や提携を示すものではありません。</sub>
 
 <a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.4.1/ViralMint-1.4.1-mac.dmg"><img src="https://img.shields.io/badge/%E3%83%80%E3%82%A6%E3%83%B3%E3%83%AD%E3%83%BC%E3%83%89-Mac%EF%BC%88Apple%20%E3%82%B7%E3%83%AA%E3%82%B3%E3%83%B3%EF%BC%89%20259%20MB-d9744f?style=for-the-badge&logo=apple&logoColor=white" alt="ダウンロード Mac（Apple シリコン） 259 MB" height="36"></a>
 <a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.4.1/ViralMint-1.4.1-mac-intel.dmg"><img src="https://img.shields.io/badge/%E3%83%80%E3%82%A6%E3%83%B3%E3%83%AD%E3%83%BC%E3%83%89-Mac%EF%BC%88Intel%EF%BC%89%20286%20MB-d9744f?style=for-the-badge&logo=apple&logoColor=white" alt="ダウンロード Mac（Intel） 286 MB" height="36"></a>

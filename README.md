@@ -4,13 +4,15 @@
 
 # ViralMint
 
-### The open-source Opus Clip alternative that runs on your own computer
+### The open-source, all-in-one video pipeline that runs on your own computer
 
-ViralMint turns long videos into captioned, upright clips. It is free software (AGPL-3.0): no watermark, no monthly limit, no telemetry. You bring your own AI key, or cut by hand without one.
+Find trending videos, download from 1,800+ sites, cut long videos into captioned shorts, turn a script into a finished video, design motion graphics, and edit with 22 built-in tools. Work in the app, by chat, or from Claude Code, Codex and Cursor.
+
+ViralMint is free software (AGPL-3.0): no watermark, no monthly limit, no telemetry. AI features run on your own key. Downloading, transcribing, cutting by hand and most of the tools need none.
 
 <img src="docs/demo/long-video-to-clip.webp" alt="Before and after: a 1962 film of a speech, and the upright captioned clip ViralMint cut from it" width="860" />
 
-<sub>Real output of v1.4.0, not a mock-up: framed with the Crop tool, then cut and captioned in Clip Studio. Film: President Kennedy at Rice University, 12 September 1962, NASA, public domain. No endorsement implied.</sub>
+<sub>One example, a clip from a long video. Real output of v1.4.0, not a mock-up: framed with the Crop tool, then cut and captioned in Clip Studio. Film: President Kennedy at Rice University, 12 September 1962, NASA, public domain. No endorsement implied.</sub>
 
 <a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.4.1/ViralMint-1.4.1-mac.dmg"><img src="https://img.shields.io/badge/Download%20for-Mac%20%28Apple%20chip%29%20259%20MB-d9744f?style=for-the-badge&logo=apple&logoColor=white" alt="Download for Mac (Apple chip) 259 MB" height="36"></a>
 <a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.4.1/ViralMint-1.4.1-mac-intel.dmg"><img src="https://img.shields.io/badge/Download%20for-Mac%20%28Intel%29%20286%20MB-d9744f?style=for-the-badge&logo=apple&logoColor=white" alt="Download for Mac (Intel) 286 MB" height="36"></a>

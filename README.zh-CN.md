@@ -4,13 +4,15 @@
 
 # ViralMint
 
-### 在你自己电脑上运行的开源 Opus Clip 替代品
+### 在你自己电脑上运行的开源一站式视频创作工具
 
-ViralMint 把长视频剪成带字幕的竖屏短片。它是自由软件（AGPL-3.0）：没有水印，没有每月限额，不收集任何使用数据。AI 功能用你自己的密钥；不用 AI，也可以手动剪。
+发现热门视频，从 1,800 多个网站下载，把长视频剪成带字幕的短视频，把脚本做成完整的视频，设计动态图形，还有 22 个内置工具可用来编辑。可以在应用里操作，可以用聊天指挥，也可以从 Claude Code、Codex 和 Cursor 里调用。
+
+ViralMint 是自由软件（AGPL-3.0）：没有水印，没有每月限额，不收集任何使用数据。AI 功能用你自己的密钥；下载、转写、手动剪辑和大多数工具都不需要密钥。
 
 <img src="docs/demo/long-video-to-clip.webp" alt="前后对比：1962 年的演讲影片，以及 ViralMint 从中剪出的带字幕竖屏短片" width="860" />
 
-<sub>这是 v1.4.0 的真实输出，不是效果图：先用「裁切画面」工具取景，再在 Clip Studio 里剪切并加字幕。影片：肯尼迪总统在莱斯大学的演讲，1962 年 9 月 12 日，NASA，公有领域。不代表任何形式的背书。</sub>
+<sub>示例之一：从长视频剪出的短片。这是 v1.4.0 的真实输出，不是效果图：先用「裁切画面」工具取景，再在 Clip Studio 里剪切并加字幕。影片：肯尼迪总统在莱斯大学的演讲，1962 年 9 月 12 日，NASA，公有领域。不代表任何形式的背书。</sub>
 
 <a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.4.1/ViralMint-1.4.1-mac.dmg"><img src="https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD-Mac%EF%BC%88Apple%20%E8%8A%AF%E7%89%87%EF%BC%89%20259%20MB-d9744f?style=for-the-badge&logo=apple&logoColor=white" alt="下载 Mac（Apple 芯片） 259 MB" height="36"></a>
 <a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.4.1/ViralMint-1.4.1-mac-intel.dmg"><img src="https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD-Mac%EF%BC%88Intel%EF%BC%89%20286%20MB-d9744f?style=for-the-badge&logo=apple&logoColor=white" alt="下载 Mac（Intel） 286 MB" height="36"></a>
