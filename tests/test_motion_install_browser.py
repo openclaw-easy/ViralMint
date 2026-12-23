@@ -178,6 +178,23 @@ async def test_a_download_that_cannot_start_says_so_at_once(step, lines):
     assert "never read" not in S._install_error
 
 
+async def test_npm_scripts_find_the_node_that_was_downloaded(step, tmp_path):
+    """esbuild's set-up script runs `node install.js`; most computers have no node of their own."""
+    import os
+    seen = {}
+
+    async def run(cmd, *, env, **kw):
+        seen.update(env)
+        return 1, [], False
+
+    step.setattr(svc, "run_capped", run)
+    step.setattr(svc, "_npm_cli_js", lambda: tmp_path / "npm-cli.js")
+    for before in ("/usr/bin", ""):
+        step.setenv("PATH", before)
+        await S._step_npm_install()
+        assert seen["PATH"].split(os.pathsep) == [str(tmp_path), *filter(None, [before])]
+
+
 async def test_the_browser_comes_before_the_first_render_and_a_failure_ends_the_install(step, tmp_path):
     ran = []
 
@@ -197,3 +214,14 @@ async def test_the_browser_comes_before_the_first_render_and_a_failure_ends_the_
     step.setattr(S, "_step_fetch_browser", mark("browser"))
     await S._run_install()
     assert ran[-2:] == ["browser", "_step_smoke_render"] and (tmp_path / ".installed").exists()
+
+
+async def test_a_failed_npm_install_repeats_what_npm_said(step, tmp_path):
+    async def run(cmd, **kw):
+        return 127, ["npm error command failed", "npm error sh: node: command not found",
+                     "npm error A complete log of this run can be found in: /x"], False
+
+    step.setattr(svc, "run_capped", run)
+    step.setattr(svc, "_npm_cli_js", lambda: tmp_path / "npm-cli.js")
+    await S._step_npm_install()
+    assert "sh: node: command not found" in S._install_error and "complete log" not in S._install_error

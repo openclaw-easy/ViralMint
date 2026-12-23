@@ -36,6 +36,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   keeps working. (#66)
 
 ### Fixed
+- **Motion Graphics installs on a computer without Node.js.** ViralMint
+  downloads its own Node.js for this add-on, but some of the packages looked
+  for one on the computer, so the install failed for everyone who had none,
+  with a message that blamed the network. The message now repeats what npm
+  said.
 - **Motion Graphics installs on a slow connection.** The last step also
   downloads Chrome (about 100 MB), and the app took that download for a hang after
   three minutes. It is now a step of its own that shows how far it is, and

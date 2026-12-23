@@ -499,9 +499,13 @@ class HyperFramesService:
             f"gsap@{GSAP_NPM_VERSION}",
             "--no-audit", "--no-fund", "--loglevel=error",
         ]
-        env = {**os.environ, "npm_config_update_notifier": "false"}
+        # Some packages (esbuild, onnxruntime-node) run a set-up script that calls
+        # `node` by name. Without ours on PATH the install works only on a
+        # computer that has a Node of its own.
+        path = os.pathsep.join(filter(None, [str(_node_bin().parent), os.environ.get("PATH")]))
+        env = {**os.environ, "PATH": path, "npm_config_update_notifier": "false"}
         try:
-            rc, _tail, timed_out = await run_capped(
+            rc, tail, timed_out = await run_capped(
                 cmd, cwd=str(hf_dir), env=env,
                 overall_timeout=_INSTALL_TIMEOUT_SECONDS, line_timeout=10.0,
                 on_idle=cls._heartbeat_npm,
@@ -515,9 +519,11 @@ class HyperFramesService:
             cls._install_error = "npm install timed out. Check your connection and retry."
             return
         if rc != 0:
+            # npm ends with where its log is; the line before that is the reason.
+            said = [line for line in tail if "complete log of this run" not in line]
             cls._install_error = (
-                f"npm install failed (exit {rc}). Often a proxy/antivirus or "
-                f"offline network — check the connection and retry."
+                f"npm install failed (exit {rc}): {said[-1][:160] if said else 'no output'}. "
+                f"Check the connection, a proxy or the antivirus, and retry."
             )
             return
         if not _cli_js().exists():
