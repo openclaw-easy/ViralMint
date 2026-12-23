@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2025-2026 ViralMint Contributors
-// Smart Video Studio — the shared scene model.
+// Video Studio — the shared scene model.
 //
 // Pure helpers only: derived timing, critic notes, labels, and the script
 // packing rules the backend uses (studio_doc.py).
 import { narrationStats } from "../../utils/spokenLength"
 
-// ── Enums shared by every Smart Video surface (one module per side, derive, don't duplicate;
+// ── Enums shared by every Video Studio surface (one module per side, derive, don't duplicate;
 // the backend twins live in studio_doc.py). ─────────────────────────────────
 export const ASPECTS = ["9:16", "16:9", "1:1"]
 const ASPECT_RATIO = { "9:16": 9 / 16, "16:9": 16 / 9, "1:1": 1 }

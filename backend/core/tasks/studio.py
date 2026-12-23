@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (c) 2025-2026 ViralMint Contributors
-"""Smart Video Studio job runners.
+"""Video Studio job runners.
 
 run_studio_voice  — records the voice takes a project's scenes are waiting for.
 run_studio_plan   — plans every open scene's stock footage (+ a first draft's voices).

@@ -106,7 +106,7 @@ export const MEDIA_KEYS = ["video", "image", "audio", "doc"]
 // another.
 export const PRODUCERS = {
   // generated_videos.source_type — the studios.
-  smart_video: { label: "Smart Video", media: "video", origin: "created" },
+  smart_video: { label: "Video Studio", media: "video", origin: "created" },
   motion_graphics: { label: "Motion Graphics", media: "video", origin: "created" },
   // A clip is cut FROM a source you own — derived, not created. Filing it under
   // "Generated" is why a clip and the video it came from could never be seen
@@ -243,7 +243,7 @@ export const JOB_ONLY_LABELS = {
   news_scout: "News scout",
   news_save: "Saved article",
   analyze: "Analysis",
-  generate: "Smart Video",
+  generate: "Video Studio",
   studio_plan: "Planning scenes",
   studio_voice: "Voicing scenes",
   studio_audio: "Listening to your audio",
@@ -302,7 +302,7 @@ const _trunc = (s, n = 80) => {
 /** A concise, human detail from a job's input_json — WHAT it is working on
  *  (the niche when scouting, the video when downloading, the tool params),
  *  not just the type label. Ported from the old Jobs tab's jobDetail: without
- *  it every Activity row read as its bare type ("Smart Video", "Download")
+ *  it every Activity row read as its bare type ("Video Studio", "Download")
  *  and the user couldn't find their own job in the list. Best-effort — ""
  *  falls back to the type label. */
 export function jobDetail(job, input) {
@@ -464,7 +464,7 @@ export function activityFromJob(job) {
   let bound = norm in RENDER_JOB_TYPES || (!p.unmapped && !(norm in JOB_ONLY_LABELS))
   if (norm in RENDER_JOB_TYPES) p = { ...p, ...RENDER_JOB_TYPES[norm] }
   // Clip extraction rides job_type "generate" with the real producer in its
-  // input — without this, a running Clipper run showed as "Smart Video" and
+  // input — without this, a running Clipper run showed as "Video Studio" and
   // the user couldn't find their own job in Activity.
   if (norm === "generate" && input?.type === "clip_extraction") {
     p = classify("clip_extraction") || p
@@ -472,7 +472,7 @@ export function activityFromJob(job) {
     bound = true
   }
   // "Ask AI" on the bench PROPOSES ranges — nothing is cut, no file lands, so
-  // it earns no pending tile and must not read as a Smart Video render.
+  // it earns no pending tile and must not read as a Video Studio render.
   if (norm === "generate" && input?.type === "clip_suggestion") {
     p = { ...(classify("clip_extraction") || p) }
     label = "Clip suggestions"

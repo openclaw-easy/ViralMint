@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (c) 2025-2026 ViralMint Contributors
-"""Smart Video Studio — the project document.
+"""Video Studio — the project document.
 
 Pure: no IO, no database, no clock. Everything that decides what a project
 document IS lives here:
@@ -61,7 +61,7 @@ TRANSITIONS = ("none", "smooth", "dynamic", "punchy")
 TTS_PROVIDERS = tuple(p.value for p in TTSProvider)
 MUSIC_SOURCES = ("library",)
 INPUT_MODES = ("topic", "script", "audio", "template", "sample", "draft", "source")
-# The Smart Video look presets (frontend components/create/SmartVideoStyles.jsx STYLES ids).
+# The Video Studio look presets (frontend components/create/SmartVideoStyles.jsx STYLES ids).
 VISUAL_STYLES = ("cinematic", "vlog", "card", "educational", "documentary", "noir", "neon", "vintage")
 
 # ── My audio: a project whose scenes speak in the user's own recording ──────

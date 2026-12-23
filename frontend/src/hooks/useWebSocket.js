@@ -4,7 +4,7 @@ import http from "../api/http"
 import useAppStore from "../store/appStore"
 import { isJobOnPage } from "./useJobOnPage"
 
-// Smart Video Studio job types (backend/core/tasks/studio.py: studio_plan,
+// Video Studio job types (backend/core/tasks/studio.py: studio_plan,
 // studio_voice, …). They are editor housekeeping: the Activity panel tracks
 // them and the open editor shows their result, so the chat transcript gets no
 // card for each. The render is job type `generate` and keeps the regular path.
@@ -179,7 +179,7 @@ export default function useWebSocket() {
         })
       }),
 
-      // Smart Video Studio: a job moved a project (voice take, plan, render).
+      // Video Studio: a job moved a project (voice take, plan, render).
       // The open editor listens and refetches that project.
       ws.on("studio_project_updated", (msg) => {
         if (!msg?.project_id) return

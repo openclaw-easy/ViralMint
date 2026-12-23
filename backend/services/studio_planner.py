@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (c) 2025-2026 ViralMint Contributors
-"""Smart Video Studio — planning: scene LINES → scene VISUALS, in one pass.
+"""Video Studio — planning: scene LINES → scene VISUALS, in one pass.
 
   1. Each scene's line is one timed chunk → `extract_visual_scenes`: one stock
      search per scene, in order, with two fallbacks and a mood (one AI call

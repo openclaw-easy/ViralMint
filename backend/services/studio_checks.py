@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (c) 2025-2026 ViralMint Contributors
-"""Smart Video Studio — what blocks a render, and what's worth knowing first.
+"""Video Studio — what blocks a render, and what's worth knowing first.
 
 One function answers both for every surface: the editor's Render dialog
 reads `checks` from the project envelope, and the render endpoint refuses

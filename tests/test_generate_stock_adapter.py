@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (c) 2025-2026 ViralMint Contributors
-"""`POST /api/generate/stock` is an adapter onto the Smart Video Studio.
+"""`POST /api/generate/stock` is an adapter onto the Video Studio.
 
 A script body answers `{job_id, project_id}` with job type `generate`, and
 underneath a real project is created, configured from the request, claimed,

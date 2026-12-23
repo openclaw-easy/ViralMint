@@ -6,7 +6,7 @@ import http from "../api/http"
 /**
  * The user's music library (GET /api/music/library →
  * {tracks: [{filename, display_name, genre, stream_url}], genres}).
- * Read-only here: the Smart Video Studio picks a background track from it.
+ * Read-only here: the Video Studio picks a background track from it.
  */
 export default function useMusicLibrary() {
   const [tracks, setTracks] = useState([])

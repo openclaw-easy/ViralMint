@@ -93,7 +93,7 @@ def estimate_tts_cost(text: str, provider: TTSProvider) -> float:
     return round((chars / 1000) * cost_per_1k, 4)
 
 
-# ── One answer per question about a provider (the Smart Video Studio reads
+# ── One answer per question about a provider (the Video Studio reads
 #    these; the frontend gets them through GET /api/studio/enums) ───────────
 
 def normalise_tts_provider(value) -> str | None:

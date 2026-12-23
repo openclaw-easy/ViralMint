@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (c) 2025-2026 ViralMint Contributors
-"""The building blocks the Smart Video Studio renders with.
+"""The building blocks the Video Studio renders with.
 
 Every media test here runs the REAL ffmpeg: these helpers exist to keep
 durations exact (scene timing is derived from them), and a mocked ffmpeg

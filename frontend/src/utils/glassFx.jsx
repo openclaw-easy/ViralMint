@@ -25,7 +25,7 @@ import CloseIcon from "@mui/icons-material/Close"
 
 // ── Keyframes ──────────────────────────────────────────────────────────
 
-/** Cool-tone (cyan/blue) selection pulse — used by Smart Video, etc. */
+/** Cool-tone (cyan/blue) selection pulse — used by Video Studio, etc. */
 export const pulseGlow = keyframes`
   0%, 100% { box-shadow: 0 0 0 1px rgba(99,179,237,0.6),  0 0 18px rgba(99,179,237,0.35), inset 0 0 14px rgba(99,179,237,0.10); }
   50%      { box-shadow: 0 0 0 1px rgba(99,179,237,0.9),  0 0 32px rgba(99,179,237,0.55), inset 0 0 22px rgba(99,179,237,0.18); }

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (c) 2025-2026 ViralMint Contributors
-"""Smart Video Studio — media.
+"""Video Studio — media.
 
 Three kinds of footage reach a project, and each is trusted differently:
 

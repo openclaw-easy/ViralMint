@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (c) 2025-2026 ViralMint Contributors
-"""studio_ops — the Smart Video Studio edit layer.
+"""studio_ops — the Video Studio edit layer.
 
 Pure: documents in, documents out. Ops are all-or-nothing, target stable
 scene uids, bind only what the server vouches for, and job results land only

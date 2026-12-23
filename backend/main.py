@@ -209,7 +209,7 @@ async def lifespan(app: FastAPI):
         import logging
         logging.getLogger(__name__).warning(f"Retention sweep failed to start: {e}")
 
-    # Smart Video Studio: scenes a dead process left "generating" go back to a
+    # Video Studio: scenes a dead process left "generating" go back to a
     # settled state (or they'd block Render and be skipped by Voice all
     # forever), then the cache sweep — voice takes no project references,
     # stale stock previews, interrupted writes, render scratch of a render

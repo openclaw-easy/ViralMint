@@ -10,7 +10,7 @@ Find trending videos, download from 1,000+ sites, cut long videos into captioned
 
 ViralMint is free software (AGPL-3.0): no watermark, no monthly limit, no telemetry. AI features run on your own key. Downloading, transcribing, cutting by hand and most of the tools need none.
 
-<img src="docs/demo/all-in-one.webp" alt="Four parts of ViralMint: Clip Studio, Smart Video Studio, Motion Graphics and the Library" width="900" />
+<img src="docs/demo/all-in-one.webp" alt="Four parts of ViralMint: the Clipper, Video Studio, Motion Graphics and the Library" width="900" />
 
 <a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.4.2/ViralMint-1.4.2-mac.dmg"><img src="https://img.shields.io/badge/Download%20for-Mac%20%28Apple%20chip%29%20259%20MB-d9744f?style=for-the-badge&logo=apple&logoColor=white" alt="Download for Mac (Apple chip) 259 MB" height="36"></a>
 <a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.4.2/ViralMint-1.4.2-mac-intel.dmg"><img src="https://img.shields.io/badge/Download%20for-Mac%20%28Intel%29%20286%20MB-d9744f?style=for-the-badge&logo=apple&logoColor=white" alt="Download for Mac (Intel) 286 MB" height="36"></a>
@@ -41,9 +41,9 @@ ViralMint is free software (AGPL-3.0): no watermark, no monthly limit, no teleme
 <tr>
 <td width="50%" valign="top">
 
-<a href="docs/screenshots/clipper-bench.webp"><img src="docs/screenshots/clipper-bench.webp" alt="Clip Studio: a long video on the timeline with clips marked on it" /></a>
+<a href="docs/screenshots/clipper-bench.webp"><img src="docs/screenshots/clipper-bench.webp" alt="Clipper: a long video on the timeline with clips marked on it" /></a>
 
-### ✂️ Clip Studio
+### ✂️ Clipper
 Cut one long video into many shorts on a real timeline. Drag across the video's own frames, see the first and last frame of each cut, and snap to sentence boundaries so no clip opens mid-word. Mark clips by hand, paste timecodes, or ask the AI for the best moments and change its picks before anything renders.
 
 </td>
@@ -59,9 +59,9 @@ Skip the review: the AI picks the moments, scores them on hook, flow, value and 
 <tr>
 <td width="50%" valign="top">
 
-<a href="docs/screenshots/smart-video.webp"><img src="docs/screenshots/smart-video.webp" alt="Smart Video Studio: a four-scene project with preview, voices and timeline" /></a>
+<a href="docs/screenshots/video-studio.webp"><img src="docs/screenshots/video-studio.webp" alt="Video Studio: a four-scene project with preview, voices and timeline" /></a>
 
-### 🎬 Smart Video Studio
+### 🎬 Video Studio
 Write or paste a script, or let your AI draft one from a topic. It becomes a project of up to 40 scenes, each with a voice take you can play and a clip you can watch: stock footage or your own. Change a line and only that scene is voiced again. Then render what you previewed, with word-by-word captions and music.
 
 </td>
@@ -122,7 +122,7 @@ The same chat on your phone through **Telegram, WhatsApp, Discord or Slack**. A 
 
 <img src="docs/demo/long-video-to-clip.webp" alt="Before and after: a 1962 film of a speech, and the upright captioned clip ViralMint cut from it" width="860" />
 
-<sub>Real output of v1.4.0, not a mock-up: framed with the Crop tool, then cut and captioned in Clip Studio. Film: President Kennedy at Rice University, 12 September 1962, NASA, public domain. No endorsement implied.</sub>
+<sub>Real output of v1.4.0, not a mock-up: framed with the Crop tool, then cut and captioned in the Clipper. Film: President Kennedy at Rice University, 12 September 1962, NASA, public domain. No endorsement implied.</sub>
 
 ## ✨ Why ViralMint
 
@@ -217,8 +217,8 @@ The **69 tools** cover:
 
 - **Research:** scout, breakouts, news, search demand, keyword scoring
 - **Getting videos:** download, import, channels
-- **Making videos:** Smart Video, scripts, batch, motion graphics
-- **Clip Studio:** suggest clips, auto-cut, cut by hand
+- **Making videos:** Video Studio, scripts, batch, motion graphics
+- **Clipper:** suggest clips, auto-cut, cut by hand
 - **Editing:** every single-purpose tool
 - **Jobs:** `wait_for_job` returns the finished file's path
 
@@ -279,7 +279,7 @@ App pages: [AI clipper](https://viralmint.net/ai-clipper/) · [Video Studio](htt
                      │            React 18 + MUI 7 SPA                │
                      │       (served by FastAPI in production)        │
                      │  Chat · Scout · Channels · Library             │
-                     │  Smart Video · Clip Studio · Motion Graphics   │
+                     │  Video Studio · Clipper · Motion Graphics      │
                      │  Tools · MCP · Settings (incl. Messaging)      │
                      └─────────────────┬──────────────────────────────┘
                                        │  HTTP + WebSocket
@@ -292,7 +292,7 @@ App pages: [AI clipper](https://viralmint.net/ai-clipper/) · [Video Studio](htt
                      │                    (+ yt-dlp dynamic search)   │
                      │  Download Agent ── yt-dlp (1,000+ sites)       │
                      │  Analyzer Agent ── Whisper + AI insights       │
-                     │  Smart Video ───── scenes → voice takes →      │
+                     │  Video Studio ──── scenes → voice takes →      │
                      │                    stock/own clips → render    │
                      │  Motion Renderer ─ local HyperFrames engine    │
                      │  Messaging ─────── Telegram · WhatsApp ·       │
@@ -343,8 +343,8 @@ ViralMint/
 │
 ├── frontend/
 │   └── src/
-│       ├── pages/                  # Chat · Scout · Channels · Library · Smart Video ·
-│       │                           #   Clip Studio · Motion Graphics · Tools · MCP · Settings
+│       ├── pages/                  # Chat · Scout · Channels · Library · Video Studio ·
+│       │                           #   Clipper · Motion Graphics · Tools · MCP · Settings
 │       ├── components/             # Reusable UI (chat, settings, videos, …)
 │       ├── hooks/                  # WebSocket, settings, jobs, source video
 │       └── store/                  # Zustand global state

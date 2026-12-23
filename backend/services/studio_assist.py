@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (c) 2025-2026 ViralMint Contributors
-"""Per-scene AI help in the Smart Video Studio editor.
+"""Per-scene AI help in the Video Studio editor.
 
 "Make this punchier", hook alternatives, "say it shorter": this module answers
 one scene at a time with up to three rewrites of its line (and, for a custom

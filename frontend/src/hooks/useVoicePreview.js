@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import http from "../api/http"
 
 /**
- * Voice preview playback for a voice list (the Smart Video Studio's).
+ * Voice preview playback for a voice list (the Video Studio's).
  *
  *   play(provider, voiceId)  toggles: the same voice again stops it
  *   stop()                   stops and frees the audio

@@ -149,8 +149,8 @@ class GeneratorAgent:
             await ws_manager.send_progress(job_id, 8, "Verifying script quality...", user_id)
             script = await self._verify_script(script)
 
-            # Every script-mode render (Quick Smart Video, batch, /videos/generate,
-            # chat, MCP generate_from_downloaded) renders as a Smart Video Studio
+            # Every script-mode render (Quick Video, batch, /videos/generate,
+            # chat, MCP generate_from_downloaded) renders as a Video Studio
             # PROJECT with render v2 — the one render path, editable afterwards.
             # The script was written above exactly as before. A lone start_image
             # (one still animated as the whole video) stays on this pipeline.
@@ -402,7 +402,7 @@ class GeneratorAgent:
     async def _render_in_studio(self, job_id: str, script: str, source, opts: dict, aspect_ratio: str,
                                 user_id: str, *, visual_style: str | None = None,
                                 transition_style: str | None = None, user_images: list[str] | None = None) -> None:
-        """A script-mode render as a Smart Video Studio project — the same
+        """A script-mode render as a Video Studio project — the same
         project + render v2 path POST /api/generate/stock uses — on THIS job
         (type `generate`), so every caller keeps its job id and contract."""
         from types import SimpleNamespace

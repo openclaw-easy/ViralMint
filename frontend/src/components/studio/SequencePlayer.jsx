@@ -295,7 +295,7 @@ function PreviewLayer({ projectId, preview, onClose, onUse, selectedIndex, filte
               clip reads as a broken player (manual test 2026-09-19). */}
           {!preview.image && (
             <Chip size="small" icon={<VolumeOffRoundedIcon sx={{ fontSize: 14, color: "#fff !important" }} />}
-              label="Muted — Smart Video uses your voiceover and music, not the clip's sound"
+              label="Muted — Video Studio uses your voiceover and music, not the clip's sound"
               sx={{ bgcolor: "rgba(0,0,0,0.55)", color: "#fff", maxWidth: "100%", height: "auto",
                     "& .MuiChip-label": { whiteSpace: "normal", py: 0.25 } }} />
           )}

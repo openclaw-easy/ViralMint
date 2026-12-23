@@ -32,7 +32,7 @@ import useAppStore from "../store/appStore"
 import useDocumentTitle from "../hooks/useDocumentTitle"
 
 
-// Smart Video Studio — the editor.
+// Video Studio — the editor.
 //
 //   TopBar
 //   MediaBin | SequencePlayer [ScenePanel while a scene is selected] | Inspector (Project)
@@ -53,7 +53,7 @@ export default function SmartVideoStudio() {
 function StudioEditor({ projectId }) {
   const navigate = useNavigate()
   const location = useLocation()
-  useDocumentTitle("Smart Video Studio")
+  useDocumentTitle("Video Studio")
   const showSnackbar = useAppStore((s) => s.showSnackbar)
   const onError = useCallback((m) => showSnackbar(m, "error"), [showSnackbar])
   const studio = useStudioProject(projectId, { onError })

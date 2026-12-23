@@ -2,7 +2,7 @@
 # Copyright (c) 2025-2026 ViralMint Contributors
 """REST /api/music — the background-music library (files in storage/music/).
 
-Tracks are files you drop into that directory yourself. The Smart Video
+Tracks are files you drop into that directory yourself. The Video Studio
 Studio lists them to pick a bed and plays them in its preview.
 """
 from fastapi import APIRouter, Request

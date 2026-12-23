@@ -4,7 +4,7 @@
  * ActivityPanel — the app-wide home for jobs.
  *
  * Jobs are not library contents: a render is an EVENT, not a file, and it can
- * be started from Smart Video, a tool page, the Motion studio or a chat turn.
+ * be started from Video Studio, a tool page, the Motion studio or a chat turn.
  * Filing that log under Library only made it reachable from one page, and only
  * after the fact.
  *

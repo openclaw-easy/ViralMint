@@ -188,12 +188,12 @@ export default function DownloadedDetail({ video, onUseAsInspiration, onClose, o
                   } catch (e) { showSnackbar(e.response?.data?.detail || e.message, "error") }
                 }}
                 sx={{ fontWeight: 700 }}>
-                Quick Smart Video
+                Quick Video
               </Button>
               <Button variant="outlined" size="small"
                 startIcon={<ContentCutIcon />}
                 component={NavLink} to="/clips">
-                Clip Studio
+                Clipper
               </Button>
             </>
           )}

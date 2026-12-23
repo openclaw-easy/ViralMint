@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2025-2026 ViralMint Contributors
 /**
- * Shared Clip Studio formatting helpers.
+ * Shared Clipper formatting helpers.
  *
  * Extracted from ClipStudio.jsx so the cutting-bench components don't each
  * carry a copy — and so the page and the bench agree on what a timecode looks
@@ -11,7 +11,7 @@
 import { formatClock } from "../../utils/format"
 
 /**
- * Clip Studio timecode — "1:30:00" / "2:51", or "--:--" when unknown.
+ * Clipper timecode — "1:30:00" / "2:51", or "--:--" when unknown.
  *
  * A thin alias over the app-wide `formatClock`: the "--:--" placeholder is
  * specific to this surface, and four call sites read better as

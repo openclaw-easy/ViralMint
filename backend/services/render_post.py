@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (c) 2025-2026 ViralMint Contributors
-"""Finishing steps for a Smart Video Studio render, from the user's Settings
+"""Finishing steps for a Video Studio render, from the user's Settings
 (a project can override each one — `settings.post`, None = follow Settings):
 
   audio      sound effects placed on the word timings, mixed into the audio;

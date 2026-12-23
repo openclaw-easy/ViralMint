@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (c) 2025-2026 ViralMint Contributors
-"""Smart Video Studio — the project's music bed: a CONCRETE library track.
+"""Video Studio — the project's music bed: a CONCRETE library track.
 
 A bed that is on but names no track gets one picked from the music library
 (storage/music/), so what the editor previews is what the render mixes — a

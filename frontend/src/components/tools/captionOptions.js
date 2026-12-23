@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2025-2026 ViralMint Contributors
 /**
- * Shared caption + emoji enums for the tool pages and Clip Studio.
+ * Shared caption + emoji enums for the tool pages and the Clipper.
  *
  * The VALUES are the contract: they must match the keys of
  * backend/services/caption_service.py CAPTION_STYLES, minus `brainrot` (a look

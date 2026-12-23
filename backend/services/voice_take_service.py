@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (c) 2025-2026 ViralMint Contributors
-"""Smart Video Studio — voice takes.
+"""Video Studio — voice takes.
 
 A take is one scene line spoken in one voice. Takes are content-addressed and
 shared across projects (DATA_DIR/studio/cache/voice/<key>.mp3 + <key>.json):

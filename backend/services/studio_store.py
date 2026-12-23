@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (c) 2025-2026 ViralMint Contributors
-"""Smart Video Studio — project persistence.
+"""Video Studio — project persistence.
 
 The only module that reads or writes `video_projects` rows. It turns the pure
 layers (studio_doc, studio_ops, studio_checks) into stored projects:

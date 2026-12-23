@@ -4,9 +4,9 @@
 
 They drifted: `caption_service.CAPTION_STYLES` grew from three presets to
 eleven, but `/api/tools/captions` still validated
-`Literal["viral","classic","bold"]`, the Captions page listed three, Clip
-Studio listed three, and `/api/config/caption_styles` (which drives Smart
-Video) listed three. So seven of the renderer's styles were unreachable, and
+`Literal["viral","classic","bold"]`, the Captions page listed three, the
+Clipper listed three, and `/api/config/caption_styles` (which drives Video
+Studio) listed three. So seven of the renderer's styles were unreachable, and
 posting one came back 422 from the tool built to apply them.
 
 `brainrot` is deliberately excluded everywhere: it is a look a pipeline

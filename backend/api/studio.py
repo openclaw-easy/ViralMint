@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (c) 2025-2026 ViralMint Contributors
-"""Smart Video Studio API.
+"""Video Studio API.
 
 Every project read/write returns the envelope from studio_store.envelope:
 `{project: {id, title, status, revision, doc, derived, checks, media, …}}`.
@@ -385,7 +385,7 @@ async def resolve_project_id(project_id: str) -> str:
         return project_id
     items = await store.list_projects(limit=1, user_id=USER)
     if not items:
-        raise studio_error(404, "not_found", "There are no Smart Video projects yet.")
+        raise studio_error(404, "not_found", "There are no Video Studio projects yet.")
     return items[0]["id"]
 
 

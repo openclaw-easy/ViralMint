@@ -17,7 +17,36 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   copied, never moved or changed. A recording with no speech is turned down
   in about a second instead of after a long wait.
 
+### Changed
+- **Smart Video is now called Video Studio**, the name it has on
+  viralmint.net. Only the name changed: your projects, their addresses and
+  the MCP tool `generate_smart_video` are where they were. "Quick Smart
+  Video" is now "Quick Video".
+- **Clip Studio is now called Clipper** in the menu and the docs, the name its
+  own page already had and the one on viralmint.net.
+- **Library sits just above Tools in the sidebar**, below the pages you make
+  videos with.
+- **Current AI models.** Settings now lists Claude Haiku 5.5, Sonnet 5.6,
+  Opus 5.6 and Fable 5.2, GPT-6 Luna, 6.1 Terra, 6.2 Sol and 6.3 Astra, and on
+  OpenRouter also Gemini 4 Neon, 3.8 Flash and 3.5 Flash-Lite. If you never
+  saved a model, you get the new default: Claude Sonnet 5.6, GPT-6.1 Terra, or
+  Claude Opus 5.6 on OpenRouter. A model you saved earlier stays selected and
+  keeps working. (#66)
+
 ### Fixed
+- **Motion Graphics installs on a slow connection.** The last step also
+  downloads Chrome (about 100 MB), and the app took that download for a hang after
+  three minutes. It is now a step of its own that shows how far it is, and
+  only a download that has stopped moving is given up on. (#54)
+- **Windows: no more empty console windows** while the app runs FFmpeg,
+  Node.js or another tool. (#54)
+- **System Health shows the yt-dlp that downloads use.** The installed app
+  said "not found" while its downloads worked.
+- **An AI answer no longer comes back empty with a newer model.** Current
+  models think before they answer, and that counted against limits sized for
+  the answer alone. Requests to Claude, GPT and Gemini models now leave room for
+  it, and short ones ask for quick thinking. If a provider declines a request, the app says so
+  instead of failing without a reason.
 - **`python run.py` no longer refuses to start without ImageMagick.** Nothing
   in ViralMint has used it for a long time, and the README never listed it, so
   a fresh install from source could stop at the first command. It now looks for

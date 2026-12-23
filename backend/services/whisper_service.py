@@ -156,7 +156,7 @@ _PROGRESS_EMIT_INTERVAL = 3.0
 # Only transcriptions of audio AT LEAST this long take the serialization gate.
 # The gate exists to stop two BATCH transcriptions (analyze + clip extraction
 # on 30-minute-plus audio) from thrashing the machine. Short interactive
-# transcriptions must NEVER wait on it — Smart Video and the caption tools
+# transcriptions must NEVER wait on it — Video Studio and the caption tools
 # align captions on ~1-minute TTS output mid-pipeline, and head-of-line
 # blocking those behind a 30-minute batch job would stall them for tens of
 # minutes. Short jobs run concurrently exactly as before the gate existed:

@@ -10,7 +10,7 @@
 
 ViralMint 是自由软件（AGPL-3.0）：没有水印，没有每月限额，不收集任何使用数据。AI 功能用你自己的密钥；下载、转写、手动剪辑和大多数工具都不需要密钥。
 
-<img src="docs/demo/all-in-one.webp" alt="ViralMint 的四个部分：Clip Studio、Smart Video 工作室、Motion Graphics 和素材库" width="900" />
+<img src="docs/demo/all-in-one.webp" alt="ViralMint 的四个部分：Clipper、Video Studio、Motion Graphics 和素材库" width="900" />
 
 <a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.4.2/ViralMint-1.4.2-mac.dmg"><img src="https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD-Mac%EF%BC%88Apple%20%E8%8A%AF%E7%89%87%EF%BC%89%20259%20MB-d9744f?style=for-the-badge&logo=apple&logoColor=white" alt="下载 Mac（Apple 芯片） 259 MB" height="36"></a>
 <a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.4.2/ViralMint-1.4.2-mac-intel.dmg"><img src="https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD-Mac%EF%BC%88Intel%EF%BC%89%20286%20MB-d9744f?style=for-the-badge&logo=apple&logoColor=white" alt="下载 Mac（Intel） 286 MB" height="36"></a>
@@ -41,9 +41,9 @@ ViralMint 是自由软件（AGPL-3.0）：没有水印，没有每月限额，�
 <tr>
 <td width="50%" valign="top">
 
-<a href="docs/screenshots/clipper-bench.webp"><img src="docs/screenshots/clipper-bench.webp" alt="Clip Studio：时间轴上的长视频，已标出多个片段" /></a>
+<a href="docs/screenshots/clipper-bench.webp"><img src="docs/screenshots/clipper-bench.webp" alt="Clipper：时间轴上的长视频，已标出多个片段" /></a>
 
-### ✂️ Clip Studio（切片工作室）
+### ✂️ Clipper（剪片）
 在真正的时间轴上，把一条长视频剪成多条短视频。直接在视频画面上拖选，查看每个片段的第一帧和最后一帧，并自动对齐到句子边界，不会从半句话开始。可以手动标记、粘贴时间码，也可以让 AI 找出最精彩的部分，渲染之前随时修改它的选择。
 
 </td>
@@ -59,9 +59,9 @@ ViralMint 是自由软件（AGPL-3.0）：没有水印，没有每月限额，�
 <tr>
 <td width="50%" valign="top">
 
-<a href="docs/screenshots/smart-video.webp"><img src="docs/screenshots/smart-video.webp" alt="Smart Video 工作室：四个场景的项目，带预览、语音和时间轴" /></a>
+<a href="docs/screenshots/video-studio.webp"><img src="docs/screenshots/video-studio.webp" alt="Video Studio：四个场景的项目，带预览、语音和时间轴" /></a>
 
-### 🎬 Smart Video 工作室
+### 🎬 Video Studio
 写一段脚本、粘贴一段，或者让你的 AI 根据主题起草。它会变成一个最多 40 个场景的项目，每个场景都有可以试听的配音和可以预览的画面：免费素材视频（Pexels / Pixabay）或你自己的视频。改一句话，只有那个场景会重新配音。然后渲染出你预览过的成片，带逐词字幕和音乐。
 
 </td>
@@ -122,7 +122,7 @@ ViralMint 是自由软件（AGPL-3.0）：没有水印，没有每月限额，�
 
 <img src="docs/demo/long-video-to-clip.webp" alt="前后对比：1962 年的演讲影片，以及 ViralMint 从中剪出的带字幕竖屏短片" width="860" />
 
-<sub>这是 v1.4.0 的真实输出，不是效果图：先用「裁切画面」工具取景，再在 Clip Studio 里剪切并加字幕。影片：肯尼迪总统在莱斯大学的演讲，1962 年 9 月 12 日，NASA，公有领域。不代表任何形式的背书。</sub>
+<sub>这是 v1.4.0 的真实输出，不是效果图：先用「裁切画面」工具取景，再在 Clipper 里剪切并加字幕。影片：肯尼迪总统在莱斯大学的演讲，1962 年 9 月 12 日，NASA，公有领域。不代表任何形式的背书。</sub>
 
 ## ✨ 为什么选择 ViralMint
 
@@ -217,8 +217,8 @@ ViralMint 在 `http://127.0.0.1:16888/mcp/` 提供 [Model Context Protocol](http
 
 - **选题研究：** 发现、爆款、新闻、搜索需求、关键词评分
 - **获取视频：** 下载、导入、频道
-- **制作视频：** Smart Video、脚本、批量、动态图形
-- **Clip Studio：** 片段建议、自动剪、手动剪
+- **制作视频：** Video Studio、脚本、批量、动态图形
+- **Clipper：** 片段建议、自动剪、手动剪
 - **剪辑：** 全部单一用途工具
 - **任务：** `wait_for_job` 会返回成品文件路径
 
@@ -279,7 +279,7 @@ AI 服务商和 YouTube 的密钥可以在应用的 **Settings** 里设置，也
                      │            React 18 + MUI 7 SPA                │
                      │       (served by FastAPI in production)        │
                      │  Chat · Scout · Channels · Library             │
-                     │  Smart Video · Clip Studio · Motion Graphics   │
+                     │  Video Studio · Clipper · Motion Graphics      │
                      │  Tools · MCP · Settings (incl. Messaging)      │
                      └─────────────────┬──────────────────────────────┘
                                        │  HTTP + WebSocket
@@ -292,7 +292,7 @@ AI 服务商和 YouTube 的密钥可以在应用的 **Settings** 里设置，也
                      │                    (+ yt-dlp dynamic search)   │
                      │  Download Agent ── yt-dlp (1,000+ sites)       │
                      │  Analyzer Agent ── Whisper + AI insights       │
-                     │  Smart Video ───── scenes → voice takes →      │
+                     │  Video Studio ──── scenes → voice takes →      │
                      │                    stock/own clips → render    │
                      │  Motion Renderer ─ local HyperFrames engine    │
                      │  Messaging ─────── Telegram · WhatsApp ·       │
@@ -343,8 +343,8 @@ ViralMint/
 │
 ├── frontend/
 │   └── src/
-│       ├── pages/                  # Chat · Scout · Channels · Library · Smart Video ·
-│       │                           #   Clip Studio · Motion Graphics · Tools · MCP · Settings
+│       ├── pages/                  # Chat · Scout · Channels · Library · Video Studio ·
+│       │                           #   Clipper · Motion Graphics · Tools · MCP · Settings
 │       ├── components/             # Reusable UI (chat, settings, videos, …)
 │       ├── hooks/                  # WebSocket, settings, jobs, source video
 │       └── store/                  # Zustand global state

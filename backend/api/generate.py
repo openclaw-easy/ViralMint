@@ -95,7 +95,7 @@ async def _dispatch_generate(*, source_id, custom_script, **kwargs) -> dict:
 # ── Endpoints ──────────────────────────────────────────────────────────────────
 
 async def _dispatch_smart_video_render(body: StockGenerateRequest) -> dict:
-    """Script → Smart Video Studio project → render v2 (job type `generate`).
+    """Script → Video Studio project → render v2 (job type `generate`).
 
     Only the fast part runs in the request: the project is created (a script
     that doesn't fit is a 400 here, before any job) and claimed, and the job is
@@ -128,9 +128,9 @@ async def _dispatch_smart_video_render(body: StockGenerateRequest) -> dict:
 
 @router.post("/stock")
 async def generate_stock(body: StockGenerateRequest):
-    """Generate a Smart Video from a script.
+    """Generate a Video Studio video from a script.
 
-    The request becomes a Smart Video Studio project (planned, voiced,
+    The request becomes a Video Studio project (planned, voiced,
     rendered — editable afterwards at /stock/p/<project_id>), answered with
     `{job_id, project_id}`. A single `start_image` animated as the whole video
     (without `user_images`) keeps the one-shot pipeline, answered `{job_id}`."""

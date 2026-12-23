@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (c) 2025-2026 ViralMint Contributors
-"""Smart Video Studio — the op layer.
+"""Video Studio — the op layer.
 
 `apply_ops(doc, ops, ctx)` is PURE: it deep-copies the document, applies every
 op in order and validates the result. All-or-nothing — one rejected op raises

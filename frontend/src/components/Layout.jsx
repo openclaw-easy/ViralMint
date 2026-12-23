@@ -33,10 +33,10 @@ const navItems = [
   { to: "/",          icon: <ChatIcon />,             label: "Chat" },
   { to: "/scout",     icon: <TravelExploreIcon />,    label: "Scout" },
   { to: "/channels",  icon: <SensorsIcon />,          label: "My Channels" },
-  { to: "/clips",     icon: <ContentCutIcon />,       label: "Clip Studio" },
-  { to: "/videos",    icon: <VideoLibraryIcon />,     label: "Library" },
-  { to: "/stock",     icon: <PhotoLibraryIcon />,     label: "Smart Video" },
+  { to: "/clips",     icon: <ContentCutIcon />,       label: "Clipper" },
+  { to: "/stock",     icon: <PhotoLibraryIcon />,     label: "Video Studio" },
   { to: "/motion",    icon: <MovieFilterIcon />,      label: "Motion Graphics" },
+  { to: "/videos",    icon: <VideoLibraryIcon />,     label: "Library" },
   { to: "/tools",     icon: <BuildIcon />,            label: "Tools" },
   // Messaging lives in Settings → Messaging (/messaging redirects there).
   { to: "/mcp",       icon: <HubIcon />,              label: "MCP" },
@@ -59,7 +59,7 @@ export default function Layout() {
   const activeJobs = useAppStore(s => s.activeJobs)
   const runningJobCount = Object.values(activeJobs).filter(j => j.status === "running").length
   // The Activity panel is mounted HERE, not on a page: jobs start from the
-  // Clipper, Smart Video, a tool page and the Motion studio alike, and it used
+  // Clipper, Video Studio, a tool page and the Motion studio alike, and it used
   // to be a Library tab reachable from exactly one route.
   const activityOpen = useAppStore(s => s.activityOpen)
   const openActivity = useAppStore(s => s.openActivity)

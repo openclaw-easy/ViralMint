@@ -165,7 +165,7 @@ export default function GeneratedDetail({ video, onUpload, onDelete, onClose, on
                 Edit
               </Button>
               {video.project_id && (
-                // A Smart Video render: its project is still editable —
+                // A Video Studio render: its project is still editable —
                 // change a line or a clip and render again.
                 <Button variant="outlined" size="small" startIcon={<MovieEditIcon />}
                   onClick={() => navigate(`/stock/p/${video.project_id}`)}>

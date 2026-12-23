@@ -65,7 +65,7 @@ def _enrich(job: dict) -> dict:
 async def _resolve_generated_path(job: dict) -> dict:
     """Populate `output_path` for the `generate` jobs that never carry a file.
 
-    The generation paths (Smart Video's `/generate/stock` and its siblings)
+    The generation paths (Video Studio's `/generate/stock` and its siblings)
     record their result as a GeneratedVideo ROW and write only
     `{"generated_video_id": ...}` into output_json — never "file". Resolving
     the id here keeps ONE answer to "where is the artifact?" for every job.

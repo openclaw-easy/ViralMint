@@ -2,7 +2,7 @@
 # Copyright (c) 2025-2026 ViralMint Contributors
 """A render that quietly substitutes something must say so.
 
-Two silent substitutions in the Smart Video pipeline, plus the bed level that
+Two silent substitutions in the Video Studio pipeline, plus the bed level that
 made background music inaudible.
 
 * `select_music` matches genre by filename glob and, when nothing matches,

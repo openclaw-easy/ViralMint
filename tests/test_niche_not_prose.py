@@ -2,7 +2,7 @@
 # Copyright (c) 2025-2026 ViralMint Contributors
 """`GeneratedVideo.niche` must hold a niche, not a paragraph.
 
-The Smart Video pipeline stored the analyzer's `topic_angle`
+The Video Studio pipeline stored the analyzer's `topic_angle`
 in this column. That field is prose BY DESIGN — the analyzer prompt asks for
 "What makes this specific angle work" — so the column ended up holding 250-450
 char sentences ("The specific angle works because it connects two major

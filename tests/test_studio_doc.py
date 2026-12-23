@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (c) 2025-2026 ViralMint Contributors
-"""studio_doc — the Smart Video Studio project document.
+"""studio_doc — the Video Studio project document.
 
 Pure module: no DB, no network. Pins the script-packing contract (long
 scripts are re-packed, never truncated) and `validate_doc` against hostile

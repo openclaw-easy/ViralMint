@@ -63,7 +63,7 @@ const SOURCE_RAIL_WIDTH = {
 }
 
 /* ══════════════════════════════════════════════════════════════
-   MAIN COMPONENT: Clip Studio
+   MAIN COMPONENT: the Clipper page
    ══════════════════════════════════════════════════════════════ */
 
 // Below this page width the hero's actions go compact (search → icon,
@@ -209,12 +209,12 @@ export default function ClipStudio() {
         http.get("/api/downloaded", { params: { limit: 200 } }),
         // Filter server-side. Fetching the whole Library and filtering here
         // meant the page showed only the clips that happened to land in the
-        // newest N rows — with enough recent Smart Videos / AI images ahead
+        // newest N rows — with enough recent Video Studio videos / AI images ahead
         // of them, Clipper rendered "No clips yet" while the clips existed.
         // 100 is /api/videos' max limit.
         http.get("/api/videos", { params: { limit: 100, source_type: "clip_extraction" } }),
       ])
-      // Clip Studio is video-only — extract-clips requires a real video file.
+      // The Clipper is video-only — extract-clips requires a real video file.
       // Rows whose video is NOT on disk are split out rather than dropped or
       // shown as ordinary sources: an ordinary card opened a bench whose
       // player, filmstrip and frames all failed with nothing said ("I
@@ -235,7 +235,7 @@ export default function ClipStudio() {
 
       // Don't auto-select — let user choose from filmstrip or sidebar
     } catch (e) {
-      console.error("Failed to load clip studio data:", e)
+      console.error("Failed to load Clipper data:", e)
       showSnackbar("Failed to load clip data", "error")
     } finally {
       setLoading(false)
@@ -248,7 +248,7 @@ export default function ClipStudio() {
     const file = event.target.files?.[0]
     if (!file) return
     event.target.value = ""
-    // Clip Studio is video-only. The file picker's accept= is just a hint and
+    // The Clipper is video-only. The file picker's accept= is just a hint and
     // can be bypassed; guard here so an audio file can't be imported only to
     // silently never appear (it has no video to clip).
     const isVideo = file.type.startsWith("video/") || /\.(mp4|mov|avi|mkv|webm|m4v)$/i.test(file.name)
@@ -817,7 +817,7 @@ export default function ClipStudio() {
 
         {/* ── Left: Source Videos ──────────────────────────────
             Drag its right edge to resize; the width is remembered. It was a
-            fixed 200px while every other column in the app (Smart Video's
+            fixed 200px while every other column in the app (Video Studio's
             media bin and Project panel) gives — so long source titles
             ellipsised with no way out. Same hook, same handle, same
             arrow-key affordance. */}

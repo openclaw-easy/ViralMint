@@ -164,7 +164,7 @@ def ass_filter(ass_path: Path) -> str:
 # style name (a deliberate never-crash default), so a caller that forwards
 # "none" straight through gets fully-burned viral captions instead of a bare
 # clip. Every caller that exposes a "no captions" choice MUST check this
-# BEFORE reaching the ASS builder. Bug: Clip Studio's "none" chip burned
+# BEFORE reaching the ASS builder. Bug: the Clipper's "none" chip burned
 # viral subtitles onto every extracted clip.
 CAPTIONS_OFF = frozenset({"none", "off", "disabled"})
 

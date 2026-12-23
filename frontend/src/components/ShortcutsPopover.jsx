@@ -7,7 +7,7 @@ import KeyboardIcon from "@mui/icons-material/KeyboardOutlined"
 /**
  * The keyboard-shortcut list, as a popover on a small keyboard icon.
  *
- * Clipper's cutting bench had this; the Smart Video Studio — which binds MORE
+ * Clipper's cutting bench had this; the Video Studio — which binds MORE
  * keys (Space, ←/→, S, M, N, Delete, ⌘Z/⇧⌘Z) — had none, and named a handful
  * of them only inside button labels. A shortcut nobody can find is a shortcut
  * nobody has.

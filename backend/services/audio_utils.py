@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (c) 2025-2026 ViralMint Contributors
-"""Small shared audio helpers for the Smart Video Studio's voice takes.
+"""Small shared audio helpers for the Video Studio's voice takes.
 
   * `probe_audio_duration` / `decoded_audio_duration` — how long a take is.
   * `trim_silence_edges_sync` — strip a synthesised take's padded silence.

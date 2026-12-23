@@ -213,7 +213,7 @@ def register(mcp: FastMCP) -> None:
         Uploads the file to the backend, which stores it under the data
         directory, creates a Library row and starts transcription + AI
         insights in the background (job_id in the response). The row can then
-        be used like any download — clips, Smart Video, tools.
+        be used like any download — clips, Video Studio, tools.
 
         Supported: mp4, mov, avi, mkv, webm (video); mp3, wav, m4a, aac, flac
         (audio). Max 2GB; empty files are rejected.

@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (c) 2025-2026 ViralMint Contributors
-"""Generation tools — scripts, Smart Video renders and Motion Graphics.
+"""Generation tools — scripts, Video Studio renders and Motion Graphics.
 
   - Scripts: write or polish a narration script (synchronous, returns text).
-  - Smart Video: a finished mp4 from a script — stock footage matched
+  - Video Studio: a finished mp4 from a script — stock footage matched
     per scene, TTS voiceover, word-by-word captions and background music.
   - Motion Graphics: an AI-written HyperFrames composition, rendered locally.
     Needs the optional HyperFrames engine (Settings → Add-ons).
@@ -165,7 +165,7 @@ def register(mcp: FastMCP) -> None:
     ) -> dict:
         """Render a finished short from a script — stock footage + voice + captions + music.
 
-        The script becomes a Smart Video Studio project (editable afterwards
+        The script becomes a Video Studio project (editable afterwards
         in the app at /stock/p/<project_id>) and renders in one background
         job: the script is split into scenes → one voice take per scene →
         stock clips planned per scene → each scene cut to its take →
@@ -263,7 +263,7 @@ def register(mcp: FastMCP) -> None:
 
         Without `custom_script`, the AI (on the user's configured provider
         key) writes an ORIGINAL script from the source's analysis, then the
-        same pipeline as generate_smart_video renders it — a Smart Video
+        same pipeline as generate_smart_video renders it — a Video Studio
         Studio project, editable afterwards and linked to this source. With
         `custom_script`, that exact narration is rendered.
 

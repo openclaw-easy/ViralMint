@@ -4,7 +4,7 @@
 
 Four ported fixes are locked in here.
 
-1. caption_style="none" burned viral subtitles anyway. Clip Studio offers a
+1. caption_style="none" burned viral subtitles anyway. The Clipper offers a
    "none" chip and even greys out AutoEmoji when it's picked, but nothing
    backend-side treated it as a sentinel: `generate_captions_ass` falls back to
    the "viral" preset for ANY unknown style name (a deliberate never-crash

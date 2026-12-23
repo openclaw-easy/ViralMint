@@ -134,7 +134,7 @@ export default function AssetDrawer({
   }
 
   // "Use as Inspiration" on a downloaded source — the same hand-off the old
-  // page made: Smart Video auto-drafts from `?source=` (useStudioPrefill).
+  // page made: Video Studio auto-drafts from `?source=` (useStudioPrefill).
   // Close first, or the drawer sits over the studio it just navigated to.
   const handleUseAsInspiration = (downloadedId) => {
     onClose?.()

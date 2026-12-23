@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (c) 2025-2026 ViralMint Contributors
-"""VideoProject — a Smart Video Studio project.
+"""VideoProject — a Video Studio project.
 
 The project IS its document: `doc_json` holds the scene list with bound voice
 takes and visuals, validated by services/studio_doc.py and edited only through

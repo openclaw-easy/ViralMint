@@ -25,7 +25,7 @@ import { handoffKey, handoffOps, parseLegacyQuery } from "../utils/studioHandoff
 // Studio Home — recent projects + the start panel.
 // Backed by /api/studio (components/studio/studioApi.js). Route: /stock (the editor is /stock/p/:projectId).
 export default function SmartVideoHome() {
-  useDocumentTitle("Smart Video Studio")
+  useDocumentTitle("Video Studio")
   const navigate = useNavigate()
   const location = useLocation()
   const showSnackbar = useAppStore((s) => s.showSnackbar)
@@ -163,7 +163,7 @@ export default function SmartVideoHome() {
     <Box sx={{ height: "100%", display: "flex", flexDirection: "column", overflow: "hidden" }}>
       <PageHero
         icon={<LibraryAddIcon sx={{ fontSize: 22 }} />}
-        title="Smart Video Studio"
+        title="Video Studio"
         subtitle="Plan every scene, watch every clip, hear every line — then render"
         accentColor="#388e3c"
         actions={

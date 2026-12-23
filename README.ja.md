@@ -10,7 +10,7 @@
 
 ViralMint はフリーソフトウェア（AGPL-3.0）で、透かしなし、月ごとの制限なし、利用データの収集なし。AI 機能には自分のキーを使います。ダウンロード、文字起こし、手動での切り出し、ほとんどのツールにはキーが要りません。
 
-<img src="docs/demo/all-in-one.webp" alt="ViralMint の4つの機能：Clip Studio、Smart Video スタジオ、Motion Graphics、Library" width="900" />
+<img src="docs/demo/all-in-one.webp" alt="ViralMint の4つの機能：Clipper、Video Studio、Motion Graphics、Library" width="900" />
 
 <a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.4.2/ViralMint-1.4.2-mac.dmg"><img src="https://img.shields.io/badge/%E3%83%80%E3%82%A6%E3%83%B3%E3%83%AD%E3%83%BC%E3%83%89-Mac%EF%BC%88Apple%20%E3%82%B7%E3%83%AA%E3%82%B3%E3%83%B3%EF%BC%89%20259%20MB-d9744f?style=for-the-badge&logo=apple&logoColor=white" alt="ダウンロード Mac（Apple シリコン） 259 MB" height="36"></a>
 <a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.4.2/ViralMint-1.4.2-mac-intel.dmg"><img src="https://img.shields.io/badge/%E3%83%80%E3%82%A6%E3%83%B3%E3%83%AD%E3%83%BC%E3%83%89-Mac%EF%BC%88Intel%EF%BC%89%20286%20MB-d9744f?style=for-the-badge&logo=apple&logoColor=white" alt="ダウンロード Mac（Intel） 286 MB" height="36"></a>
@@ -41,9 +41,9 @@ ViralMint はフリーソフトウェア（AGPL-3.0）で、透かしなし、�
 <tr>
 <td width="50%" valign="top">
 
-<a href="docs/screenshots/clipper-bench.webp"><img src="docs/screenshots/clipper-bench.webp" alt="Clip Studio：タイムライン上の長い動画と、印を付けたクリップ" /></a>
+<a href="docs/screenshots/clipper-bench.webp"><img src="docs/screenshots/clipper-bench.webp" alt="Clipper：タイムライン上の長い動画と、印を付けたクリップ" /></a>
 
-### ✂️ Clip Studio
+### ✂️ Clipper
 1本の長い動画を、本物のタイムラインでたくさんのショートに切り分けます。動画のコマの上をドラッグし、各クリップの最初と最後のコマを確認し、文の区切りに合わせるので、言葉の途中から始まりません。手動で印を付けても、タイムコードを貼り付けても、AI に見どころを探させても構いません。AI の選択はレンダリング前に変更できます。
 
 </td>
@@ -59,9 +59,9 @@ ViralMint はフリーソフトウェア（AGPL-3.0）で、透かしなし、�
 <tr>
 <td width="50%" valign="top">
 
-<a href="docs/screenshots/smart-video.webp"><img src="docs/screenshots/smart-video.webp" alt="Smart Video スタジオ：4シーンのプロジェクト。プレビュー、音声、タイムライン付き" /></a>
+<a href="docs/screenshots/video-studio.webp"><img src="docs/screenshots/video-studio.webp" alt="Video Studio：4シーンのプロジェクト。プレビュー、音声、タイムライン付き" /></a>
 
-### 🎬 Smart Video スタジオ
+### 🎬 Video Studio
 台本は、自分で書いても、貼り付けても、テーマから AI に下書きさせてもかまいません。最大40シーンのプロジェクトになり、各シーンの音声を聴き、映像を確認できます。映像はストック素材でも自分のクリップでも使えます。1行を直すと、そのシーンだけ音声を作り直します。あとはプレビューしたとおりに、単語ごとの字幕と音楽付きでレンダリングします。
 
 </td>
@@ -122,7 +122,7 @@ ViralMint はフリーソフトウェア（AGPL-3.0）で、透かしなし、�
 
 <img src="docs/demo/long-video-to-clip.webp" alt="ビフォーアフター：1962年の演説フィルムと、ViralMint が切り出した字幕付き縦型クリップ" width="860" />
 
-<sub>合成イメージではなく v1.4.0 の実際の出力です。Crop ツールで構図を決め、Clip Studio で切り出して字幕を付けました。フィルム：ライス大学でのケネディ大統領、1962年9月12日、NASA、パブリックドメイン。推奨や提携を示すものではありません。</sub>
+<sub>合成イメージではなく v1.4.0 の実際の出力です。Crop ツールで構図を決め、Clipper で切り出して字幕を付けました。フィルム：ライス大学でのケネディ大統領、1962年9月12日、NASA、パブリックドメイン。推奨や提携を示すものではありません。</sub>
 
 ## ✨ ViralMint を選ぶ理由
 
@@ -217,8 +217,8 @@ ViralMint は `http://127.0.0.1:16888/mcp/` で [Model Context Protocol](https:/
 
 - **リサーチ：** 発掘、ブレイクアウト、ニュース、検索需要、キーワード評価
 - **動画の取得：** ダウンロード、インポート、チャンネル
-- **動画の制作：** Smart Video、台本、一括生成、モーショングラフィックス
-- **Clip Studio：** クリップの提案、自動カット、手動カット
+- **動画の制作：** Video Studio、台本、一括生成、モーショングラフィックス
+- **Clipper：** クリップの提案、自動カット、手動カット
 - **編集：** すべての単機能ツール
 - **ジョブ：** `wait_for_job` が完成ファイルのパスを返します
 
@@ -279,7 +279,7 @@ AI プロバイダーと YouTube のキーは、アプリの **Settings** でも
                      │            React 18 + MUI 7 SPA                │
                      │       (served by FastAPI in production)        │
                      │  Chat · Scout · Channels · Library             │
-                     │  Smart Video · Clip Studio · Motion Graphics   │
+                     │  Video Studio · Clipper · Motion Graphics      │
                      │  Tools · MCP · Settings (incl. Messaging)      │
                      └─────────────────┬──────────────────────────────┘
                                        │  HTTP + WebSocket
@@ -292,7 +292,7 @@ AI プロバイダーと YouTube のキーは、アプリの **Settings** でも
                      │                    (+ yt-dlp dynamic search)   │
                      │  Download Agent ── yt-dlp (1,000+ sites)       │
                      │  Analyzer Agent ── Whisper + AI insights       │
-                     │  Smart Video ───── scenes → voice takes →      │
+                     │  Video Studio ──── scenes → voice takes →      │
                      │                    stock/own clips → render    │
                      │  Motion Renderer ─ local HyperFrames engine    │
                      │  Messaging ─────── Telegram · WhatsApp ·       │
@@ -343,8 +343,8 @@ ViralMint/
 │
 ├── frontend/
 │   └── src/
-│       ├── pages/                  # Chat · Scout · Channels · Library · Smart Video ·
-│       │                           #   Clip Studio · Motion Graphics · Tools · MCP · Settings
+│       ├── pages/                  # Chat · Scout · Channels · Library · Video Studio ·
+│       │                           #   Clipper · Motion Graphics · Tools · MCP · Settings
 │       ├── components/             # Reusable UI (chat, settings, videos, …)
 │       ├── hooks/                  # WebSocket, settings, jobs, source video
 │       └── store/                  # Zustand global state

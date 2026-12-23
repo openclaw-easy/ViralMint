@@ -93,7 +93,7 @@ async def tts_preview(body: _PreviewBody):
             )
         else:
             from backend.services import openai_tts_service
-            # Same key the Smart Video pipeline reads for this provider
+            # Same key the Video Studio pipeline reads for this provider
             # (generator._generate_voice) — one answer to "where does the
             # OpenAI TTS key come from", not two.
             api_key = settings.OPENAI_API_KEY

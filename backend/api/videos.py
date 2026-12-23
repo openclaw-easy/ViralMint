@@ -31,8 +31,8 @@ async def list_videos(
 ):
     """List generated videos with optional status / source_type filters.
 
-    `source_type` filters server-side (e.g. "clip_extraction" for Clip
-    Studio). Clip Studio used to pull an unfiltered page of 100 and filter in
+    `source_type` filters server-side (e.g. "clip_extraction" for the
+    Clipper). The Clipper used to pull an unfiltered page of 100 and filter in
     the browser, so a library with enough recent non-clip rows rendered
     "No clips yet" over a library full of clips.
     """
@@ -48,7 +48,7 @@ async def list_videos(
     # every page load — so a file briefly unreachable (a sync client mid-move,
     # a permissions blip, a path the user renamed back an hour later) cost the
     # user the row for good, and any caller that merely LISTED videos (the
-    # Library, Clip Studio, an MCP agent) did the deleting. Deleting stays an
+    # Library, the Clipper, an MCP agent) did the deleting. Deleting stays an
     # explicit act: DELETE /api/videos/{id}.
     #
     # To keep pages full and `total` honest, liveness is decided over the
@@ -159,7 +159,7 @@ async def get_video(video_id: str, db: AsyncSession = Depends(get_db)):
         "has_landscape": bool(v.video_path_landscape),
         "source_type": v.source_type,
         "source_downloaded_video_id": v.source_downloaded_video_id,
-        # The Smart Video Studio project this render came from — "Edit in studio".
+        # The Video Studio project this render came from — "Edit in studio".
         "project_id": v.project_id,
         "clip_start_seconds": v.clip_start_seconds,
         "clip_end_seconds": v.clip_end_seconds,

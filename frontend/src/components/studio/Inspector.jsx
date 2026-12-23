@@ -636,7 +636,7 @@ function ProjectTab({
   )
 }
 
-// Finishing steps applied at render, the same ones every Smart Video render
+// Finishing steps applied at render, the same ones every Video Studio render
 // uses. Each follows Settings unless this project chooses.
 const FINISHING = [
   { key: "auto_zoom", label: "Auto-zoom on key words" },

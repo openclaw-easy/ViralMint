@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (c) 2025-2026 ViralMint Contributors
-"""Edit a Smart Video project from a sentence (the editor, MCP).
+"""Edit a Video Studio project from a sentence (the editor, MCP).
 
 "Make the hook stronger" or "use drone footage for the city scenes" shouldn't
 mean a whole new video. This module turns one instruction into the editor's

@@ -149,7 +149,7 @@ class Settings(BaseSettings):
     def TMP_DIR(self) -> Path:
         return self.STORAGE_ROOT / "tmp"
 
-    # Smart Video Studio: projects/<id>/ (the files a project owns) and
+    # Video Studio: projects/<id>/ (the files a project owns) and
     # cache/voice/ (voice takes, shared across projects) + cache/preview/
     # (small stock previews). Swept by services/studio_cache.py.
     @property

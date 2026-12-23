@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (c) 2025-2026 ViralMint Contributors
-"""Stock footage for the Smart Video Studio — search, plan, normalise.
+"""Stock footage for the Video Studio — search, plan, normalise.
 
   * `search_videos` / `search_pixabay_videos` — one provider's candidates,
     each with a quality score, a small preview file and an HD download file,

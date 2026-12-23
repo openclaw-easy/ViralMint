@@ -215,10 +215,13 @@ class TestSettings:
         body = client.get("/api/settings").text
         assert "sk-secret-value" not in body
 
-    def test_health_reports_the_local_toolchain(self, client):
+    def test_health_reports_the_local_toolchain(self, client, monkeypatch):
+        """The yt-dlp shown is the package downloads use: the packaged app has no command."""
+        import yt_dlp.version
+        monkeypatch.setenv("PATH", "/nowhere")
         r = client.get("/api/settings/health")
         assert r.status_code == 200
-        assert isinstance(r.json(), dict)
+        assert r.json()["ytdlp"] == {"status": "ok", "version": yt_dlp.version.__version__}
 
     def test_a_partial_update_leaves_other_fields_alone(self, client):
         client.post("/api/settings", json={"music_genre": "lofi"})
@@ -413,7 +416,7 @@ class TestGenerate:
                                                   "/api/media/b.png"]})
         assert r.status_code == 200, r.text
         coro = dispatch.call_args.args[0]
-        # A script request is a Smart Video Studio project; the images ride
+        # A script request is a Video Studio project; the images ride
         # in the request the job prepares the project from.
         assert coro.cr_code.co_name == "run_studio_from_legacy"
         assert coro.cr_frame.f_locals["request"]["user_images"] == [

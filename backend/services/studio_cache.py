@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (c) 2025-2026 ViralMint Contributors
-"""Smart Video Studio — cache retention.
+"""Video Studio — cache retention.
 
 What the sweep removes (once per boot — there is no scheduler here, and the
 leftovers it cleans mostly exist because a process died), and why each rule is

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (c) 2025-2026 ViralMint Contributors
-"""Smart Video Studio — render v2.
+"""Video Studio — render v2.
 
 Renders EXACTLY what is in the project. Nothing is re-planned, re-searched or
 re-voiced except where the project itself says "at render":
@@ -848,7 +848,7 @@ async def source_lineage(source_id: str | None) -> dict:
 
 async def _metadata(script: str, niche: str, user_settings) -> dict:
     """YouTube + TikTok titles/descriptions from the user's AI key — the same
-    writer the one-shot Smart Video uses. Empty pieces when there is no key or
+    writer the one-shot Video Studio uses. Empty pieces when there is no key or
     the call fails: metadata is a convenience, never a failed render."""
     try:
         from backend.agents.generator import GeneratorAgent

@@ -143,7 +143,7 @@ async def test_concurrent_transcriptions_serialize(fake_whisper, monkeypatch):
 
 @pytest.mark.asyncio
 async def test_short_audio_bypasses_the_gate(fake_whisper, monkeypatch):
-    """MONEY-PATH GUARD: short interactive transcriptions (Smart Video / brainrot caption
+    """MONEY-PATH GUARD: short interactive transcriptions (Video Studio / brainrot caption
     timing on ~1-min TTS audio) must NEVER queue behind a long batch
     transcription. Audio under _SERIALIZE_MIN_SECONDS runs concurrently —
     the pre-review gate was unconditional and would have stalled paid

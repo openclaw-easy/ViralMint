@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (c) 2025-2026 ViralMint Contributors
-"""Smart Video Studio — the `POST /api/generate/stock` adapter.
+"""Video Studio — the `POST /api/generate/stock` adapter.
 
 Every caller of the one-shot endpoint (MCP's `generate_smart_video`, scripts,
 older bookmarks) keeps its request and its `{job_id}` answer. Underneath, the

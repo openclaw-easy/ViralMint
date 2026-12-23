@@ -417,7 +417,7 @@ class TestRun:
     @pytest.mark.asyncio
     @pytest.mark.parametrize("kwargs", [{}, {"user_images": ["/api/media/a.png"], "start_image": "/tmp/s.png"}])
     async def test_a_script_renders_as_a_studio_project(self, kwargs):
-        """Quick Smart Video, batch, /videos/generate, chat and MCP all reach
+        """Quick Video, batch, /videos/generate, chat and MCP all reach
         here: after the script is written, the render is a Studio project."""
         factory, _ = _session_cm([_result_scalar_one(None)])
         script = "A script written for the studio path, long enough to pass."

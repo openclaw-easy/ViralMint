@@ -3,7 +3,7 @@
 import { Box, ButtonBase, Tooltip } from "@mui/material"
 import { CAPTION_STYLES } from "./captionOptions"
 
-// Caption style picker — inline pills for a narrow rail (the Smart Video
+// Caption style picker — inline pills for a narrow rail (the Video Studio
 // Studio's Project panel). Each label carries the style's own face and text
 // colour over a dark chip, with the highlight colour as the rule underneath,
 // so the colour — the thing you actually pick on — is visible before you pick.

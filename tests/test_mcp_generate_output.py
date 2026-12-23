@@ -119,7 +119,7 @@ async def test_split_scenes_sends_no_mode(mcp, calls):
                          {"json": {"script": "a b c", "aspect_ratio": "9:16", "source_id": "dv1"}})
 
 
-# ── Smart Video ──────────────────────────────────────────────────────────────
+# ── Video Studio ──────────────────────────────────────────────────────────────
 
 async def test_generate_smart_video_body_matches_stock_request(mcp, calls, tmp_path):
     img = tmp_path / "a.png"

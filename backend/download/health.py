@@ -44,6 +44,19 @@ _last_update_attempt = 0.0
 _UPDATE_COOLDOWN = 3600  # Don't try updating more than once per hour
 
 
+def loaded_ytdlp_version() -> str | None:
+    """The version of the yt-dlp package downloads run on, or None without one.
+
+    Not the `yt-dlp` command: the packaged app has none, and one on PATH may be
+    another version.
+    """
+    try:
+        from yt_dlp.version import __version__
+    except ImportError:
+        return None
+    return __version__
+
+
 def check_ytdlp_version():
     """Log a warning if yt-dlp is more than 30 days old. Auto-update if stale."""
     import importlib.metadata

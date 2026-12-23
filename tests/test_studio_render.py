@@ -77,7 +77,7 @@ def env(monkeypatch, tmp_path, media):
     state = {"runners": [], "sent": [], "warnings": [], "downloads": [], "dead": set(), "search": [],
              "slow": {}, "cancelled": []}
     monkeypatch.setattr(vts, "cache_dir", lambda: tmp_path / "voice")
-    # The Smart Video runners live in backend.core.tasks.studio; both dispatchers are captured.
+    # The Video Studio runners live in backend.core.tasks.studio; both dispatchers are captured.
     monkeypatch.setattr(task_runner, "dispatch", state["runners"].append)
     monkeypatch.setattr(task_runner, "dispatch_light", state["runners"].append)
 

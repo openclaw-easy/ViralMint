@@ -301,7 +301,6 @@ async def test_cookie(body: dict):
 async def get_health():
     """Return system health status."""
     import shutil
-    import subprocess
 
     health = {}
 
@@ -335,12 +334,10 @@ async def get_health():
     has_ffmpeg = bool(shutil.which("ffmpeg") and shutil.which("ffprobe"))
     health["ffmpeg"] = {"status": "ok" if has_ffmpeg else "not_found"}
 
-    # yt-dlp
-    try:
-        r = subprocess.run(["yt-dlp", "--version"], capture_output=True, text=True, timeout=5)
-        health["ytdlp"] = {"status": "ok", "version": r.stdout.strip()}
-    except Exception:
-        health["ytdlp"] = {"status": "not_found"}
+    # yt-dlp: the package downloads run on
+    from backend.download.health import loaded_ytdlp_version
+    ytdlp = loaded_ytdlp_version()
+    health["ytdlp"] = {"status": "ok", "version": ytdlp} if ytdlp else {"status": "not_found"}
 
     # AI provider configured (BYOK)
     has_ai_key = bool(

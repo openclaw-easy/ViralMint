@@ -35,7 +35,7 @@ def register(mcp: FastMCP) -> None:
     @mcp.resource(
         "viralmint://recent_videos",
         name="Recent generated videos",
-        description="Last 10 generated videos (Smart / AI / clip-extraction), JSON.",
+        description="Last 10 generated videos (Video Studio / AI / clip-extraction), JSON.",
         mime_type="application/json",
     )
     async def recent_videos_resource() -> str:
