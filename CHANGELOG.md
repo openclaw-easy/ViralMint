@@ -18,6 +18,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   in about a second instead of after a long wait.
 
 ### Fixed
+- **`python run.py` no longer refuses to start without ImageMagick.** Nothing
+  in ViralMint has used it for a long time, and the README never listed it, so
+  a fresh install from source could stop at the first command. It now looks for
+  FFmpeg, which cutting, captions and renders do need, and says how to install
+  it if it is missing. Settings → System Health shows FFmpeg instead too.
+- **The app and the docs no longer promise what isn't there.** Reframe fits the
+  picture over a blurred background; its card said "face-tracking". Downloads
+  cover 1,000+ sites (it said 1,800+) and the free voices are 300+ (it said
+  400+), counted from yt-dlp's and Microsoft's current lists. The chat page no
+  longer offers to "publish everywhere".
 - **A download carries only its own site's sign-in, and your browser
   cookies are no longer left on disk in plain text.** Every download, link
   lookup and Scout search used to read the cookies of every site you are

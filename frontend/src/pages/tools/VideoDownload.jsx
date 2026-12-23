@@ -204,7 +204,7 @@ export default function VideoDownload() {
       <PageHero
         icon={<DownloadForOfflineOutlinedIcon />}
         title="Video Download"
-        subtitle="Paste a link — download from YouTube, TikTok, Bilibili, X and 1,800+ more sites. Runs locally, no watermark."
+        subtitle="Paste a link — download from YouTube, TikTok, Bilibili, X and 1,000+ more sites. Runs locally, no watermark."
         backTo="/tools"
       />
 

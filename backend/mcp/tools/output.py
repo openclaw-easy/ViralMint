@@ -228,9 +228,8 @@ def register(mcp: FastMCP) -> None:
                 set → min must be < max (400 otherwise).
             remove_silence: Strip silent gaps + filler words before
                 captioning.
-            force_vertical: False (default) keeps the source aspect. True
-                converts landscape to 9:16 (face-tracking crop or blur fill,
-                per the user's auto-reframe setting).
+            force_vertical: Changes nothing in this build. Clips from a
+                landscape source are always 9:16 over a blurred copy of it.
             user_query: What to look for. Treated as a filter: if nothing in
                 the transcript matches, no clips are cut.
             target_platform: "tiktok" / "youtube_shorts" / "reels" /
@@ -316,8 +315,8 @@ def register(mcp: FastMCP) -> None:
                 word timings, so the transcript is still loaded).
             force_retranscribe: Re-run Whisper even if cached.
             remove_silence: Strip silent gaps + filler words from each clip.
-            force_vertical: False keeps the source aspect; True converts
-                landscape to 9:16.
+            force_vertical: Changes nothing in this build; see
+                extract_viral_clips.
 
         Returns:
             {"job_id": str}. Pair with wait_for_job, then

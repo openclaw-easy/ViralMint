@@ -70,9 +70,9 @@ def normalize_base_url(raw: Optional[str]) -> str:
         )
     return url.rstrip("/")
 
-# OpenRouter's optional analytics headers — show up on the public model
-# leaderboard at openrouter.ai/rankings. Harmless to send; helps us
-# track how much OSS-variant traffic flows through the gateway.
+# OpenRouter's optional app-name headers: they name the app on the public
+# rankings at openrouter.ai/rankings. The same two values for everyone, and
+# nothing about the user; they go to OpenRouter only.
 _OPENROUTER_HEADERS = {
     "HTTP-Referer": "https://github.com/openclaw-easy/ViralMint",
     "X-Title": "ViralMint (OSS)",

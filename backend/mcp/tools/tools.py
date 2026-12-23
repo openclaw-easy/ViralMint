@@ -282,7 +282,7 @@ def register(mcp: FastMCP) -> None:
 
         Args:
             text: Script to voice, 1-10,000 characters.
-            provider: "edge_tts" (default — free, local, 300+ voices in 100+
+            provider: "edge_tts" (default — free, local, 300+ voices in 70+
                 languages) or "openai_tts" (runs on the user's OpenAI key;
                 without one it falls back to Edge TTS and warns).
             voice_id: Voice for the chosen provider — an Edge id like

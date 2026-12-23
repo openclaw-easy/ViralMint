@@ -1,25 +1,27 @@
 # Desktop packaging (contributor-only)
 
 This folder contains the PyInstaller spec, build script, and macOS code-signing
-assets used to **build a packaged ViralMint app from this OSS source**. It
-exists so contributors can smoke-test their changes inside an actual `.app`
-bundle before opening a PR — not as the user-facing install path.
+assets that **build the ViralMint desktop app from this source**. The installers on
+the [Releases page](https://github.com/openclaw-easy/ViralMint/releases) are built
+with it, and contributors use it to test a change inside a real app before opening
+a PR.
 
-> **End users should follow the main [README](../README.md): `pip install -r requirements.txt && python run.py`.** Prebuilt desktop installers (with extra paid features like the Tools page, AI Music tab, and Visual Style preset) are sold separately at [viralmint.net](https://viralmint.net).
+> **Only want to use ViralMint?** Download a free installer from the [Releases page](https://github.com/openclaw-easy/ViralMint/releases), or run it from source as the main [README](../README.md#-quick-start) shows. You don't need this folder.
 
 ## What you get
 
-A single-binary headless app that:
+One app with a system-tray icon that:
 
-- Starts the FastAPI backend on `127.0.0.1:16888`.
-- Opens your default browser at that URL once the port is up.
+- Starts the FastAPI backend on `127.0.0.1:16888`, and starts it again if it stops unexpectedly.
+- Opens your default browser at that URL once the backend is ready. The browser is the interface.
+- Puts Start, Stop, Restart, Open and Quit in the tray menu.
 - Writes user data (`viralmint.db`, `storage/`, `logs/`, `.env`) under `~/ViralMint/` (override with `VIRALMINT_DATA_DIR`).
-- Has no system tray, no animated UI, no auto-update — the browser is the UI.
+- Does not update itself. Download the new version from the Releases page.
 
 ## Prerequisites
 
 - macOS 12+ (or Linux x86_64, or Windows 10+ with MSYS-style bash)
-- Python 3.11+ in a venv at the repo root (`python -m venv venv`)
+- Python 3.11 or 3.12 in a venv at the repo root (`python -m venv venv`)
 - Node 18+
 - `npm`, `bash`, `unzip`
 - macOS only: Xcode Command Line Tools (for `codesign`, `iconutil`, `hdiutil`, `sips`)
@@ -72,7 +74,7 @@ If that works, mount the DMG (`open desktop/release/ViralMint-*.dmg`) and drag t
 
 When something is wrong, two places to look:
 
-- `~/ViralMint/logs/app.log` — startup banner + uvicorn-launch errors.
+- `~/ViralMint/logs/launcher-backend.log` — the backend's output, including startup errors.
 - macOS unified log: `log show --predicate 'processImagePath CONTAINS "ViralMint"' --last 5m`.
 
 ## Code signing & notarization (optional)
@@ -91,9 +93,10 @@ Notarization is a separate Apple service call and adds 5–30 min to the build; 
 
 ## What this packaging does NOT include
 
-- **System-tray launcher.** The OSS bundle is headless — backend + browser. The paid desktop installer at viralmint.net wraps this with a tray launcher, auto-update, and signed binaries.
+- **Signed installers.** The release builds are not signed with a paid certificate, so macOS and Windows warn on first launch. To sign your own build, see the section above.
+- **Automatic updates of the app.**
 - **Auto-update of the bundled `yt-dlp`.** PyInstaller bundles aren't pip-managed; the in-app updater is disabled in frozen mode (see `backend/download/health.py`). Re-build to refresh.
-- **Whisper model bundling.** First transcription downloads the chosen model into `~/ViralMint/whisper-cache/`.
+- **Whisper model bundling.** The first transcription downloads the chosen model into the Hugging Face cache (`~/.cache/huggingface/`, or `HF_HOME`).
 - **Windows MSI / Linux .deb / Linux AppImage.** The script produces a `.zip` or `.tar.gz` on those platforms — runnable, but not a polished installer. Add WiX/AppImage steps if you want them.
 
 ## Layout
@@ -113,4 +116,4 @@ desktop/
     └── viralmint.spec              # PyInstaller spec — single-bundle layout
 ```
 
-The PyInstaller entry is `desktop_app.py` at the repo root, not `run.py` — `run.py` is the dev-mode entry that builds the frontend on the fly and assumes Python + Node are installed.
+The PyInstaller entry is `launcher.py` at the repo root, not `run.py` — `run.py` is the dev-mode entry that builds the frontend on the fly and assumes Python + Node are installed.

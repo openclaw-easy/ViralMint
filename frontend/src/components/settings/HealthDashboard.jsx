@@ -66,7 +66,7 @@ export default function HealthDashboard() {
       description: "Downloads and transcription",
       extra: stuck ? `${stuck} stuck — restart ViralMint to free ${stuck === 1 ? "it" : "them"}` : null,
     }] : []),
-    { label: "ImageMagick", key: "imagemagick", description: "Required for caption rendering" },
+    { label: "FFmpeg", key: "ffmpeg", description: "Cutting, captions and renders" },
     { label: "yt-dlp", key: "ytdlp", description: "Video downloader", extra: health.ytdlp?.version ? `v${health.ytdlp.version}` : null },
     { label: "Douyin Cookie", key: "douyin_cookie", description: "Douyin scouting access", extra: health.douyin_cookie?.age_days != null ? `${health.douyin_cookie.age_days}d old` : null },
     { label: "TikTok Cookie", key: "tiktok_cookie", description: "TikTok scouting access", extra: health.tiktok_cookie?.age_days != null ? `${health.tiktok_cookie.age_days}d old` : null },

@@ -5,7 +5,7 @@
 [project]
 name = "viralmint"
 version = "1.4.0"
-description = "Open-source video pipeline (clipper, AI video & more) — scout trends, clip long videos, generate captioned shorts, design motion graphics. Local-first, BYOK."
+description = "Open-source, all-in-one video pipeline: scout trends, download, clip long videos, turn scripts into captioned videos, design motion graphics, 22 editing tools, MCP server. Local-first, BYOK."
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "AGPL-3.0-only" }

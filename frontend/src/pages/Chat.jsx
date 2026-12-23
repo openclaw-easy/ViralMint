@@ -370,7 +370,7 @@ export default function Chat() {
                 variant="body1"
                 sx={{ color: "text.secondary", mb: 5, maxWidth: 440, mx: "auto", lineHeight: 1.6, textAlign: "center" }}
               >
-                Your AI content strategy assistant. Scout trending videos, generate originals, and publish everywhere.
+                Your AI content strategy assistant. Scout trending videos, cut clips and make originals.
               </Typography>
 
               {suggestions.length > 0 && (

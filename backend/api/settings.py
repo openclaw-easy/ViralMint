@@ -331,11 +331,9 @@ async def get_health():
         health["douyin_cookie"] = {"status": "not_configured"}
         health["tiktok_cookie"] = {"status": "not_configured"}
 
-    # ImageMagick
-    if shutil.which("magick") or shutil.which("convert"):
-        health["imagemagick"] = {"status": "ok"}
-    else:
-        health["imagemagick"] = {"status": "not_found"}
+    # FFmpeg: every cut, caption, transcript and render runs ffmpeg and ffprobe
+    has_ffmpeg = bool(shutil.which("ffmpeg") and shutil.which("ffprobe"))
+    health["ffmpeg"] = {"status": "ok" if has_ffmpeg else "not_found"}
 
     # yt-dlp
     try:

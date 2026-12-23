@@ -6,13 +6,11 @@
 
 ### The open-source, all-in-one video pipeline that runs on your own computer
 
-Find trending videos, download from 1,800+ sites, cut long videos into captioned shorts, turn a script into a finished video, design motion graphics, and edit with 22 built-in tools. Work in the app, by chat, or from Claude Code, Codex and Cursor.
+Find trending videos, download from 1,000+ sites, cut long videos into captioned shorts, turn a script into a finished video, design motion graphics, and edit with 22 built-in tools. Work in the app, by chat, or from Claude Code, Codex and Cursor.
 
 ViralMint is free software (AGPL-3.0): no watermark, no monthly limit, no telemetry. AI features run on your own key. Downloading, transcribing, cutting by hand and most of the tools need none.
 
-<img src="docs/demo/long-video-to-clip.webp" alt="Before and after: a 1962 film of a speech, and the upright captioned clip ViralMint cut from it" width="860" />
-
-<sub>One example, a clip from a long video. Real output of v1.4.0, not a mock-up: framed with the Crop tool, then cut and captioned in Clip Studio. Film: President Kennedy at Rice University, 12 September 1962, NASA, public domain. No endorsement implied.</sub>
+<img src="docs/demo/all-in-one.webp" alt="Four parts of ViralMint: Clip Studio, Smart Video Studio, Motion Graphics and the Library" width="900" />
 
 <a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.4.1/ViralMint-1.4.1-mac.dmg"><img src="https://img.shields.io/badge/Download%20for-Mac%20%28Apple%20chip%29%20259%20MB-d9744f?style=for-the-badge&logo=apple&logoColor=white" alt="Download for Mac (Apple chip) 259 MB" height="36"></a>
 <a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.4.1/ViralMint-1.4.1-mac-intel.dmg"><img src="https://img.shields.io/badge/Download%20for-Mac%20%28Intel%29%20286%20MB-d9744f?style=for-the-badge&logo=apple&logoColor=white" alt="Download for Mac (Intel) 286 MB" height="36"></a>
@@ -29,7 +27,7 @@ ViralMint is free software (AGPL-3.0): no watermark, no monthly limit, no teleme
 [![openclaw-easy/ViralMint MCP server](https://glama.ai/mcp/servers/openclaw-easy/ViralMint/badges/score.svg)](https://glama.ai/mcp/servers/openclaw-easy/ViralMint)
 [![ViralMint on AlternativeTo](https://img.shields.io/badge/AlternativeTo-ViralMint-lightgrey?style=flat-square)](https://alternativeto.net/software/viralmint/about/)
 
-[Quick Start](#-quick-start) • [Features](#-features) • [What works without keys](#-what-works-without-api-keys) • [Use it from Claude Code](#-use-it-from-claude-code-codex-or-cursor-mcp) • [Contributing](CONTRIBUTING.md)
+[Features](#-features) • [What works without keys](#-what-works-without-api-keys) • [Quick Start](#-quick-start) • [Use it from Claude Code](#-use-it-from-claude-code-codex-or-cursor-mcp) • [Two editions](#two-editions) • [Contributing](CONTRIBUTING.md)
 
 **English** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
@@ -37,7 +35,124 @@ ViralMint is free software (AGPL-3.0): no watermark, no monthly limit, no teleme
 
 **The installers are not signed**, so your computer will warn you the first time. On a Mac, open ViralMint once, then go to System Settings → Privacy & Security and click **Open Anyway** ([Apple's steps](https://support.apple.com/en-us/102445)). On Windows, click **More info** → **Run anyway**.
 
-### Or let your coding agent install it from source
+## 🎯 Features
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+<a href="docs/screenshots/clipper-bench.webp"><img src="docs/screenshots/clipper-bench.webp" alt="Clip Studio: a long video on the timeline with clips marked on it" /></a>
+
+### ✂️ Clip Studio
+Cut one long video into many shorts on a real timeline. Drag across the video's own frames, see the first and last frame of each cut, and snap to sentence boundaries so no clip opens mid-word. Mark clips by hand, paste timecodes, or ask the AI for the best moments and change its picks before anything renders.
+
+</td>
+<td width="50%" valign="top">
+
+<a href="docs/screenshots/auto-cut.webp"><img src="docs/screenshots/auto-cut.webp" alt="The Auto-cut dialog, which says how many clips it will make" /></a>
+
+### ⚡ Auto-cut
+Skip the review: the AI picks the moments, scores them on hook, flow, value and trend fit, and cuts them in one press. It tells you how many clips to expect first. Captions and silence removal are switches in the same window. Clips from a landscape video come out as 9:16 over a blurred background.
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+<a href="docs/screenshots/smart-video.webp"><img src="docs/screenshots/smart-video.webp" alt="Smart Video Studio: a four-scene project with preview, voices and timeline" /></a>
+
+### 🎬 Smart Video Studio
+Write or paste a script, or let your AI draft one from a topic. It becomes a project of up to 40 scenes, each with a voice take you can play and a clip you can watch: stock footage or your own. Change a line and only that scene is voiced again. Then render what you previewed, with word-by-word captions and music.
+
+</td>
+<td width="50%" valign="top">
+
+<a href="docs/screenshots/motion-graphics.webp"><img src="docs/screenshots/motion-graphics.webp" alt="Motion Graphics: an animated title card open in the studio" /></a>
+
+### 🎞️ Motion Graphics
+Animated titles, stat cards, lower thirds and product showcases, with no footage at all. Describe what you want and the AI writes the animation. Refine it on a timeline with layers and an inspector, then render it on your own computer. The engine installs on demand.
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+<a href="docs/screenshots/tools.webp"><img src="docs/screenshots/tools.webp" alt="The Tools page" /></a>
+
+### 🧰 22 built-in tools
+Captions, reframe, crop, compress, GIF, speed, trim, merge, watermark, subtitles, voice-over, silence removal, audio clean-up, auto-zoom and music visualizer, plus AI helpers: translate and dub, metadata, hook analysis and auto-chapters. Most run on your computer with no API key.
+
+</td>
+<td width="50%" valign="top">
+
+<a href="docs/screenshots/library.webp"><img src="docs/screenshots/library.webp" alt="The Library with videos, clips, audio and subtitles" /></a>
+
+### 🗂️ Library
+Everything you downloaded, imported or made, in one place. Tabs say what a file is, chips say where it came from, and **By source** shows a video next to everything you made from it.
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+<a href="docs/screenshots/chat.webp"><img src="docs/screenshots/chat.webp" alt="The chat page" /></a>
+
+### 💬 Chat
+Say *"scout cooking videos"* or paste a link, and the chat runs the job and reports back in the same thread. It knows what you have downloaded, clipped and made, and suggests the next step. Needs an AI key or a local model.
+
+</td>
+<td width="50%" valign="top">
+
+<a href="docs/screenshots/messaging.webp"><img src="docs/screenshots/messaging.webp" alt="Messaging settings: Telegram, WhatsApp, Discord and Slack" /></a>
+
+### 📲 Messaging
+The same chat on your phone through **Telegram, WhatsApp, Discord or Slack**. A one-time pairing code makes the bot answer only you, and it tells you when a job is done.
+
+</td>
+</tr>
+</table>
+
+**🔍 Scout.** Find trending videos on **YouTube, TikTok and Douyin**, with AI virality scores, Google Trends demand, view velocity, and outliers that beat their channel's usual views 3 to 20 times over.
+
+**⬇️ Downloader.** YouTube, TikTok, Bilibili, Instagram, X, SoundCloud, Vimeo and **1,000+ other sites** through yt-dlp. Pick the quality, format, subtitles and cover art. A download that fails says why, and Cancel really stops it.
+
+**🧠 Analyze.** Whisper transcribes on your computer. Your AI then explains the hook, structure, tone and weak spots, segment by segment, and suggests titles.
+
+### From a long video to a clip
+
+<img src="docs/demo/long-video-to-clip.webp" alt="Before and after: a 1962 film of a speech, and the upright captioned clip ViralMint cut from it" width="860" />
+
+<sub>Real output of v1.4.0, not a mock-up: framed with the Crop tool, then cut and captioned in Clip Studio. Film: President Kennedy at Rice University, 12 September 1962, NASA, public domain. No endorsement implied.</sub>
+
+## ✨ Why ViralMint
+
+|   |   |
+|---|---|
+| 🔒 **Local first** | Your videos, transcripts and projects stay on your computer, and so do cutting, captions, transcription and rendering. An AI feature sends what it needs straight to the provider you chose. The free voices send the line to be spoken to Microsoft's Edge service. |
+| 🔑 **Your keys, no middleman** | Use Anthropic, OpenAI, OpenRouter, or any OpenAI-compatible server such as Ollama, LM Studio or vLLM. Keys are encrypted on your disk, and there is no ViralMint server in between. |
+| 🧩 **Made for AI agents** | A built-in MCP server gives Claude Code, Codex, Cursor and others 69 tools: scout, download, clip, make, edit and wait for the result. |
+| 🧪 **Tested and open** | Over 5,000 automated tests run on every change. Fork it, change it, build a business on it: AGPL-3.0. |
+
+## 🆓 What works without API keys
+
+| Feature | Powered by | Cost |
+|:--------|:-----------|:-----|
+| Video downloads from 1,000+ sites | yt-dlp | $0 |
+| Transcription | Whisper, on your computer (downloads its model once) | $0 |
+| Voice-over (300+ voices, 70+ languages) | Edge TTS, over the internet | $0 |
+| Cutting clips by hand | FFmpeg | $0 |
+| Word-by-word animated captions | FFmpeg | $0 |
+| Background music and sound effects | Your own music folder, built-in effects | $0 |
+| Reframe, crop, compress, GIF, speed, trim, watermark, merge, auto-zoom, music visualizer, subtitles… | FFmpeg and Whisper | $0 |
+| Motion graphics written by your coding agent | HyperFrames, on your computer | $0 |
+
+YouTube scouting and stock footage need a free key, and TikTok and Douyin scouting need a TikHub key. The links are under [Bring your own keys](#-bring-your-own-keys-byok).
+
+## 🚀 Quick Start
+
+**The easy way:** use a download button at the top of this page. Every version is on the [Releases page](https://github.com/openclaw-easy/ViralMint/releases).
+
+### Let your coding agent install it from source
 
 Paste this into Claude Code, Codex or another agent that can run commands:
 
@@ -53,8 +168,88 @@ Install ViralMint from https://github.com/openclaw-easy/ViralMint on this comput
 4. Tell me to open the MCP page in ViralMint and give you the one-line command it shows,
    so you can connect to it.
 
-Don't ask for API keys in this chat. I add them myself under Settings.
+Don't ask for API keys in this chat. I add them myself, in Settings or in .env.
 ```
+
+### Install it from source yourself
+
+| Tool | macOS | Linux | Windows |
+|:-----|:-----|:------|:--------|
+| **Python 3.11 or 3.12** | `brew install python@3.12` | `apt install python3.12 python3.12-venv` | 3.12 from [python.org](https://www.python.org/downloads/windows/) |
+| **Node.js 18+** | `brew install node` | `apt install nodejs npm` | [nodejs.org](https://nodejs.org/) |
+| **FFmpeg** | `brew install ffmpeg` | `apt install ffmpeg` | [ffmpeg.org](https://ffmpeg.org/download.html) |
+
+```bash
+git clone https://github.com/openclaw-easy/ViralMint.git
+cd ViralMint
+
+python3.12 -m venv venv && source venv/bin/activate   # Windows: py -3.12 -m venv venv, then venv\Scripts\activate
+pip install -r requirements.txt
+
+cp .env.example .env                                  # optional — AI and YouTube keys can also be set in the UI
+python run.py
+```
+
+The first run installs the frontend's packages, builds the interface, starts the app and opens your browser at **http://localhost:16888**.
+
+**To use AI features,** open **Settings → AI Provider** and paste an Anthropic, OpenAI or OpenRouter key. One OpenRouter key covers 300+ models. For your own server, pick **OpenAI-compatible** and enter its address (for Ollama, `http://localhost:11434/v1`) and a model name. Local servers need no key.
+
+### Build a desktop app from source (optional)
+
+Prefer a clickable app to a terminal command? A self-contained PyInstaller pipeline builds a macOS `.dmg`, Linux `.tar.gz`, or Windows `.zip` from this source — your browser is still the UI.
+
+```bash
+PYTHON_BIN=./venv/bin/python VIRALMINT_VERSION=0.1.0-dev \
+  bash desktop/scripts/build-app.sh
+```
+
+Output lands in `desktop/release/`. First build takes ~10–15 min (most of that is PyInstaller). Skip flags, signing/notarization env vars, and the smoke-test recipe are in **[`desktop/README.md`](desktop/README.md)**.
+
+## 🧩 Use it from Claude Code, Codex or Cursor (MCP)
+
+ViralMint serves the [Model Context Protocol](https://modelcontextprotocol.io) at `http://127.0.0.1:16888/mcp/`, so an AI agent can run the whole pipeline in plain language — *"find a breakout in home espresso, analyze it, and make me an original 45-second Short"*.
+
+1. Start ViralMint and open **MCP** in the sidebar.
+2. Pick your client (Claude Code, Claude Desktop, Codex, Cursor, Windsurf, Gemini CLI) and paste the snippet it shows. For Claude Code that's one `claude mcp add` line.
+3. Click **Test connection** — it runs the same handshake your client will.
+
+The **69 tools** cover:
+
+- **Research:** scout, breakouts, news, search demand, keyword scoring
+- **Getting videos:** download, import, channels
+- **Making videos:** Smart Video, scripts, batch, motion graphics
+- **Clip Studio:** suggest clips, auto-cut, cut by hand
+- **Editing:** every single-purpose tool
+- **Jobs:** `wait_for_job` returns the finished file's path
+
+Six built-in prompts (`viralmint:create_viral_short`, `viralmint:repurpose_long_form`, …) give the agent recipes that work. Resources let it read your recent videos, channels, niches and transcripts.
+
+- **Your keys, your bill.** AI-backed tools run on the provider you configured under Settings → AI Provider — exactly like the UI.
+- **Token-gated.** Every request needs the Bearer token from the /mcp page (stored at `<data dir>/mcp_token`; rotate it there). The page only shows the token to a browser on the same computer, even in LAN mode.
+- **File-path tools read files on the machine running ViralMint.** That's what lets an agent say *"caption ~/Desktop/clip.mp4"* — and why the token deserves the same care as an SSH key.
+- **Nothing is posted for you.** No MCP tool uploads or publishes.
+
+**Motion graphics from Claude Code.** The agent writes the animation itself, ViralMint checks it, sends back what is wrong, and renders it on your computer. No AI key is needed, because your agent is the author. Claude Code made this one through the MCP server:
+
+<img src="docs/demo/motion-from-claude-code.webp" alt="An animated title made by Claude Code through the ViralMint MCP server" width="640" />
+
+Install the engine once under Settings → Add-ons (about 350 MB).
+
+## 🔑 Bring your own keys (BYOK)
+
+Set your AI provider and YouTube keys in the app under **Settings**, or in `.env`. If a key is in both places, the one in the app is used. Stock footage, TikHub and OpenAI voice keys go in `.env` only; with the installed app that file is `ViralMint/.env` in your home folder. Bot tokens are set in the app. Keys and tokens saved in the app are **Fernet-encrypted** (AES-128-CBC + HMAC-SHA256) before storage. Keys go straight to the provider; ViralMint has no backend server in the middle.
+
+| For | Provider | Where | Cost |
+|:----|:---------|:------|:-----|
+| AI chat, scripting, analysis | **Anthropic** · **OpenAI** · **OpenRouter** · any **OpenAI-compatible** server | [console.anthropic.com](https://console.anthropic.com) · [platform.openai.com](https://platform.openai.com/api-keys) · [openrouter.ai/keys](https://openrouter.ai/keys) · your server's base URL — Settings → AI Provider | Pay-per-use (free on a local server) |
+| YouTube scouting · comments · My Channels | YouTube Data API v3 | [console.cloud.google.com/apis/credentials](https://console.cloud.google.com/apis/credentials) — Settings → Service API Keys | Free 10K units/day |
+| Stock footage | **Pexels** or **Pixabay** — set either key | [pexels.com/api](https://www.pexels.com/api/) · [pixabay.com/api/docs](https://pixabay.com/api/docs/) — `PEXELS_API_KEY` / `PIXABAY_API_KEY` | Free |
+| Premium voiceover (optional) | OpenAI TTS | [platform.openai.com](https://platform.openai.com/api-keys) — `OPENAI_API_KEY` | Pay-per-use |
+| TikTok / Douyin scouting | **TikHub API** (recommended) | [tikhub.io](https://tikhub.io) — `TIKHUB_API_KEY` | Free tier |
+| Telegram / Discord / Slack | Bot tokens | Settings → Messaging | Free |
+| WhatsApp | QR-scan pairing | Settings → Messaging | Free |
+
+> ⚠️ **TikTok / Douyin session-cookie scouting** is available as an advanced fallback in Settings, but it violates the platforms' Terms of Service and the cookie's account is the one the platform sees acting. **Use the TikHub API path unless you have specifically accepted that risk.** See [LEGAL.md](LEGAL.md#tiktok) for details.
 
 ## Two editions
 
@@ -68,210 +263,14 @@ This repository is the open-source edition. There is also a closed-source [Viral
 | **Upright framing** | A crop box you draw, or blurred bars | The desktop app can also follow the speaker by itself |
 | **AI shorts, AI video clips, music videos, AI music** | No | Yes |
 | **Voice cloning** | No | Yes, on your computer |
+| **Upload to YouTube or TikTok from the Library** | Yes | No, you post the file yourself |
+| **WhatsApp and Discord bots** | Yes | No, Telegram and Slack only |
 | **Installers** | Not signed | Signed and notarized on Mac |
 | **Best for** | People who want the code, their own keys and full control | People who want no setup |
 
 More detail: [the two editions compared](docs/hosted-vs-self-hosted.md).
 
----
-
-> **What manual creators do across a dozen tabs and apps, ViralMint runs as one local workflow.**
-> Find trending videos across YouTube, TikTok and Douyin, transcribe and analyze them with local Whisper, cut long videos into publishable shorts on a real timeline, write original scripts with the AI of your choice, build captioned videos scene by scene in a studio where you hear every line before you render, design animated motion graphics — and get back a finished MP4 with an AI-drafted title, description and tags, ready to post. Drive it from a browser, or chat with it on Telegram, WhatsApp, Discord, or Slack.
-
-## ✨ Why ViralMint
-
-|   |   |
-|---|---|
-| 🔒 **Local first** | SQLite, local Whisper, local FFmpeg. Your videos, transcripts and projects are stored on your machine. When you use an AI feature, the text it needs goes straight to the provider you chose, and nowhere else. |
-| 🔑 **BYOK, no middleman** | Bring your own Anthropic / OpenAI / OpenRouter / YouTube / Pexels keys, or point it at any OpenAI-compatible server (Ollama, LM Studio, vLLM…). Encrypted at rest with Fernet (AES-128-CBC, HMAC-signed), sent straight to the provider — there is no ViralMint server in between. |
-| 🤖 **Agents, not a chat wrapper** | Purpose-built agents — Planner, Scout, Download, Analyzer and Generator — orchestrated by a streaming AI chat that actually runs the work. |
-| ✂️ **Clip, build, or design** | Three ways to a finished video: cut shorts from a long source on a real timeline, turn a script into a captioned video scene by scene, or author motion graphics with no footage at all. |
-| 🧩 **Drive it from your AI agent** | A built-in **MCP server** exposes 69 tools — scout, download, clip, generate, the editing tools, job control — to Claude Code, Claude Desktop, Codex, Cursor, Windsurf and Gemini CLI. Copy one snippet from the **/mcp** page. |
-| 📱 **Runs from your phone** | Two-way chat with the planner over Telegram, WhatsApp, Discord, or Slack — and job alerts in the same thread. |
-| 🆓 **Free out of the box** | Local Whisper, Edge TTS (400+ voices), royalty-free music, Pexels or Pixabay stock, and 22 built-in tools (most of them pure FFmpeg + Whisper) — the heavy lifting costs $0. Pay only for the AI you choose to plug in. |
-
-<sub>Battle-tested: a **4,000-test pytest suite** runs on every commit, plus a browser harness that drives the real app end to end. AGPL-3.0 — fork it, modify it, build a business on it.</sub>
-
----
-
-## 🎯 Features
-
-<table>
-<tr>
-<td width="50%" valign="top">
-
-### 🔍 Scout
-Multi-platform trend discovery across **YouTube, TikTok, and Douyin** (plus any yt-dlp-supported site via dynamic search), with AI virality scoring, Google-Trends demand signals, view-velocity analysis, and outlier detection (3×–20× the channel baseline).
-
-</td>
-<td width="50%" valign="top">
-
-### 🧠 Analyze
-Local Whisper transcription with clean long-form handling, plus AI insight extraction — hook, structure, tone, retention risks, suggested titles, and a ready-to-run recreate prompt — scored per segment with concrete improvement suggestions.
-
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-
-### 🎬 Smart Video Studio
-Write or paste a script — or let your AI draft one from a topic — and it becomes a project of up to 40 scenes. Every scene has a voice take you can play and a stock clip you can watch (Pexels or Pixabay, portrait-first for vertical video) or one of your own. Rewrite a line and only that scene is re-voiced; split, merge, reorder, swap clips, pick the look, music and caption style, then render exactly what you previewed. Captions are word-by-word, with CJK / Arabic / Thai support.
-
-</td>
-<td width="50%" valign="top">
-
-### ✂️ Clip Studio
-One long video → many publishable shorts, cut on a **real timeline**. Drag across a filmstrip of the source's own frames, watch the first and last frame of your cut as you move the handles, and snap to sentence boundaries so a clip never opens mid-word. Type an exact timecode, paste times from show notes, or **ask the AI** — its picks land as blocks you can retime or delete before anything renders, scored on hook, flow, value, trend-fit and shareability. In a hurry, **Auto-cut** does the whole thing in one press and tells you how many clips that means first.
-
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-
-### 🎞️ Motion Graphics
-A third kind of output, with no footage in it at all: kinetic typography, animated stat cards, lower thirds, product showcases. Describe what you want and the AI writes a real composition; refine it in an embedded animation studio with a timeline, layers and an inspector, then **render it entirely on your own machine**. Installs on demand — it isn't in the download.
-
-</td>
-<td width="50%" valign="top">
-
-### 🗂️ Library
-One faceted view over everything you own — renders, downloads, every tool output, your music folder. Two questions get two controls: tabs say what a file **is** (video / image / audio / files), chips say where it **came from** (created / edited / sources), so a downloaded mp3 doesn't have to pick a side. Group **by source** to see a download beside everything you made from it, and open **Activity** from any page to watch work in flight.
-
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-
-### 💬 Chat
-Streaming WebSocket chat that orchestrates every agent. Say *"scout cooking videos"* or *"download this URL"* and it just runs. Tappable quick-reply chips, follow-up questions that never lock the composer, and rich result cards that persist across reloads. The chat reads your live pipeline — *downloaded-but-not-clipped*, *generated-but-not-posted*, *scouted-but-not-downloaded* — and suggests the single highest-value next step instead of waiting to be asked.
-
-</td>
-<td width="50%" valign="top">
-
-### 📲 Messaging
-Two-way chat from your phone via **Telegram, WhatsApp, Discord, Slack** — connect one under Settings → Messaging with a one-time pairing code, so the bot answers only you. Command the planner from anywhere and get job alerts as they finish.
-
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-
-### ⬇️ Universal downloader
-yt-dlp under the hood — YouTube, TikTok, Bilibili, Instagram, Twitter/X, SoundCloud, Vimeo, and **1,800+ other sites**. No watermarks, no ads, no cap. Pick quality, container, subtitles, cover art and metadata; a stalled or failing download says why instead of hanging, and Cancel really stops it.
-
-</td>
-<td width="50%" valign="top">
-
-### 🧰 22 built-in tools
-Single-purpose utilities — captions, reframe, crop, compress, GIF, speed, trim, subtitles, watermark, merge, auto-zoom, music-visualizer, voice-over, silence removal, video download, plus AI helpers (translate, metadata, hook analysis, auto-chapters). **Most run 100% locally on FFmpeg + Whisper — no API key.** Each has an inline result preview and a history of what it produced.
-
-</td>
-</tr>
-</table>
-
----
-
-## 🆓 What works without API keys
-
-The expensive parts are free and local. You only pay for the AI you choose to plug in.
-
-| Feature | Powered by | Cost |
-|:--------|:-----------|:-----|
-| Video downloading from 1,800+ sites | yt-dlp | $0 |
-| Audio transcription | Local faster-whisper | $0 |
-| Voiceover (400+ voices, 70+ languages) | Edge TTS | $0 |
-| Word-by-word animated captions | FFmpeg + ASS subtitles | $0 |
-| Background music library | Royalty-free local library | $0 |
-| Sound-effects auto-placement | FFmpeg-synthesized | $0 |
-| Tools: reframe, crop, compress, GIF, speed, trim, watermark, merge, auto-zoom, music-visualizer, subtitles… | FFmpeg + Whisper | $0 |
-| Motion-graphics rendering | Local HyperFrames engine | $0 |
-
-YouTube / TikTok / Pexels still need free API keys — links in the [BYOK section](#-bring-your-own-keys-byok).
-
----
-
-## 🚀 Quick Start
-
-### Prerequisites
-
-| Tool | macOS | Linux | Windows |
-|:-----|:-----|:------|:--------|
-| **Python 3.11 or 3.12** | `brew install python@3.12` | `apt install python3.12 python3.12-venv` | 3.12 from [python.org](https://www.python.org/downloads/windows/) |
-| **Node.js 18+** | `brew install node` | `apt install nodejs npm` | [nodejs.org](https://nodejs.org/) |
-| **FFmpeg** | `brew install ffmpeg` | `apt install ffmpeg` | [ffmpeg.org](https://ffmpeg.org/download.html) |
-
-### Install & run
-
-```bash
-git clone https://github.com/openclaw-easy/ViralMint.git
-cd ViralMint
-
-python3.12 -m venv venv && source venv/bin/activate   # Windows: py -3.12 -m venv venv, then venv\Scripts\activate
-pip install -r requirements.txt
-
-cp .env.example .env                                  # optional — keys can also be set in the UI
-python run.py
-```
-
-The first run installs frontend deps, builds the SPA, starts the API, and opens your browser at **http://localhost:16888**.
-
-> 📦 **Prefer an installer?** The download buttons are at the top of this page, and every version is on the [Releases page](https://github.com/openclaw-easy/ViralMint/releases).
-
-> 💡 **No API key yet?** Open **Settings → AI Provider** after launch and paste an Anthropic, OpenAI, or OpenRouter key. OpenRouter is a single gateway to 300+ models — one key gets you Claude, GPT, Gemini, Llama, and Mistral. Prefer your own server? Pick **OpenAI-compatible** and enter its base URL (e.g. `http://localhost:11434/v1` for Ollama) and model name — no key needed for local servers. Edge TTS, Whisper, FFmpeg and yt-dlp need no key at all (Edge TTS and yt-dlp use the internet; Whisper downloads its model once).
-
-### Build a desktop app from source (optional)
-
-Prefer a clickable app to a terminal command? A self-contained PyInstaller pipeline builds a macOS `.dmg`, Linux `.tar.gz`, or Windows `.zip` from this source — your browser is still the UI.
-
-```bash
-PYTHON_BIN=./venv/bin/python VIRALMINT_VERSION=0.1.0-dev \
-  bash desktop/scripts/build-app.sh
-```
-
-Output lands in `desktop/release/`. First build takes ~10–15 min (PyInstaller bundling is the long pole). Skip flags, signing/notarization env vars, and the smoke-test recipe are in **[`desktop/README.md`](desktop/README.md)**.
-
----
-
-## 🧩 Use it from Claude Code, Codex or Cursor (MCP)
-
-ViralMint serves the [Model Context Protocol](https://modelcontextprotocol.io) at `http://127.0.0.1:16888/mcp/`, so an AI agent can run the whole pipeline in plain language — *"find a breakout in home espresso, analyze it, and make me an original 45-second Short"*.
-
-1. Start ViralMint and open **MCP** in the sidebar.
-2. Pick your client (Claude Code, Claude Desktop, Codex, Cursor, Windsurf, Gemini CLI) and paste the snippet it shows. For Claude Code that's one `claude mcp add` line.
-3. Click **Test connection** — it runs the same handshake your client will.
-
-**69 tools** cover research (scout, breakouts, news, search demand, keyword scoring), acquisition (download, import, channels), creation (Smart Video, scripts, batch, motion graphics), the Clip Studio picker (suggest / auto-cut / manual cut), all the single-purpose editing tools, and job control (`wait_for_job` returns the finished file's path). Six built-in prompts (`viralmint:create_viral_short`, `viralmint:repurpose_long_form`, …) give the agent known-good recipes, and resources expose your recent videos, channels, niches and transcripts.
-
-- **Your keys, your bill.** AI-backed tools run on the provider you configured under Settings → AI Provider — exactly like the UI.
-- **Token-gated.** Every request needs the Bearer token from the /mcp page (stored at `<data dir>/mcp_token`; rotate it there). The page only shows the token to a browser on the same computer, even in LAN mode.
-- **File-path tools read files on the machine running ViralMint.** That's what lets an agent say *"caption ~/Desktop/clip.mp4"* — and why the token deserves the same care as an SSH key.
-- **Nothing is posted for you.** No MCP tool uploads or publishes; you post the finished video yourself.
-
-**Motion graphics from Claude Code.** The agent writes the animation itself, ViralMint checks it, sends back what is wrong, and renders it on your computer. No AI key is needed, because your agent is the author. Claude Code made this one through the MCP server:
-
-<img src="docs/demo/motion-from-claude-code.webp" alt="An animated title made by Claude Code through the ViralMint MCP server" width="640" />
-
-Install the engine once under Settings → Motion Graphics (about 350 MB).
-
----
-
-## 🔑 Bring your own keys (BYOK)
-
-Every key can be set in `.env` *or* per-user inside the app under **Settings** — whichever is set takes priority. Per-user keys are **Fernet-encrypted** (AES-128-CBC + HMAC-SHA256) before storage. Keys go straight to the provider; ViralMint has no backend server in the middle.
-
-| For | Provider | Where | Cost |
-|:----|:---------|:------|:-----|
-| AI chat, scripting, analysis | **Anthropic** · **OpenAI** · **OpenRouter** · any **OpenAI-compatible** server | [console.anthropic.com](https://console.anthropic.com) · [platform.openai.com](https://platform.openai.com/api-keys) · [openrouter.ai/keys](https://openrouter.ai/keys) · your server's base URL — Settings → AI Provider | Pay-per-use (free on a local server) |
-| YouTube scouting · comments · My Channels | YouTube Data API v3 | [console.cloud.google.com/apis/credentials](https://console.cloud.google.com/apis/credentials) — Settings → Service API Keys | Free 10K units/day |
-| Stock footage | **Pexels** or **Pixabay** — set either key | [pexels.com/api](https://www.pexels.com/api/) · [pixabay.com/api/docs](https://pixabay.com/api/docs/) | Free |
-| Premium voiceover (optional) | OpenAI TTS | [platform.openai.com](https://platform.openai.com/api-keys) | Pay-per-use |
-| TikTok / Douyin scouting | **TikHub API** (recommended) | [tikhub.io](https://tikhub.io) | Free tier |
-| Telegram / Discord / Slack | Bot tokens | Settings → Messaging | Free |
-| WhatsApp | QR-scan pairing | Settings → Messaging | Free |
-
-> ⚠️ **TikTok / Douyin session-cookie scouting** is available as an advanced fallback in Settings, but it violates the platforms' Terms of Service and the cookie's account is the one the platform sees acting. **Use the TikHub API path unless you have specifically accepted that risk.** See [LEGAL.md](LEGAL.md#tiktok) for details.
-
----
+App pages: [AI clipper](https://viralmint.net/ai-clipper/) · [Video Studio](https://viralmint.net/video-studio/) · [music video generator](https://viralmint.net/ai-music-video-generator/) · [MCP server](https://viralmint.net/mcp/)
 
 ## 🏗️ Architecture
 
@@ -291,7 +290,7 @@ Every key can be set in `.env` *or* per-user inside the app under **Settings** �
                      │  Planner Agent ─── streaming chat + actions    │
                      │  Scout Agent ───── YouTube · TikTok · Douyin   │
                      │                    (+ yt-dlp dynamic search)   │
-                     │  Download Agent ── yt-dlp (1,800+ sites)       │
+                     │  Download Agent ── yt-dlp (1,000+ sites)       │
                      │  Analyzer Agent ── Whisper + AI insights       │
                      │  Smart Video ───── scenes → voice takes →      │
                      │                    stock/own clips → render    │
@@ -319,61 +318,13 @@ Every key can be set in `.env` *or* per-user inside the app under **Settings** �
 | **Transcription** | faster-whisper (local, multilingual, CPU int8) |
 | **TTS** | Edge TTS (free) · OpenAI TTS |
 | **Video** | Pexels / Pixabay stock · FFmpeg · Ken Burns for stills |
-| **Captions** | FFmpeg + ASS (word-by-word highlight animation) |
-| **Download** | yt-dlp (1,800+ sites) |
+| **Captions** | FFmpeg + ASS (word-by-word highlight; Chinese, Japanese, Korean, Arabic and Thai too) |
+| **Download** | yt-dlp (1,000+ sites) |
 | **Messaging** | python-telegram-bot · discord.py · slack-sdk · neonize (WhatsApp) |
 | **Security** | Fernet (AES-128-CBC + HMAC-SHA256) for credentials at rest |
 
----
-
-## 📸 Screenshots
-
-<table>
-<tr>
-<td width="50%" align="center" valign="top">
-  <a href="docs/screenshots/clipper-bench.webp"><img src="docs/screenshots/clipper-bench.webp" alt="Clip Studio — the cutting bench, with a filmstrip timeline and pending cuts" /></a>
-  <sub><b>Clip Studio — the cutting bench</b><br/>Drag across the source's own frames. Speech lane, sentence snapping, IN/OUT previews, and typeable timecodes. Nothing renders until you press Cut.</sub>
-</td>
-<td width="50%" align="center" valign="top">
-  <a href="docs/screenshots/auto-cut.webp"><img src="docs/screenshots/auto-cut.webp" alt="Auto-cut — the AI picks the moments and cuts them in one press" /></a>
-  <sub><b>Auto-cut — the express lane</b><br/>Trust the AI and skip the review step. It says how many clips that means for <i>this</i> video before you press the button.</sub>
-</td>
-</tr>
-<tr>
-<td width="50%" align="center" valign="top">
-  <a href="docs/screenshots/library.webp"><img src="docs/screenshots/library.webp" alt="Library — media tabs and origin chips over renders, downloads and tool outputs" /></a>
-  <sub><b>Library — everything you own</b><br/>One view over renders, downloads, every tool output and your music folder. Tabs say what a file is; chips say where it came from.</sub>
-</td>
-<td width="50%" align="center" valign="top">
-  <a href="docs/screenshots/motion-graphics.webp"><img src="docs/screenshots/motion-graphics.webp" alt="Motion Graphics — an embedded animation studio with a timeline and inspector" /></a>
-  <sub><b>Motion Graphics — designed video, rendered locally</b><br/>Kinetic type, stat cards, lower thirds. The AI writes the composition; you refine it on a timeline and render on your own machine.</sub>
-</td>
-</tr>
-<tr>
-<td width="50%" align="center" valign="top">
-  <a href="docs/screenshots/smart-video.webp"><img src="docs/screenshots/smart-video.webp" alt="Smart Video studio" /></a>
-  <sub><b>Smart Video Studio</b><br/>Each sentence or two becomes a scene you can watch, hear and change before you render — up to 40 of them. Mix stock with your own clips and pick a look.</sub>
-</td>
-<td width="50%" align="center" valign="top">
-  <a href="docs/screenshots/tools.webp"><img src="docs/screenshots/tools.webp" alt="Tools — 22 single-purpose utilities" /></a>
-  <sub><b>Tools — 22 utilities</b><br/>Reframe, crop, compress, watermark, GIF, speed, trim, subtitles, voice-over, hook analysis — most run locally with no API key.</sub>
-</td>
-</tr>
-<tr>
-<td width="50%" align="center" valign="top">
-  <a href="docs/screenshots/chat.webp"><img src="docs/screenshots/chat.webp" alt="Chat — the agent that runs the pipeline" /></a>
-  <sub><b>Chat — the agent that runs it</b><br/>Paste a URL, name a niche, or ask for a video. It dispatches the right agent and reports back in the same thread.</sub>
-</td>
-<td width="50%" align="center" valign="top">
-  <a href="docs/screenshots/messaging.webp"><img src="docs/screenshots/messaging.webp" alt="Settings → Messaging — Telegram, WhatsApp, Discord, Slack" /></a>
-  <sub><b>Messaging — drive it from your phone</b><br/>Connect Telegram, WhatsApp, Discord or Slack in Settings to command the same agent and get job alerts as they finish.</sub>
-</td>
-</tr>
-</table>
-
----
-
-## 📁 Project structure
+<details>
+<summary><b>Project structure</b></summary>
 
 ```
 ViralMint/
@@ -398,7 +349,7 @@ ViralMint/
 │       ├── hooks/                  # WebSocket, settings, jobs, source video
 │       └── store/                  # Zustand global state
 │
-├── tests/                          # pytest suite (4,000+ tests)
+├── tests/                          # pytest suite (5,000+ tests)
 ├── storage/                        # Downloaded videos, audio, generated output (gitignored)
 │
 ├── requirements.txt
@@ -408,7 +359,7 @@ ViralMint/
 └── LICENSE                         # AGPL-3.0
 ```
 
----
+</details>
 
 ## 🤝 Contributing
 
@@ -427,13 +378,7 @@ ViralMint is licensed under the **GNU Affero General Public License v3.0** ([LIC
 - ✅ Run a SaaS on top of it
 - ⚠️ If you distribute it (or run it as a public network service), you must share your modified source under the same AGPL-3.0 terms
 
-**ViralMint is a tool you run on your own machine.** The maintainers don't host your content or proxy your API calls — every action is you, acting on your own platforms and keys. Read [LEGAL.md](LEGAL.md) before using the scouting and downloader features so you understand what's sanctioned (YouTube Data API, Pexels), what's at-your-own-risk (TikTok/Douyin session-cookie scouting), and what you're responsible for under each platform's Terms of Service.
-
----
-
-### 🙋 Don't want to self-host?
-
-The other edition is the **[ViralMint app](https://viralmint.net)** (web and desktop, one account, pay as you go, no API keys). It is closed-source and adds AI shorts, AI video clips, music videos from your own song, AI music, on-device voice cloning and a hosted MCP server. Full comparison: **[docs/hosted-vs-self-hosted.md](docs/hosted-vs-self-hosted.md)**. The app pages people use most: the [AI clipper](https://viralmint.net/ai-clipper/), [Video Studio](https://viralmint.net/video-studio/), the [music video generator](https://viralmint.net/ai-music-video-generator/) and the [MCP server](https://viralmint.net/mcp/). Otherwise, everything you need is right here — read on and `python run.py`.
+**ViralMint is a tool you run on your own machine.** The maintainers don't host your content or proxy your API calls — every action is you, acting on your own platforms and keys. Read [LEGAL.md](LEGAL.md) before using the scouting and downloader features so you understand what's sanctioned (YouTube Data API, Pexels, Pixabay), what's at-your-own-risk (TikTok/Douyin session-cookie scouting), and what you're responsible for under each platform's Terms of Service.
 
 ---
 

@@ -8,7 +8,7 @@ export default function ToolReframe() {
   return (
     <ToolRunner
       title="Reframe to Vertical"
-      description="Convert 16:9 landscape to 9:16 with face-tracking"
+      description="Fit a 16:9 video into 9:16 over a blurred background"
       icon={<AspectRatioOutlinedIcon fontSize="large" />}
       endpoint="/api/tools/reframe"
     >

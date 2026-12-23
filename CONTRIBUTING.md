@@ -16,11 +16,12 @@ cd ViralMint
 python3.12 -m venv venv && source venv/bin/activate   # Windows: py -3.12 -m venv venv, then venv\Scripts\activate
 pip install -r requirements.txt
 cp .env.example .env
-# Add your ANTHROPIC_API_KEY or OPENAI_API_KEY to .env
 python run.py
 ```
 
-System dependencies: Python 3.11 or 3.12 (what CI tests), Node 18+, FFmpeg, ImageMagick.
+System dependencies: Python 3.11 or 3.12 (what CI tests), Node 18+ and FFmpeg.
+
+An AI key is only needed to work on AI features. Add one in the app under **Settings → AI Provider**, or in `.env`.
 
 ## Code style
 
@@ -57,8 +58,11 @@ By contributing, you agree that your contributions are licensed under AGPL-3.0.
 ## Tests
 
 ```bash
+pip install pytest pytest-asyncio fonttools
 pytest tests/
 ```
+
+The suite has over 5,000 tests. CI runs all of them on every pull request, and checks that the frontend builds (`cd frontend && npm run build`).
 
 If you change behavior covered by tests, update them. If you add behavior, add a test where reasonable.
 

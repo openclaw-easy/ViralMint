@@ -56,7 +56,7 @@ def register(mcp: FastMCP) -> None:
         """List the voice ids a text-to-speech provider accepts.
 
         tool_voiceover and tool_translate (full_dub) take a `voice_id`, and
-        Edge TTS alone ships 300+ voices across 100+ languages — an invented
+        Edge TTS alone ships 300+ voices across 70+ languages — an invented
         id fails the job. Call this first whenever the user asks for a
         specific language, gender or accent.
 

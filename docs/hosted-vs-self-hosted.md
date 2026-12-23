@@ -37,11 +37,11 @@ The [ViralMint app](https://viralmint.net) is paid per use from a prepaid balanc
 with a small daily allowance to try it.
 
 ### Do I need my own API keys?
-For this edition, only for AI features, YouTube scouting and stock footage. Keys are
-stored encrypted on your machine. The app needs none.
+For this edition, only for AI features, YouTube scouting and stock footage. Keys you
+save in the app are stored encrypted on your machine. The app needs none.
 
 ### What can it do without any API key?
-Downloading (yt-dlp), transcription (local faster-whisper), voice-over (Edge TTS, 400+
+Downloading (yt-dlp), transcription (local faster-whisper), voice-over (Edge TTS, 300+
 voices, needs the internet), animated captions, cutting clips by hand, and the tools
 built on FFmpeg: reframe, crop, GIF, speed, trim, watermark, merge, auto-zoom,
 music visualizer, subtitles.
@@ -54,8 +54,8 @@ uploads: it hands you the finished file with a drafted title, description and ta
 ### Which platforms can it scout and download from?
 Scouting covers YouTube, TikTok and Douyin, with Google Trends for search demand.
 Downloading works with YouTube, TikTok, Bilibili, Instagram, Twitter/X, SoundCloud,
-Vimeo and 1,800+ other sites through yt-dlp. In v1.4.0, YouTube downloads fail; the
-source has the fix.
+Vimeo and 1,000+ other sites through yt-dlp. YouTube downloads need v1.4.1 or newer:
+they fail in v1.4.0.
 
 ---
 

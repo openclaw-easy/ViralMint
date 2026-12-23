@@ -1,7 +1,7 @@
 {
   "name": "ViralMint",
   "short_name": "ViralMint",
-  "description": "AI-powered viral video pipeline",
+  "description": "The open-source, all-in-one video pipeline that runs on your own computer",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0D9F6E",

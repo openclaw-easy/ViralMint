@@ -1,17 +1,14 @@
 # Overlay extension contract
 
-ViralMint OSS is the source of truth for the entire app. The desktop installer
-sold at [viralmint.net](https://viralmint.net) is built by combining this OSS
-codebase with a small **proprietary overlay** that adds the Visual Style preset,
-AI Music tab, Tools page (Quick Chain, AI Image, Voice-over, Reframe, Watermark,
-Translate + Dub, Hook Detector), the Cron Jobs scheduler, and the autonomous
-agent.
+An overlay is a separate package that adds pages, API routes and chat actions to
+ViralMint without changing its source. This document describes the seam: what
+ViralMint exposes, and what an overlay package must provide.
 
-This document describes the seam — what OSS exposes, and what an overlay
-package must provide. **You don't need this if you're contributing to OSS.**
-It exists so the maintainer can ship a downstream desktop bundle without
-forking, and so any third party who wants to ship their own AGPL-compatible
-bundle has a documented path.
+**You don't need this to use ViralMint or to contribute to it.** It is for anyone
+who wants to ship their own bundle with extra features and keep up with this
+repository without forking it.
+
+The examples below use a made-up overlay that adds a "Reports" page.
 
 ## Goals
 
@@ -46,10 +43,9 @@ package installed, etc.), boot continues silently — the OSS app runs unchanged
 viralmint_overlay/
   __init__.py           # registers routers + planner actions on import
   api/
-    tools.py            # APIRouter for /api/tools/*
-    cron.py             # APIRouter for /api/cron/*
+    reports.py          # APIRouter for /api/reports/*
   services/
-    cloud_image_service.py
+    report_builder.py
     ...
 ```
 
@@ -57,10 +53,9 @@ viralmint_overlay/
 
 ```python
 from backend.core import plugins
-from .api import tools, cron
+from .api import reports
 
-plugins.register_router(tools.router)
-plugins.register_router(cron.router)
+plugins.register_router(reports.router)
 ```
 
 ## Frontend seam
@@ -74,39 +69,35 @@ export const pluginNavItems = [] // [{ to, icon, label, position?: "top"|"bottom
 
 `App.jsx` spreads `pluginRoutes` into the router; `Layout.jsx` spreads
 `pluginNavItems` into the sidebar. The downstream build replaces this single
-file with one that imports proprietary pages and registers them.
+file with one that imports the overlay's pages and registers them.
 
 ### Minimal overlay frontend file
 
 ```js
 // frontend/src/plugins/index.js (overlay version)
 import { lazy } from "react"
-import BuildIcon from "@mui/icons-material/BuildOutlined"
-import ScheduleIcon from "@mui/icons-material/ScheduleOutlined"
+import ReportsIcon from "@mui/icons-material/AssessmentOutlined"
 
-const Tools = lazy(() => import("./proprietary/Tools"))
-const CronJobs = lazy(() => import("./proprietary/CronJobs"))
+const Reports = lazy(() => import("./overlay/Reports"))
 
 export const pluginRoutes = [
-  { path: "tools", element: <Tools /> },
-  { path: "cron",  element: <CronJobs /> },
+  { path: "reports", element: <Reports /> },
 ]
 
 export const pluginNavItems = [
-  { to: "/tools", icon: <BuildIcon />,    label: "Tools" },
-  { to: "/cron",  icon: <ScheduleIcon />, label: "Cron Jobs" },
+  { to: "/reports", icon: <ReportsIcon />, label: "Reports" },
 ]
 ```
 
-`./proprietary/` lives outside this OSS tree — point Vite's resolver at it
+`./overlay/` lives outside this OSS tree — point Vite's resolver at it
 (via an alias in `vite.config.js`) or symlink it in during the desktop build.
 
 ## Recommended downstream layout
 
-A clean way to ship the desktop bundle without forking OSS:
+A clean way to ship your own bundle without forking OSS:
 
 ```
-ViralMint-Desktop/                    # private repo
+my-viralmint-bundle/                  # your repo
 ├── viralmint-oss/                    # git submodule of the OSS repo
 ├── overlay/
 │   ├── viralmint_overlay/            # Python package (the backend overlay)
@@ -115,8 +106,8 @@ ViralMint-Desktop/                    # private repo
 │   │   └── services/
 │   └── frontend/
 │       ├── plugins.js                # replaces viralmint-oss/frontend/src/plugins/index.js
-│       └── proprietary/              # Tools.jsx, CronJobs.jsx, SmartVideo.jsx, ...
-├── desktop/                          # Electron / Tauri / PyInstaller packaging
+│       └── overlay/                  # Reports.jsx, ...
+├── desktop/                          # your packaging
 └── build.sh                          # 1. submodule sync 2. cp overlay/frontend → oss/frontend/src/plugins
                                       # 3. pip install -e overlay/  4. npm run build  5. package
 ```
@@ -130,8 +121,7 @@ the open-source app cleanly.
 - Modify OSS files in place. If you need to change OSS behavior, send a PR
   upstream. Forks defeat the point of the seam.
 - Register a router or nav item that shadows an OSS path. The overlay should
-  add new routes (`/tools`, `/cron`, …), not redirect or replace existing
-  ones.
+  add new routes (`/reports`, …), not redirect or replace existing ones.
 - Read or write OSS database tables that aren't part of the public ORM models
   in `backend/models/`. If overlay features need persistent state, create new
   tables in the overlay's own migration set.

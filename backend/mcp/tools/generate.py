@@ -185,8 +185,8 @@ def register(mcp: FastMCP) -> None:
                 that inspired the video. Recorded for provenance; must exist
                 (404 otherwise).
             tts_provider: "edge_tts" (default — local, no key needed,
-                400+ voices; see list_tts_voices) or "openai_tts" (needs an
-                OpenAI key in Settings; voices alloy / echo / fable / onyx /
+                300+ voices; see list_tts_voices) or "openai_tts" (needs
+                OPENAI_API_KEY in .env; voices alloy / echo / fable / onyx /
                 nova / shimmer).
             tts_voice: Voice id for the provider. Omit for the default.
             caption_enabled: False skips burned-in captions.

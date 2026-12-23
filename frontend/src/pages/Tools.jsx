@@ -90,7 +90,7 @@ const TOOLS = [
   {
     id: "reframe",
     title: "Reframe to Vertical",
-    description: "Convert 16:9 to 9:16 with face-tracking for Shorts/TikTok.",
+    description: "Fit a 16:9 video into 9:16 over a blurred background.",
     icon: <AspectRatioOutlinedIcon />,
     category: "video",
   },

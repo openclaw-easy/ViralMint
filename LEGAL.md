@@ -76,16 +76,17 @@ related features.
   Douyin developer API for non-mainland-China developers. Use only if you
   have a legitimate Douyin account and accept that account's risk profile.
 
-### Pexels
+### Pexels and Pixabay
 
-- Uses the official Pexels API with your own key. Free for both personal
-  and commercial use under the Pexels License.
-  License: https://www.pexels.com/license/
+- Use each site's official API with your own key. The footage is free for
+  personal and commercial use under that site's license.
+  Pexels: https://www.pexels.com/license/
+  Pixabay: https://pixabay.com/service/license-summary/
 
 ### yt-dlp (Universal Downloader)
 
 ViralMint uses [yt-dlp](https://github.com/yt-dlp/yt-dlp) to download videos
-from 1000+ sites. yt-dlp is an open-source library; ViralMint is not
+from 1,000+ sites. yt-dlp is an open-source library; ViralMint is not
 affiliated with it. **Downloading a video does not give you rights to
 redistribute or remix it.** Use the downloader on:
 
@@ -103,7 +104,7 @@ for you to do so.
 
 ## Trademarks
 
-"YouTube", "TikTok", "Douyin", "Pexels", "Instagram", "Telegram",
+"YouTube", "TikTok", "Douyin", "Pexels", "Pixabay", "Instagram", "Telegram",
 "WhatsApp", "Discord", "Slack", and any related logos are trademarks of
 their respective owners. ViralMint is not affiliated with, endorsed by, or
 sponsored by any of these companies. Where their names appear in the

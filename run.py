@@ -45,24 +45,23 @@ def ensure_storage_dirs():
         (ROOT / "storage" / d).mkdir(parents=True, exist_ok=True)
     print("✅ Storage directories ready")
 
-def check_imagemagick():
-    if shutil.which("magick") or shutil.which("convert"):
-        print("✅ ImageMagick found")
+def check_ffmpeg():
+    """Say it at the start when FFmpeg is missing, and start anyway.
+
+    Chat, Scout and Settings work without it. Cutting, captions, transcripts
+    and renders do not, and each would fail later with its own error.
+    """
+    missing = [name for name in ("ffmpeg", "ffprobe") if not shutil.which(name)]
+    if not missing:
+        print("✅ FFmpeg found")
         return
-    system = platform.system()
-    instructions = {
-        "Darwin":  "brew install imagemagick",
-        "Linux":   "sudo apt install imagemagick",
-        "Windows": "Download from https://imagemagick.org/script/download.php\n"
-                   "           (choose ImageMagick-7.x-Q16-x64-static.exe)",
-    }
-    print(f"""
-❌ ImageMagick not found — required for video subtitle rendering.
-   Install it:
-     {instructions.get(system, 'See https://imagemagick.org/script/download.php')}
-   Then re-run: python run.py
-""")
-    sys.exit(1)
+    command = {
+        "Darwin":  "brew install ffmpeg",
+        "Linux":   "sudo apt install ffmpeg",
+        "Windows": "winget install Gyan.FFmpeg",
+    }.get(platform.system(), "see https://ffmpeg.org/download.html")
+    print(f"⚠️  {' and '.join(missing)} not found. Cutting, captions and renders will fail without FFmpeg.")
+    print(f"   Install it ({command}), then run ViralMint again.")
 
 def check_node():
     if not shutil.which("node"):
@@ -151,7 +150,7 @@ if __name__ == "__main__":
     check_python_version()
     check_env_file()
     ensure_storage_dirs()
-    check_imagemagick()
+    check_ffmpeg()
     check_node()
 
     # Run DB migrations (create tables)
