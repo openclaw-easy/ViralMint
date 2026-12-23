@@ -190,7 +190,7 @@ cp .env.example .env                                  # optional — AI and YouT
 python run.py
 ```
 
-首次运行会安装前端依赖、构建界面、启动应用，并在浏览器中打开 **http://localhost:16888**。
+首次运行会安装前端依赖、构建界面、启动应用，并在浏览器中打开 <http://localhost:16888>。
 
 **要使用 AI 功能，** 打开 **Settings → AI Provider**（设置），粘贴 Anthropic、OpenAI 或 OpenRouter 密钥。一个 OpenRouter 密钥可用 300 多个模型。想用自己的服务器，选择 **OpenAI-compatible**，填入地址（Ollama 为 `http://localhost:11434/v1`）和模型名。本地服务器不需要密钥。
 
