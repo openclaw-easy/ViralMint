@@ -52,7 +52,7 @@ Cut one long video into many shorts on a real timeline. Drag across the video's 
 <a href="docs/screenshots/auto-cut.webp"><img src="docs/screenshots/auto-cut.webp" alt="The Auto-cut dialog, which says how many clips it will make" /></a>
 
 ### ⚡ Auto-cut
-Skip the review: the AI picks the moments, scores them on hook, flow, value and trend fit, and cuts them in one press. It tells you how many clips to expect first. Captions and silence removal are switches in the same window. Clips from a landscape video come out as 9:16 over a blurred background.
+Skip the review: the AI picks the moments, scores them on hook, flow, value and trend fit, and cuts them in one press. It tells you how many clips to expect first. Captions, silence removal and vertical 9:16 are switches in the same window. Clips keep the shape of your video unless you switch vertical on, which puts a landscape picture over a blurred background.
 
 </td>
 </tr>

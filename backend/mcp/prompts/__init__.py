@@ -131,7 +131,7 @@ Key constraints:
         name="viralmint:repurpose_long_form",
         description=(
             "Turn a long video or podcast (URL or downloaded_video_id) into "
-            "3-5 captioned vertical clips with the AI viral-clip picker."
+            "3-5 captioned clips with the AI viral-clip picker."
         ),
     )
     def repurpose_long_form(source: str = "", n_clips: int = 5) -> str:
@@ -166,8 +166,10 @@ Run this workflow:
 
 4. **Or cut directly.**
    `extract_viral_clips(downloaded_video_id=<id>, max_clips={n_clips},
-   caption_style="viral")` — add `remove_silence=True` for podcasts. Then
-   `wait_for_job` (allow 15 minutes).
+   caption_style="viral")` — add `remove_silence=True` for podcasts. Clips
+   keep the shape of the source: if the user wants vertical 9:16 from a
+   landscape video, add `force_vertical=True`. Then `wait_for_job` (allow
+   15 minutes).
 
 5. **Report the clips.**
    `list_videos(source_type="clip_extraction")` lists them, newest first,

@@ -33,6 +33,7 @@ async def test_normalises_like_extract_clips():
     assert opts.max_duration == 15                 # clamped up to 15
     assert opts.force_vertical is False
     assert opts.max_clips == 0 and opts.time_ranges is None
+    assert (await build_extract_options(ExtractClipsRequest(force_vertical=True))).force_vertical is True
 
 
 @pytest.mark.asyncio

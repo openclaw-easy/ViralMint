@@ -193,7 +193,7 @@ class TestSnapRespectsPinnedMinDuration:
         assert out[0]["end"] - out[0]["start"] >= 17.0   # never shorter than it arrived
 
     @pytest.mark.asyncio
-    async def test_the_ai_path_passes_the_floor(self):
+    async def test_the_ai_path_passes_the_floor_and_the_vertical_switch(self):
         segs = [
             {"start": 0.0, "end": 12.0, "text": "opening words " * 6},
             {"start": 12.0, "end": 28.0, "text": "the main point of the talk " * 6},
@@ -202,7 +202,7 @@ class TestSnapRespectsPinnedMinDuration:
         seen = {}
 
         async def capture(**kw):
-            seen["windows"] = kw["clip_windows"]
+            seen["windows"], seen["vertical"] = kw["clip_windows"], kw["force_vertical"]
             return []
         with patch.object(clip_extractor, "_load_or_transcribe_segments", new=AsyncMock(return_value=segs)), \
              patch.object(clip_extractor, "_select_clip_windows",
@@ -210,7 +210,9 @@ class TestSnapRespectsPinnedMinDuration:
              patch.object(clip_extractor, "_process_clips_parallel", new=capture):
             try:
                 await clip_extractor.extract_viral_clips(
-                    video=_FakeVideo(), user_settings=None, opts=ExtractOptions(max_clips=1, min_duration=20))
+                    video=_FakeVideo(), user_settings=None,
+                    opts=ExtractOptions(max_clips=1, min_duration=20, force_vertical=True))
             except Exception:  # noqa: BLE001 — the stub returns no clips; only the input matters
                 pass
         assert seen["windows"][0]["end"] - seen["windows"][0]["start"] >= 20
+        assert seen["vertical"] is True           # the switch travels with them

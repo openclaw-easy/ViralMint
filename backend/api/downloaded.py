@@ -1150,7 +1150,7 @@ async def extract_clips(video_id: str, body: ExtractClipsRequest | None = None):
         whisper_quality: str (default balanced)
         force_retranscribe: bool (default false)
         remove_silence: bool (remove silent gaps & filler words, default false)
-        force_vertical: bool (default false)
+        force_vertical: bool (landscape source to 9:16 with a blurred fill; default false: keep its shape)
     """
     req = body or ExtractClipsRequest()
     # Validation + normalisation is shared with every other clip door.

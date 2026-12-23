@@ -1257,9 +1257,8 @@ async def _process_clips_parallel(
 ) -> list[dict]:
     """Process all clips in parallel: extract → [silence removal] → caption → thumbnail → metadata.
 
-    `force_vertical` is accepted for signature parity with the options
-    contract; clips are always extracted vertical (blur-fill) in this build,
-    so it's a no-op here rather than a behavior toggle.
+    With `force_vertical` a landscape source becomes 9:16 over a blurred copy of
+    itself; without it a clip keeps the shape of its source.
     """
     from backend.services.ffmpeg_service import extract_clip, extract_thumbnail
 
@@ -1273,7 +1272,7 @@ async def _process_clips_parallel(
         clip_path = settings.GENERATED_DIR / f"clip_{video.id[:8]}_{uuid4().hex[:6]}.mp4"
         await extract_clip(
             Path(video.video_path), window["start"], window["end"],
-            clip_path, vertical=True,
+            clip_path, vertical=force_vertical,
         )
         return clip_path
 
@@ -1353,9 +1352,9 @@ async def _process_clips_parallel(
     if job_id:
         await ws_manager.send_progress(job_id, 75, f"Generating thumbnails and metadata...", user_id)
 
-    # Measure each finished clip ONCE. The request is not the file: extraction
-    # only reframes a LANDSCAPE source, so a square / 4:5 source keeps its own
-    # shape, and remove_silence cuts content out so the window overstates the
+    # Measure each finished clip ONCE. The request is not the file: only a
+    # LANDSCAPE source is reframed, and only with force_vertical, so any other
+    # clip keeps its source's shape, and remove_silence cuts content out so the window overstates the
     # length. One probe feeds the persisted aspect, the persisted duration and
     # the thumbnail timestamp (which could otherwise land past the end of a
     # heavily-trimmed clip).

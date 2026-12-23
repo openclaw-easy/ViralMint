@@ -76,11 +76,12 @@ WINDOWS = [
 @pytest.fixture()
 def ffmpeg(monkeypatch, gen_dir):
     """Stub the ffmpeg seams; each test can make specific calls fail."""
-    state = {"cut": [], "thumbs": [], "fail_cut": set(), "fail_thumb": set()}
+    state = {"cut": [], "vertical": [], "thumbs": [], "fail_cut": set(), "fail_thumb": set()}
 
     async def fake_extract_clip(src, start, end, out, vertical=True, **kw):
         idx = len(state["cut"])
         state["cut"].append(Path(out))
+        state["vertical"].append(vertical)
         if idx in state["fail_cut"]:
             raise RuntimeError(f"ffmpeg failed cutting clip {idx}")
         Path(out).write_bytes(b"\x00" * 2048)
@@ -125,6 +126,11 @@ def _process(video, **kw):
 # ── the fan-out ─────────────────────────────────────────────────────────────
 
 class TestProcessClipsParallel:
+    @pytest.mark.parametrize("asked, cut", [({}, False), ({"force_vertical": False}, False), ({"force_vertical": True}, True)])
+    def test_the_vertical_switch_reaches_every_cut(self, video, ffmpeg, asked, cut):
+        _process(video, **asked)
+        assert ffmpeg["vertical"] == [cut, cut]
+
     def test_every_clip_comes_back(self, video, ffmpeg):
         out = _process(video)
         assert len(out) == 2

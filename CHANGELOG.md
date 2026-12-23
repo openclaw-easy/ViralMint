@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+- **Clips keep the shape of your video.** The "Force vertical (9:16)" switch in
+  the Clipper did nothing: every clip from a landscape video came out vertical,
+  also with the switch off. It works now, and it starts off, so switch it on
+  for TikTok, Shorts and Reels. The MCP tools' `force_vertical` does the same.
+
 ### Fixed
 - **A Motion Graphics install that fails offline says so.** The message ended
   with npm's advice about proxy settings; it now gives the server npm could
