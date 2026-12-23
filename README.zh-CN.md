@@ -12,10 +12,10 @@ ViralMint 是自由软件（AGPL-3.0）：没有水印，没有每月限额，�
 
 <img src="docs/demo/all-in-one.webp" alt="ViralMint 的四个部分：Clipper、Video Studio、Motion Graphics 和素材库" width="900" />
 
-<a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.4.2/ViralMint-1.4.2-mac.dmg"><img src="https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD-Mac%EF%BC%88Apple%20%E8%8A%AF%E7%89%87%EF%BC%89%20259%20MB-d9744f?style=for-the-badge&logo=apple&logoColor=white" alt="下载 Mac（Apple 芯片） 259 MB" height="36"></a>
-<a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.4.2/ViralMint-1.4.2-mac-intel.dmg"><img src="https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD-Mac%EF%BC%88Intel%EF%BC%89%20286%20MB-d9744f?style=for-the-badge&logo=apple&logoColor=white" alt="下载 Mac（Intel） 286 MB" height="36"></a>
-<a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.4.2/ViralMint-1.4.2-win.zip"><img src="https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD-Windows%20310%20MB-d9744f?style=for-the-badge&logo=windows11&logoColor=white" alt="下载 Windows 310 MB" height="36"></a>
-<a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.4.2/ViralMint-1.4.2-linux.tar.gz"><img src="https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD-Linux%20394%20MB-d9744f?style=for-the-badge&logo=linux&logoColor=white" alt="下载 Linux 394 MB" height="36"></a>
+<a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.5.0/ViralMint-1.5.0-mac.dmg"><img src="https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD-Mac%EF%BC%88Apple%20%E8%8A%AF%E7%89%87%EF%BC%89%20261%20MB-d9744f?style=for-the-badge&logo=apple&logoColor=white" alt="下载 Mac（Apple 芯片） 261 MB" height="36"></a>
+<a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.5.0/ViralMint-1.5.0-mac-intel.dmg"><img src="https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD-Mac%EF%BC%88Intel%EF%BC%89%20288%20MB-d9744f?style=for-the-badge&logo=apple&logoColor=white" alt="下载 Mac（Intel） 288 MB" height="36"></a>
+<a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.5.0/ViralMint-1.5.0-win.zip"><img src="https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD-Windows%20312%20MB-d9744f?style=for-the-badge&logo=windows11&logoColor=white" alt="下载 Windows 312 MB" height="36"></a>
+<a href="https://github.com/openclaw-easy/ViralMint/releases/download/v1.5.0/ViralMint-1.5.0-linux.tar.gz"><img src="https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD-Linux%20396%20MB-d9744f?style=for-the-badge&logo=linux&logoColor=white" alt="下载 Linux 396 MB" height="36"></a>
 
 <!-- The badges auto-update from GitHub. Glama and AlternativeTo link this
      project's entries there; awesome-list reviewers look for the license, CI
