@@ -71,7 +71,11 @@ export default function AIProviderSection({ settings, updateSettings }) {
       .catch(() => {})
   }, [])
 
-  const availableModels = registry[provider]?.models || []
+  // A model saved before the list was updated stays in the list, selected:
+  // otherwise the field shows empty and the next Save looks like a change.
+  const listed = registry[provider]?.models || []
+  const saved = provider === settings?.ai_provider ? settings?.ai_model : ""
+  const availableModels = saved && listed.length > 0 && !listed.includes(saved) ? [...listed, saved] : listed
   const defaultModel = registry[provider]?.default_model || ""
   const effectiveModel = model || defaultModel
   const compatible = provider === COMPATIBLE

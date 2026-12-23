@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import re
 from unittest.mock import AsyncMock
 
 import pytest
@@ -172,3 +173,29 @@ def test_non_string_output_is_rejected_then_recovered(monkeypatch):
     ai = _AI(responder)
     out = _run(ai, _segments(2), monkeypatch)
     assert [s["text"] for s in out] == ["ok", "ok"]
+
+
+def test_a_declined_line_keeps_its_text_and_the_rest_is_translated(monkeypatch):
+    """A refusal is about one line, not the account: it must not cost the whole job."""
+    from backend.core.exceptions import AIRefusalError
+
+    def reply(n, prompt):
+        if re.search(r"line 7\b", prompt):
+            raise AIRefusalError("declined")
+        return json.dumps([f"T{i}" for i in range(n)])
+
+    out = _run(_AI(reply), _segments(30), monkeypatch)
+    assert [i for i, s in enumerate(out) if s.get("untranslated")] == [7]
+    assert out[7]["text"] == "line 7"
+
+
+def test_a_bad_key_still_ends_the_job(monkeypatch):
+    from backend.core.exceptions import AIProviderError
+
+    def reply(n, prompt):
+        raise AIProviderError("invalid key")
+
+    ai = _AI(reply)
+    with pytest.raises(AIProviderError):
+        _run(ai, _segments(30), monkeypatch)
+    assert ai.calls == 1

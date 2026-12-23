@@ -7,44 +7,45 @@ router = APIRouter()
 
 _DEFAULTS = {
     "model_registry": {
-        # Models verified May 2026. Anthropic / OpenAI defaults pick the
-        # best price/perf tier; OpenRouter defaults to a premium model
-        # because BYOK users routing through OpenRouter typically want
-        # access to the top tier without juggling multiple provider keys.
+        # Checked 2026-12-23 against each provider's own model list. The
+        # default is the best price for the quality; OpenRouter defaults to a
+        # premium model because people who route through it typically want the
+        # top tier without juggling keys. A saved model that is no longer
+        # listed keeps working and stays selectable (AIProviderSection.jsx);
+        # one the provider has withdrawn is mapped in ai_provider.RETIRED_MODELS.
+        # The defaults must match ai_provider.PROVIDER_DEFAULTS.
         "anthropic": {
-            "default_model": "claude-sonnet-4-6",
+            "default_model": "claude-sonnet-5-6",
             "models": [
-                "claude-haiku-4-5",
-                "claude-sonnet-4-6",
-                "claude-opus-4-6",
-                "claude-opus-4-7",
+                "claude-haiku-5-5",
+                "claude-sonnet-5-6",
+                "claude-opus-5-6",
+                "claude-fable-5-2",
             ],
         },
         "openai": {
-            "default_model": "gpt-5.4-mini",
+            "default_model": "gpt-6.1-terra",
             "models": [
-                "gpt-5.4-nano",
-                "gpt-5.4-mini",
-                "gpt-5.4",
-                "gpt-5.5",
+                "gpt-6-luna",
+                "gpt-6.1-terra",
+                "gpt-6.2-sol",
+                "gpt-6.3-astra",
             ],
         },
-        # OpenRouter slugs use the vendor/model format. Verified live
-        # against https://openrouter.ai/api/v1/models on 2026-05-07. If
-        # you want a model that isn't here, OpenRouter accepts any of its
-        # published slugs — but the dropdown only exposes this curated
-        # set so users don't have to guess.
+        # OpenRouter slugs use the vendor/model format.
         "openrouter": {
-            "default_model": "anthropic/claude-opus-4.7",
+            "default_model": "anthropic/claude-opus-5.6",
             "models": [
-                "anthropic/claude-opus-4.7",
-                "anthropic/claude-opus-4.6-fast",
-                "anthropic/claude-sonnet-4.6",
-                "openai/gpt-5.5",
-                "openai/gpt-5.4",
-                "openai/gpt-5.4-mini",
-                "google/gemini-3.1-pro-preview",
-                "google/gemini-3.1-flash-lite",
+                "anthropic/claude-opus-5.6",
+                "anthropic/claude-sonnet-5.6",
+                "anthropic/claude-haiku-5.5",
+                "openai/gpt-6.3-astra",
+                "openai/gpt-6.2-sol",
+                "openai/gpt-6.1-terra",
+                "openai/gpt-6-luna",
+                "google/gemini-4-neon",
+                "google/gemini-3.8-flash",
+                "google/gemini-3.5-flash-lite",
             ],
         },
         # Any OpenAI-compatible server — the model is whatever that server
@@ -60,7 +61,7 @@ _DEFAULTS = {
     },
     # Mirrors caption_service.CAPTION_STYLES (minus `brainrot`, which is a
     # pipeline look rather than a picker option) plus the "none" sentinel.
-    # This list used to stop at the original three, so Smart Video offered 3 of
+    # This list used to stop at the original three, so Video Studio offered 3 of
     # the engine's 10 styles. tests/test_caption_styles_parity.py pins it.
     "caption_styles": {
         "viral":   {"label": "Viral — yellow word highlight",   "words_per_group": 6},

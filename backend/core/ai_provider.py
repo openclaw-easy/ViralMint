@@ -13,16 +13,17 @@ OpenRouter is a unified gateway that resells access to Claude / GPT /
 Gemini / Llama / Mistral / etc. behind a single key. We talk to it via
 the OpenAI-compatible chat-completions endpoint at
 `https://openrouter.ai/api/v1`, with `model` set to a vendor-prefixed
-slug like `anthropic/claude-opus-4.7`.
+slug like `anthropic/claude-opus-5.6`.
 """
 from enum import Enum
 from typing import AsyncIterator, Optional
 from urllib.parse import urlparse
 import logging
+import re
 
 from backend.config import settings
 from backend.core.crypto import decrypt_safe
-from backend.core.exceptions import AIKeyMissingError
+from backend.core.exceptions import AIKeyMissingError, AIProviderError, AIRefusalError
 
 logger = logging.getLogger(__name__)
 
@@ -37,18 +38,93 @@ class AIProvider(str, Enum):
 
 
 PROVIDER_DEFAULTS = {
-    AIProvider.ANTHROPIC:  "claude-sonnet-4-6",
-    AIProvider.OPENAI:     "gpt-5.4-mini",
+    AIProvider.ANTHROPIC:  "claude-sonnet-5-6",
+    AIProvider.OPENAI:     "gpt-6.1-terra",
     # OpenRouter BYOK users pay their own bill — default to a premium
     # model so the experience matches the gateway's value prop. Users
     # can pick a cheaper model in Settings → Model dropdown.
-    AIProvider.OPENROUTER: "anthropic/claude-opus-4.7",
+    AIProvider.OPENROUTER: "anthropic/claude-opus-5.6",
     # No sensible default — the model name depends entirely on the server.
     AIProvider.OPENAI_COMPATIBLE: "",
 }
 
+# Models a provider has withdrawn, and what serves the same request now. A
+# saved choice outlives the dropdown it was picked from, so it is mapped here
+# instead of failing on every call.
+RETIRED_MODELS = {
+    "anthropic/claude-opus-4.6-fast": "anthropic/claude-opus-4.6",
+}
+
+# Current models think before they answer, and every provider counts that
+# thinking against the output limit. The callers' limits are sized for the
+# answer alone (50 tokens for a headline), so a thinking model could spend all
+# of it and return nothing. These are added on top; only tokens actually used
+# are billed.
+_SHORT_ANSWER_TOKENS = 1500
+_THINKING_ROOM_SHORT = 4000
+_THINKING_ROOM_LONG = 16000
+
+
+def thinks_by_default(model: str) -> bool:
+    """Whether this Claude, GPT or Gemini model thinks when a request doesn't
+    mention it. Takes both spellings: `claude-opus-5-6` and OpenRouter's
+    `anthropic/claude-opus-5.6`. A Claude or GPT newer than this list counts
+    as thinking; a name from any other family doesn't."""
+    name = (model or "").lower().rsplit("/", 1)[-1]
+    if name.startswith("claude"):
+        m = re.match(r"claude-(?:[a-z]+-)?(\d+)", name)
+        return m is None or int(m.group(1)) >= 5
+    if name.startswith("gpt-"):
+        m = re.match(r"gpt-(\d+)(?:\.(\d+))?", name)
+        if m is None or "chat" in name:
+            return False
+        major, minor = int(m.group(1)), int(m.group(2) or 0)
+        # 5.1 to 5.4 answer directly unless they are asked to think.
+        return major >= 6 or (major == 5 and (minor == 0 or minor >= 5))
+    if name.startswith(("o1", "o3", "o4")):
+        return True
+    if name.startswith("gemini-"):
+        m = re.match(r"gemini-(\d+)", name)
+        return m is not None and int(m.group(1)) >= 3
+    return False
+
+
+def thinking_plan(model: str, max_tokens: int) -> tuple[int, Optional[str]]:
+    """(output limit to send, effort to ask for or None for the model's own).
+
+    A short answer (a headline, a search term, a chat turn) asks for low
+    effort: quick, and cheap. A long one (picking clips, writing a scene)
+    keeps the model's default.
+    """
+    if not thinks_by_default(model):
+        return max_tokens, None
+    if max_tokens > _SHORT_ANSWER_TOKENS:
+        return max_tokens + _THINKING_ROOM_LONG, None
+    # The Lite models already default to less than "low", and the Pro ones
+    # don't all accept it.
+    name = model.lower()
+    effort = None if ("-lite" in name or "-pro" in name) else "low"
+    return max_tokens + _THINKING_ROOM_SHORT, effort
+
+
+def _check_ending(model: str, reason: Optional[str], got_text: bool) -> None:
+    """Say why an answer is missing or cut, instead of passing on silence."""
+    if reason in ("refusal", "content_filter") and not got_text:
+        raise AIRefusalError(
+            f"{model} declined this request (the provider's safety check). "
+            "Try rewording it, or pick another model in Settings → AI Provider."
+        )
+    if reason in ("max_tokens", "length"):
+        logger.warning("%s hit its output limit; the answer is %s",
+                       model, "cut short" if got_text else "empty")
+
+
 # The OpenAI SDK refuses an empty api_key, but local servers ignore it.
 _NO_KEY_PLACEHOLDER = "not-needed"
+
+# The longest silence allowed on a stream. A thinking model sends nothing
+# while it thinks.
+_THINKING_TIMEOUT_S = 180.0
 
 
 def normalize_base_url(raw: Optional[str]) -> str:
@@ -91,7 +167,8 @@ class AIClient:
     ):
         self.provider = provider
         self.api_key = api_key
-        self.model = model or PROVIDER_DEFAULTS[provider]
+        model = model or PROVIDER_DEFAULTS[provider]
+        self.model = RETIRED_MODELS.get(model, model)
         self.base_url = base_url or None
         if provider == AIProvider.OPENAI_COMPATIBLE and not (self.base_url and self.model):
             raise AIKeyMissingError(
@@ -137,47 +214,62 @@ class AIClient:
     async def _anthropic_stream(self, messages, system, max_tokens):
         import anthropic
         client = anthropic.AsyncAnthropic(api_key=self.api_key)
+        limit, effort = thinking_plan(self.model, max_tokens)
+        extra = {"output_config": {"effort": effort}} if effort else {}
+        got_text = False
         async with client.messages.stream(
             model=self.model,
-            max_tokens=max_tokens,
+            max_tokens=limit,
             system=system or "",
             messages=messages,
+            **extra,
         ) as stream:
             async for text in stream.text_stream:
+                got_text = True
                 yield text
+            final = await stream.get_final_message()
+        _check_ending(self.model, final.stop_reason, got_text)
 
     async def _openai_stream(self, messages, system, max_tokens):
         import openai
-        client = openai.AsyncOpenAI(api_key=self.api_key, timeout=55.0)
+        client = openai.AsyncOpenAI(api_key=self.api_key, timeout=_THINKING_TIMEOUT_S)
         full_messages = []
         if system:
             full_messages.append({"role": "system", "content": system})
         full_messages.extend(messages)
 
-        # GPT-5+ and o-series reasoning models reject `max_tokens` and require
-        # `max_completion_tokens` (OpenAI API change, late 2024). Older models
-        # accept either, but we only ship gpt-5.x in the registry, so this
-        # branch is the common path.
-        m = self.model.lower()
-        uses_completion_tokens = (
-            m.startswith(("gpt-5", "o1", "o3", "o4"))
-        )
-        token_kwargs = (
-            {"max_completion_tokens": max_tokens}
-            if uses_completion_tokens
-            else {"max_tokens": max_tokens}
-        )
-
+        # `max_completion_tokens` for every model: the reasoning models refuse
+        # the older `max_tokens`, and the older models take both. Choosing by
+        # name broke each time a new family came out.
+        limit, effort = thinking_plan(self.model, max_tokens)
+        extra = {"reasoning_effort": effort} if effort else {}
         stream = await client.chat.completions.create(
             model=self.model,
             messages=full_messages,
             stream=True,
-            **token_kwargs,
+            max_completion_tokens=limit,
+            **extra,
         )
+        async for text in self._text_of(stream):
+            yield text
+
+    async def _text_of(self, stream):
+        """The text of a chat-completions stream."""
+        got_text, reason, refused = False, None, False
         async for chunk in stream:
-            delta = chunk.choices[0].delta.content
-            if delta:
-                yield delta
+            # Keepalive and usage chunks carry no choices.
+            if not chunk.choices:
+                continue
+            choice = chunk.choices[0]
+            reason = getattr(choice, "finish_reason", None) or reason
+            if not choice.delta:        # some OpenRouter providers end on a null delta
+                continue
+            # OpenAI says no in a field of its own and then ends with "stop".
+            refused = refused or bool(getattr(choice.delta, "refusal", None))
+            if choice.delta.content:
+                got_text = True
+                yield choice.delta.content
+        _check_ending(self.model, "refusal" if refused else reason, got_text)
 
     async def _openrouter_stream(self, messages, system, max_tokens):
         """OpenRouter is OpenAI-compatible — same client, different base URL."""
@@ -186,7 +278,7 @@ class AIClient:
             api_key=self.api_key,
             base_url="https://openrouter.ai/api/v1",
             default_headers=_OPENROUTER_HEADERS,
-            timeout=55.0,
+            timeout=_THINKING_TIMEOUT_S,
         )
         full_messages = []
         if system:
@@ -195,22 +287,19 @@ class AIClient:
 
         # OpenRouter normalises max_tokens vs max_completion_tokens internally
         # for downstream models, so we always send max_tokens here regardless
-        # of which underlying provider is being routed to.
+        # of which underlying provider is being routed to. `reasoning` is its
+        # own field, for every vendor.
+        limit, effort = thinking_plan(self.model, max_tokens)
+        extra = {"extra_body": {"reasoning": {"effort": effort}}} if effort else {}
         stream = await client.chat.completions.create(
             model=self.model,
             messages=full_messages,
             stream=True,
-            max_tokens=max_tokens,
+            max_tokens=limit,
+            **extra,
         )
-        async for chunk in stream:
-            # Defensive: OpenRouter sometimes emits keepalive chunks with
-            # an empty `choices` array before real tokens start flowing.
-            if not chunk.choices:
-                continue
-            delta = chunk.choices[0].delta.content
-            if delta:
-                yield delta
-
+        async for text in self._text_of(stream):
+            yield text
 
     async def _compatible_stream(self, messages, system, max_tokens):
         """A user-supplied OpenAI-compatible server. Sends the classic
@@ -233,13 +322,8 @@ class AIClient:
             stream=True,
             max_tokens=max_tokens,
         )
-        async for chunk in stream:
-            # Some servers emit keepalive / usage chunks with no choices.
-            if not chunk.choices:
-                continue
-            delta = chunk.choices[0].delta.content
-            if delta:
-                yield delta
+        async for text in self._text_of(stream):
+            yield text
 
 
 # ── Factory ───────────────────────────────────────────────────────────────────

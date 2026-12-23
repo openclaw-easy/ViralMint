@@ -1028,9 +1028,12 @@ async def _translate_batch_resilient(
     to come back with the wrong count. Extra calls happen only on failure.
     """
     import json as _json
+    from backend.core.exceptions import AIRefusalError
     try:
         return await _translate_one_batch(ai, target_language, texts, attempts), set()
-    except (RuntimeError, ValueError, _json.JSONDecodeError) as e:
+    # A refusal is about the lines sent, so splitting finds the one it is about.
+    # Any other AIProviderError (a bad key, an outage) ends the job.
+    except (RuntimeError, ValueError, _json.JSONDecodeError, AIRefusalError) as e:
         if len(texts) <= 1:
             # One line that won't translate even alone. Keeping the source text
             # preserves every other caption's timing — dropping or padding it
@@ -1255,7 +1258,7 @@ async def run_tool_voiceover(
     whatever `voice_id` arrived — so picking OpenAI handed Edge an id it does
     not know ("alloy"), which edge_tts rejects with a bare ValueError and the
     whole job failed. A paid provider with no key degrades to Edge and SAYS
-    so, the same rule the Smart Video pipeline follows: a render that speaks
+    so, the same rule the Video Studio pipeline follows: a render that speaks
     in a voice the user did not pick must never be silent about it.
     """
     from backend.agents.job_helper import job_cancelled

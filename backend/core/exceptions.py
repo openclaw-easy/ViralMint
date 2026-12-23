@@ -136,6 +136,9 @@ class AIProviderError(ViralMintError):
 class AIKeyMissingError(AIProviderError):
     pass
 
+class AIRefusalError(AIProviderError):
+    """The provider declined THIS request; the key and the service are fine."""
+
 
 # ── Motion Graphics ───────────────────────────────────────────────────────────
 
@@ -193,7 +196,7 @@ class MotionRenderError(MotionGraphicsError):
     """A render was attempted and did not produce a usable MP4."""
 
 
-# ── Smart Video Studio ───────────────────────────────────────────────────────
+# ── Video Studio ───────────────────────────────────────────────────────
 class StudioError(ViralMintError):
     """Base for Studio project errors. The message is user-facing."""
     pass
