@@ -128,6 +128,21 @@ def _inject_theme(mode: str = "dark") -> None:
         logger.warning("Motion Studio: theme injection failed: %s", e)
 
 
+def _tag_loads_external(html: str, tags: str, attrs: str) -> bool:
+    """`<tag … attr="http(s)://` for any of the `|`-separated tags and attributes.
+
+    Read one `>`-ended piece at a time. As a single pattern (`<img[^>]+src=…`) the
+    search started over at every `<img`, and 80 KB of unclosed tags took 7 seconds.
+    """
+    tag = re.compile(rf"<(?:{tags})", re.I)
+    attr = re.compile(rf"(?:{attrs})=[\"']https?://", re.I)
+    for piece in html.split(">"):
+        m = tag.search(piece)
+        if m and attr.search(piece, m.end() + 1):
+            return True
+    return False
+
+
 class StudioService:
     _proc: Optional[asyncio.subprocess.Process] = None
     _lock = asyncio.Lock()
@@ -438,11 +453,11 @@ class StudioService:
         # external resource loads. Media tags too (img/video/audio/source/iframe
         # + srcset): an externally-hosted image passed this check and rendered
         # blank offline — or tripped HyperFrames' coverage gate (audit 2026-08-18).
-        if (re.search(r'<script[^>]+src=["\']https?://', html, re.I)
-                or re.search(r'<link[^>]+href=["\']https?://', html, re.I)
+        if (_tag_loads_external(html, "script", "src")
+                or _tag_loads_external(html, "link", "href")
                 or re.search(r'@import\s+["\']?https?://', html, re.I)
                 or re.search(r'url\(\s*["\']?https?://', html, re.I)
-                or re.search(r'<(?:img|video|audio|source|iframe)[^>]+(?:src|srcset)=["\']https?://', html, re.I)):
+                or _tag_loads_external(html, "img|video|audio|source|iframe", "src|srcset")):
             issues.append("references an external/CDN URL — the render is offline; "
                           "vendor everything (GSAP is assets/gsap.min.js, system fonts "
                           "only, media staged into assets/)")

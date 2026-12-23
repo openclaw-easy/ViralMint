@@ -20,6 +20,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   line of the tray menu and when you hover over the icon. On Linux, where the
   tray icon has no menu, it is in the line the app prints when you start it
   from a terminal. The file with the number was missing from the installed app.
+- **A mistyped search link no longer freezes the app.** `ytsearch` followed by a
+  long number and no colon kept the app busy for minutes, or for good.
+- **Reading an article doesn't open addresses on your own network.** An article link, a
+  redirect behind it, or the address of its picture could point the app at your
+  router or another device at home. ViralMint now checks every address before it
+  asks for it. VPN tools that use placeholder addresses, such as Clash, keep
+  working.
+- **A page with broken meta tags no longer freezes the app** while it reads the
+  article, and a title with an apostrophe is read whole ("Don't stop" could
+  come back as "Don").
+- **The platform is read from the link's site name.** Channel analysis took a
+  YouTube link that mentions tiktok.com for TikTok, connecting a TikTok channel
+  accepted a link to any site, and Weibo downloads were labelled "eibo".
+- **Checking a Motion Graphics composition is quick on broken HTML.** 80 KB of
+  unclosed tags took 7 seconds.
 
 ## [1.5.0] — 2026-12-23
 

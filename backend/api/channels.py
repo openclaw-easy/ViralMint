@@ -13,6 +13,7 @@ from sqlalchemy import select
 from backend.database import AsyncSessionLocal
 from backend.models.connected_channel import ConnectedChannel
 from backend.models.user_settings import UserSettings
+from backend.core.http_utils import host_is
 from backend.core.api_keys import get_youtube_api_key as _resolve_youtube_key
 
 logger = logging.getLogger(__name__)
@@ -102,11 +103,12 @@ async def connect_channel(body: dict = None):
             pass
 
     elif platform == "tiktok":
-        if "tiktok.com/@" not in url:
-            if url.startswith("@"):
-                url = f"https://www.tiktok.com/{url}"
-            elif not url.startswith("http"):
-                url = f"https://www.tiktok.com/@{url}"
+        if url.startswith("@"):
+            url = f"https://www.tiktok.com/{url}"
+        elif not host_is(url, "tiktok.com"):
+            if "://" in url:     # the app opens this page itself
+                raise HTTPException(status_code=400, detail="That isn't a TikTok link. Paste a tiktok.com/@handle link or the @handle.")
+            url = f"https://www.tiktok.com/@{url}"
 
         # Fetch TikTok profile metadata (name, avatar, follower count)
         try:

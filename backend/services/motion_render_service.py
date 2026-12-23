@@ -70,10 +70,6 @@ def _templates_src_dir() -> Path:
     return Path(__file__).resolve().parents[2] / "motion_assets" / "templates"
 
 
-_DIMS_RE = re.compile(
-    r'<[^>]*data-composition-id=[^>]*>', re.I)
-
-
 def _composition_aspect(project_dir: Path, requested: str) -> str:
     """The aspect the COMPOSITION actually is — not the one the caller believes.
 
@@ -92,7 +88,10 @@ def _composition_aspect(project_dir: Path, requested: str) -> str:
         html = (project_dir / "index.html").read_text(errors="replace")
     except OSError:
         return requested
-    for tag in _DIMS_RE.findall(html):
+    for piece in html.split(">"):          # one tag at a time: a pattern crawled on unclosed tags
+        tag = piece[piece.find("<"):] if "<" in piece else ""
+        if "data-composition-id=" not in tag.lower():
+            continue
         w = re.search(r'data-width="(\d+)"', tag)
         h = re.search(r'data-height="(\d+)"', tag)
         if not (w and h):

@@ -12,6 +12,7 @@ from sqlalchemy import select
 
 from backend.agents.job_helper import create_job
 from backend.config import settings
+from backend.core.http_utils import refuse_local_address
 from backend.database import AsyncSessionLocal
 from backend.models.scout_result import ScoutResult
 from backend.models.downloaded_video import DownloadedVideo
@@ -153,7 +154,9 @@ async def _download_image(url: str, article_id: str) -> str | None:
         # Clean HTML entities from URL
         clean_url = url.replace("&amp;", "&")
 
-        async with httpx.AsyncClient(timeout=10, follow_redirects=True) as client:
+        # The picture's address comes from the article's page.
+        async with httpx.AsyncClient(timeout=10, follow_redirects=True,
+                                     event_hooks={"request": [refuse_local_address]}) as client:
             resp = await client.get(clean_url, headers={
                 "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36"
             })

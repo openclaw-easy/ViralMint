@@ -98,7 +98,7 @@ SEARCH_SITES = {
     "nicosearch": "nicovideo.jp",   # niconico.py (also nicosearchdate)
     "scsearch": "soundcloud.com",   # soundcloud.py
 }
-_SEARCH_RE = re.compile(r"^([a-z]+search)(?:date|all|\d+)*:")
+_SEARCH_RE = re.compile(r"^([a-z]+search)(?:date|all|\d)*:")
 
 # Second-level labels that are public under a country code: bbc.co.uk, globo.com.br, nhk.or.jp, qq.com.cn.
 _PUBLIC_SECOND_LEVEL = frozenset({

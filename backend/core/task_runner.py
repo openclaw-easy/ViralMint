@@ -9,6 +9,7 @@ import asyncio
 import json
 import logging
 
+from backend.core.http_utils import host_is
 from backend.services.clip_options import ExtractOptions
 from backend.download.messages import download_failure_message, site_label
 
@@ -23,7 +24,7 @@ def _detect_platform(url: str) -> str:
     except Exception:
         return "unknown"
     # Strip www. and take the domain name (e.g. "bilibili.com" → "bilibili")
-    host = host.lstrip("www.")
+    host = host.removeprefix("www.")   # lstrip took letters: weibo.com became "eibo"
     parts = host.rsplit(".", 1)  # ["bilibili", "com"] or ["youtube", "co.uk"] etc
     if len(parts) >= 1:
         # Handle two-part TLDs like "co.uk", "com.br"
@@ -763,7 +764,7 @@ async def run_analyze_channel(job_id: str, url: str, user_id: str = "local"):
         await update_job_status(job_id, "running", progress_pct=0, current_step="Fetching channel info...")
         await ws_manager.send_progress(job_id, 10, "Fetching channel info...", user_id)
 
-        is_tiktok = "tiktok.com" in url
+        is_tiktok = host_is(url, "tiktok.com")
 
         if is_tiktok:
             summary = await _analyze_tiktok_channel(url)

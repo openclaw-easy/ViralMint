@@ -16,6 +16,8 @@ from urllib.parse import urlparse, quote_plus
 
 import httpx
 
+from backend.core.http_utils import refuse_local_address
+
 logger = logging.getLogger(__name__)
 
 # In-memory TTL cache: query → (timestamp, results)
@@ -153,7 +155,11 @@ async def fetch_article_text(url: str) -> dict:
 
 
 async def _fetch_html(url: str) -> str | None:
-    """Fetch HTML from URL with browser-like headers. Tries multiple User-Agents on failure."""
+    """Fetch HTML from URL with browser-like headers. Tries multiple User-Agents on failure.
+
+    Never from this computer or its own network, also not through a redirect: the
+    link may come from a feed, a page or a chat.
+    """
     user_agents = [
         USER_AGENT,
         "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36",
@@ -164,6 +170,7 @@ async def _fetch_html(url: str) -> str | None:
             async with httpx.AsyncClient(
                 timeout=15,
                 follow_redirects=True,
+                event_hooks={"request": [refuse_local_address]},
                 headers={"User-Agent": ua, "Accept": "text/html,application/xhtml+xml,*/*",
                          "Accept-Language": "en-US,en;q=0.9"},
             ) as client:
@@ -270,15 +277,15 @@ def _extract_meta_description(html: str) -> str | None:
     desc = _extract_og_meta(html, "og:description")
     if desc and len(desc) > 50:
         return desc
-    m = re.search(r'<meta\s[^>]*name=["\']description["\'][^>]*content=["\']([^"\']+)["\']', html, re.IGNORECASE)
-    if m and len(m.group(1)) > 50:
-        return m.group(1).replace("&amp;", "&").replace("&#x27;", "'").replace("&quot;", '"')
+    desc = _meta_content(html, "name", "description")
+    if desc and len(desc) > 50:
+        return desc.replace("&amp;", "&").replace("&#x27;", "'").replace("&quot;", '"')
     return None
 
 
 def _extract_html_title(html: str) -> str | None:
     """Extract <title> from HTML."""
-    m = re.search(r"<title[^>]*>([^<]+)</title>", html, re.IGNORECASE)
+    m = re.search(r"<title[^<>]*>([^<]+)</title>", html, re.IGNORECASE)
     if m:
         title = m.group(1).strip()
         # Clean common suffixes like " | CNN" or " - Reuters"
@@ -699,20 +706,33 @@ async def _scrape_yahoo_news(query: str, max_results: int = 15) -> list[dict]:
 # ── Utilities ───────────────────────────────────────────────────────────────────
 
 
+_META_ATTR = re.compile(r"""[\s/]*(=?[^\s/>=]+|=)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?""")
+
+
+def _meta_content(page: str, attr: str, value: str) -> str | None:
+    """The `content` of the first <meta> whose `attr` is `value`, whatever the
+    order of its attributes.
+
+    Reads each tag once, attribute by attribute. The patterns this replaces tried
+    every pairing: a 10 KB page of unclosed tags held the app for 8 seconds, and
+    `content="Don't stop"` came back as `Don`.
+    """
+    starts = list(re.finditer(r"<meta(?=[\s/])", page, re.I))
+    for i, start in enumerate(starts):
+        pos, end = start.end(), starts[i + 1].start() if i + 1 < len(starts) else len(page)
+        attrs: dict[str, str] = {}
+        while m := _META_ATTR.match(page, pos, end):
+            attrs.setdefault(m.group(1).lower(), m.group(2) or m.group(3) or m.group(4) or "")
+            pos = m.end()
+        if attrs.get(attr, "").strip().lower() == value and attrs.get("content", "").strip():
+            return attrs["content"]
+    return None
+
+
 def _extract_og_meta(html: str, prop: str) -> str | None:
     """Extract Open Graph meta tag content from HTML (handles various attribute orders)."""
-    # Match: <meta property="og:X" ... content="VALUE" ...>
-    # Attributes can appear in any order with extra attrs between them
-    pattern = rf'<meta\s[^>]*property=["\']{ re.escape(prop) }["\'][^>]*content=["\']([^"\']+)["\']'
-    m = re.search(pattern, html, re.IGNORECASE)
-    if m:
-        return m.group(1).replace("&amp;", "&")
-    # Reverse order: content before property
-    pattern2 = rf'<meta\s[^>]*content=["\']([^"\']+)["\'][^>]*property=["\']{ re.escape(prop) }["\']'
-    m2 = re.search(pattern2, html, re.IGNORECASE)
-    if m2:
-        return m2.group(1).replace("&amp;", "&")
-    return None
+    content = _meta_content(html, "property", prop)
+    return content.replace("&amp;", "&") if content else None
 
 
 def _extract_image_from_entry(entry) -> str | None:

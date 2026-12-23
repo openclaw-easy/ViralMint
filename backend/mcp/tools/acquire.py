@@ -12,10 +12,10 @@
 from __future__ import annotations
 
 from typing import Optional
-from urllib.parse import urlparse
 
 from fastmcp import FastMCP
 
+from backend.core.http_utils import host_is
 from backend.mcp import client
 
 CHANNEL_PLATFORMS = ("youtube", "tiktok")
@@ -44,11 +44,9 @@ def _download_options(quality, subtitles, sub_langs, container, thumbnail, metad
 
 def detect_channel_platform(url: str) -> Optional[str]:
     """Guess youtube / tiktok from a channel URL's hostname; None if unclear."""
-    candidate = url if "://" in url else f"https://{url}"
-    host = (urlparse(candidate).hostname or "").lower()
-    if host == "youtu.be" or host.endswith("youtube.com"):
+    if host_is(url, "youtu.be", "youtube.com"):
         return "youtube"
-    if host.endswith("tiktok.com"):
+    if host_is(url, "tiktok.com"):
         return "tiktok"
     return None
 
